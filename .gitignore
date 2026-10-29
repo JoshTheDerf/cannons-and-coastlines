@@ -49,3 +49,6 @@ paid-sets/*/*
 
 # Local deploy helper (SSH alias + server paths for this machine only)
 deploy.sh
+
+# Site build output, rebuilt by build.sh
+/dist/
