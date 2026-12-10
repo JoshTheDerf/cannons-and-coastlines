@@ -340,7 +340,7 @@ const kitContents = computed((): Row[] => {
         <template v-else-if="digital">
           <div v-if="!digital.paid" class="rounded-xl border border-[color:var(--rule)] bg-[color:var(--paper-card)] p-5">
             <p class="font-display text-2xl text-ink">Free</p>
-            <p class="mt-1 text-sm text-ink-soft">Part of the free base set: both base fleets, terrain and coins. Licensed CC BY-NC-SA.</p>
+            <p class="mt-1 text-sm text-ink-soft">Comes with the free base set (CC BY-NC-SA).</p>
             <UButton v-if="digital.freeDownloadUrl" :to="printListPath(digital.id)" class="mt-4" size="xl" color="primary" icon="i-lucide-download" block>
               Download the STLs
             </UButton>
@@ -351,19 +351,19 @@ const kitContents = computed((): Row[] => {
               <p class="font-display text-2xl text-ink">{{ formatPrice(digital.priceUsd) }}</p>
               <span v-if="digital.earlyBird" class="stamp stamp-gold">Early bird price</span>
             </div>
-            <p class="mt-1 text-sm text-ink-soft">Buy once and print as many as you like. You download right after checkout, and re-downloads are free when the models change.</p>
+            <p class="mt-1 text-sm text-ink-soft">Print as many as you like. Updates are free.</p>
             <FilesButtons :fleet="product.handle" buy-now owned-note size="xl" block class="mt-4" />
             <p class="mt-2 text-xs text-ink-faint">
               For your own prints only. See the <NuxtLink to="/terms#paid-models-add-on-fleets" class="underline">license</NuxtLink>.
             </p>
             <NuxtLink v-if="product.group === 'addon'" to="/shop/all-fleets" class="mt-4 flex items-center gap-2 text-sm text-ink-soft hover:text-ink">
               <UIcon name="i-lucide-layers" class="size-4 text-[color:var(--gold)] shrink-0" />
-              <span>Want them all? <span class="text-[color:var(--gold)] underline">Every fleet in one checkout and one zip</span>.</span>
+              <span class="text-[color:var(--gold)] underline">Get every fleet at once</span>
             </NuxtLink>
             <p class="mt-5 pt-4 border-t border-[color:var(--rule)]/70 text-sm text-ink-soft">
-              Already bought this? Your download link is in your Stripe receipt email. Lost it? Email
+              Lost your download link? Email
               <a href="mailto:josh@thederf.com" class="underline text-[color:var(--gold)]">josh@thederf.com</a>
-              with the address you paid with.
+              from the address you paid with.
             </p>
           </div>
 
@@ -391,9 +391,11 @@ const kitContents = computed((): Row[] => {
       </div>
     </div>
 
-    <!-- What you get -->
-    <section class="mt-16">
-      <h2 class="font-display text-2xl text-[color:var(--heading)]">{{ product.kind === 'download' ? "What's in the pack" : "What you get" }}</h2>
+    <!-- What's in the pack. A fleet's printed kit is listed piece by piece
+         under Kit contents, and its files are described in the buy box, so
+         this is only for the base-set download. -->
+    <section v-if="product.kind === 'download'" class="mt-16">
+      <h2 class="font-display text-2xl text-[color:var(--heading)]">What's in the pack</h2>
       <div class="mt-5 grid md:grid-cols-3 gap-5">
         <div v-for="inc in product.includes" :key="inc.title" class="card-parchment p-5">
           <h3 class="font-display text-lg text-ink flex items-center gap-2">
@@ -408,10 +410,10 @@ const kitContents = computed((): Row[] => {
       </div>
     </section>
 
-    <section v-if="hasKit && kitContents.length" class="mt-12">
+    <section v-if="hasKit && kitContents.length" class="mt-16">
       <h2 class="font-display text-2xl text-[color:var(--heading)]">Kit contents</h2>
       <p class="mt-1 text-sm text-ink-soft">
-        Everything in the printed kit.<template v-if="!kitBuyable"> (It's planned, but we haven't boxed this one yet.)</template>
+        Everything in the printed kit<template v-if="!kitBuyable">, once it's boxed</template>.
       </p>
       <ul class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <li v-for="row in kitContents" :key="`${row.name}|${row.note ?? ''}`" class="card-parchment p-3 flex flex-col items-center text-center">

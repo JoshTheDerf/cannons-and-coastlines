@@ -163,12 +163,12 @@ export const products: Product[] = [
       {
         with: 'corsairs',
         title: 'Pair with the Corsairs',
-        blurb: "One of each is a complete two-player game. The frigates want a straight fight and the sloops would rather avoid one, and it's the matchup the rules are tuned around."
+        blurb: 'The two base fleets. One of each is a complete game.'
       },
       {
         with: 'shadow-fleet',
         title: 'Or face the Shadow Fleet',
-        blurb: 'Thin hulls that sink easily and come back, against the heaviest broadsides in the game.'
+        blurb: 'Galleons that come back from the deep, against the heaviest broadsides.'
       }
     ]
   },
@@ -210,7 +210,7 @@ export const products: Product[] = [
       {
         with: 'queens-fleet',
         title: "Pair with the Queen's Fleet",
-        blurb: "The two base fleets play very differently, so a new group can start straight away with a head-to-head game."
+        blurb: 'The two base fleets. One of each is a complete game.'
       }
     ]
   },
@@ -271,7 +271,7 @@ function addOnFactions(): Product[] {
     {
       handle: 'treasure-fleet', alias: 'treasure-fleet-files', assembly: 'treasure-fleet',
       kit: ['Three junk hulls in silk gold', 'Treasure Fleet sails', 'Masts, cargo, cannons and wheels'],
-      pairings: [{ with: 'industry', title: 'Pair with the Industry', blurb: 'Slow junks with a lot of coins to spend, against a turret that can reach them from any angle.' }]
+      pairings: [{ with: 'industry', title: 'Pair with the Industry', blurb: 'Coin-rich junks against a turret that fires any way.' }]
     },
     {
       handle: 'stone-fleet', alias: 'stone-fleet-files', assembly: 'stone-fleet',
@@ -281,12 +281,12 @@ function addOnFactions(): Product[] {
     {
       handle: 'shadow-fleet', alias: 'shadow-fleet-files', assembly: 'shadow-fleet',
       kit: ['Three galleon hulls in gradient PETG', 'Torn sails', 'Masts, cargo, cannons and wheels'],
-      pairings: [{ with: 'queens-fleet', title: "Pair with the Queen's Fleet", blurb: 'Frigates with four fittings each take a while to sink. Your galleons sink faster, but they come back.' }]
+      pairings: [{ with: 'queens-fleet', title: "Pair with the Queen's Fleet", blurb: 'Your galleons sink fast but come back. Their frigates take a while to sink.' }]
     },
     {
       handle: 'industry', alias: 'industry-files', assembly: 'industry',
       kit: ['Three ironclad hulls in rust', 'Turrets and smokestacks', 'Cargo, cannons and wheels'],
-      pairings: [{ with: 'treasure-fleet', title: 'Pair with the Treasure Fleet', blurb: 'Slow junks sitting on their islands are an easy target for a turret, if you can get past the coins they spend.' }]
+      pairings: [{ with: 'treasure-fleet', title: 'Pair with the Treasure Fleet', blurb: 'A turret against slow junks parked on their islands.' }]
     },
     {
       handle: 'islanders', alias: 'islanders-files', assembly: 'islanders',

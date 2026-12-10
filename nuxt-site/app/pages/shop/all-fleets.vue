@@ -101,7 +101,7 @@ async function buyAll() {
           <h1 class="font-display text-3xl md:text-4xl text-[color:var(--heading)] mt-1">Every Fleet</h1>
           <p class="mt-2 text-ink-soft">
             All {{ words(fleets.length) }} fleets, ready to print: the {{ words(addons.length) }} add-on fleets, and the
-            free base game they all play on. Enough ships for a big free-for-all, or a different matchup every game night.
+            free base game. Enough for a big free-for-all.
           </p>
         </div>
 
@@ -112,7 +112,6 @@ async function buyAll() {
           </div>
           <p class="mt-1 text-sm text-ink-soft">
             <template v-if="each">{{ each }} for each add-on fleet, and the base set is free.</template>
-            One checkout, and you download right after it.
           </p>
           <div class="mt-4 grid gap-2">
             <UButton color="primary" size="xl" icon="i-lucide-download" block class="justify-center" :loading="buying" @click="buyAll">
@@ -131,9 +130,9 @@ async function buyAll() {
             For your own prints only. See the <NuxtLink to="/terms#paid-models-add-on-fleets" class="underline">license</NuxtLink>.
           </p>
           <p class="mt-5 pt-4 border-t border-[color:var(--rule)]/70 text-sm text-ink-soft">
-            Already bought them? Your download link is in your Stripe receipt email. Lost it? Email
+            Lost your download link? Email
             <a href="mailto:josh@thederf.com" class="underline text-[color:var(--gold)]">josh@thederf.com</a>
-            with the address you paid with.
+            from the address you paid with.
           </p>
         </div>
         <div v-else class="rounded-xl border border-[color:var(--rule)] bg-[color:var(--paper-card)] p-5">
@@ -146,7 +145,7 @@ async function buyAll() {
         </div>
 
         <ul class="text-sm text-ink-soft grid gap-1.5">
-          <li v-if="complete" class="flex gap-2"><UIcon name="i-lucide-folder-archive" class="size-4 mt-0.5 text-[color:var(--gold)] shrink-0" /> Every fleet in one zip, with one print list for all of them. Or download them one at a time.</li>
+          <li v-if="complete" class="flex gap-2"><UIcon name="i-lucide-folder-archive" class="size-4 mt-0.5 text-[color:var(--gold)] shrink-0" /> Every fleet in one zip, with one print list.</li>
           <li class="flex gap-2"><UIcon name="i-lucide-printer" class="size-4 mt-0.5 text-[color:var(--gold)] shrink-0" /> Print as many as you like, in any color.</li>
           <li class="flex gap-2"><UIcon name="i-lucide-refresh-cw" class="size-4 mt-0.5 text-[color:var(--gold)] shrink-0" /> Free re-downloads when the models change.</li>
           <li class="flex gap-2"><UIcon name="i-lucide-lock" class="size-4 mt-0.5 text-[color:var(--gold)] shrink-0" /> Secure checkout by Stripe.</li>
