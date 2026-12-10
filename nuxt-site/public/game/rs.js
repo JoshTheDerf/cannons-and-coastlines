@@ -187,12 +187,12 @@ const RSX = {
     const won = G.winner === me;
     const vsHuman = isOnline() && G.order.some(p => p !== me && !G.players[p].ai);
     const sunk = (G.stats[me] && G.stats[me].sunk) || 0;
-    this.rs.submitStats({ games: 1, wins: won ? 1 : 0, ships_sunk: sunk, best_score: s.total }).catch(() => {});
+    this.rs.submitStats({ games: 1, wins: won ? 1 : 0, ships_sunk: sunk, top_score: s.total }).catch(() => {});
     this.unlock('first_voyage');
     if (!won) return;
     this.unlock('first_win');
     if (vsHuman) this.unlock('online_win');
-    if (s.total >= 60) this.unlock('sixty_points');
+    if (s.total >= VICTORY_POINTS) this.unlock('sixty_points'); // was 60 before rules v0.8; the key stays so unlocks carry over
     this.recordWin(G.factions[me]);
   },
 
@@ -225,7 +225,7 @@ const RSX = {
 
   async showBoards(key = 'wins') {
     $('rsBoards').style.display = 'flex';
-    const tabs = [['wins', 'Wins'], ['best_score', 'Best score'], ['ships_sunk', 'Ships sunk']];
+    const tabs = [['wins', 'Wins'], ['top_score', 'Best score'], ['ships_sunk', 'Ships sunk']];
     const body = $('rsBoardsBody');
     body.innerHTML = `<div class="rsTabs">${tabs.map(([k, l]) => `<button class="optBtn${k === key ? ' on' : ''}" data-board="${k}">${l}</button>`).join('')}</div><p class="olEmpty">Loading...</p>`;
     body.querySelectorAll('[data-board]').forEach(b => b.onclick = () => this.showBoards(b.dataset.board));

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0] - 2026-12-10
+
+- Simpler scoring (rules v0.8): every island you hold and every prize you take is 1 point, and you win by starting your turn with 10 points and nobody ahead of you. Coins, surviving ships and the most-ships and most-islands bonuses no longer score.
+- The Islanders start with 2 Repair coins, and the Stone Fleet's Move Count is 1.
+- A new Best score leaderboard for the new scoring. Scores from before can't be compared, so the old board is retired.
+- Treasure Hoard is now won with 10 or more points.
+
 ## [1.2.0] - 2026-10-07
 
 - One game list for everyone: guests and signed-in players of any age now join each other's online games.
