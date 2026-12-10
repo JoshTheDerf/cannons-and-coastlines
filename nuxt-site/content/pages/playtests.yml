@@ -60,7 +60,7 @@ contents:
     that didn't work at the table last time.
   rules:
     - '**Ships are always underway.** Each ship takes one action (steer, fire or use an island), then sails forward at least one click. Islands are the only place a ship can stay put.'
-    - '**You win by fighting.** Sitting on islands doesn''t win the game any more. You score for the islands you hold, the prizes you take off enemy ships and any coins you haven''t spent, and you can declare victory once you think you have 60 points.'
+    - '**You win by fighting.** Sitting on islands doesn''t win the game any more. Every island you hold and every prize you take off an enemy ship is worth 1 point, and you win by starting your turn with 10 points and nobody ahead of you.'
     - '**You keep what you shoot off.** Every fitting you knock off an enemy ship goes in front of you as a prize, and so does the hull of any ship you sink or capture.'
     - '**Cannons need a crew.** A cannon only fires if one of your ships is touching it and spends its action on it, so islands can''t shoot by themselves. Ricochets onto a second ship don''t count either.'
     - '**A new coin bag.** Signal Flags are gone, and Full Sail now lets one ship steer and sail twice (but it can''t fire that turn). You can also spend coins between ships, and your ship nearest each of your islands can collect a coin there, even from out at sea.'
