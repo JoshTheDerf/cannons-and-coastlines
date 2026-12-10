@@ -24,7 +24,7 @@ const OUT = new URL('./.build/', import.meta.url);
 // (DEFAULTS) do nothing, so the unchanged game plays exactly as shipped.
 const HOOKS = [
   // Extra worth a variant gives an island when the fleet plans its jobs (treasure islands).
-  { find: 'let value = owner ? 7 - 3 * defenders : 10;', replace: 'let value = (owner ? 7 - 3 * defenders : 10) + __simIslandValue(t, p);' },
+  { find: 'let value = owner ? 3.5 - 3 * defenders : 6.5;', replace: 'let value = (owner ? 3.5 - 3 * defenders : 6.5) + __simIslandValue(t, p);' },
 ];
 const DEFAULTS = `
 let __simIslandValue = () => 0;

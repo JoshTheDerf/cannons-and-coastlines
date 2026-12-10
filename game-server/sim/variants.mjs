@@ -233,6 +233,28 @@ export const VARIANTS = {
     },
   }),
 
+  // Fleet tuning: fleet:<fleet>:<stat>:<value>, e.g. fleet:islanders:moveCount:5.
+  fleet: (f, key, val) => ({
+    label: `${f.slice(0, 6)} ${key} ${val}`,
+    rule: `${f}: ${key} becomes ${val}.`,
+    apply(X) { X.FACTION_DEFS[f][key] = isNaN(+val) ? val : +val; },
+  }),
+  // Favoured coins: fav:<fleet>:<coin>:<count>.
+  fav: (f, coin, n = 1) => ({
+    label: `${f.slice(0, 6)} fav ${n} ${coin}`,
+    rule: `${f} start holding ${n} ${coin}.`,
+    apply(X) { X.FACTION_DEFS[f].favoured = +n ? { coin, count: +n } : undefined; },
+  }),
+  // Stone Hulls don't stop a boarding party, or a shot fired from within N inches (0 = boarding only).
+  stoneclose: (inches = 6) => ({
+    label: `Stone cracks <${inches}"`,
+    rule: `Stone Hulls don't stop a boarding party${+inches ? ` or a shot fired from within ${inches}"` : ''}.`,
+    patch: [
+      { find: "const stoneShields = ship => passiveOf(ship.owner) === 'stone'", replace: "const stoneShields = ship => !globalThis.__simCrack && passiveOf(ship.owner) === 'stone'" },
+      { find: 'const res = applyHit(t, p);', replace: `globalThis.__simCrack = dist(o.x, o.y, t.x, t.y) - t.len / 2 < ${+inches * 2.54}; const res = applyHit(t, p); globalThis.__simCrack = false;` },
+      { find: 'const res = applyHit(target, p);', replace: 'globalThis.__simCrack = true; const res = applyHit(target, p); globalThis.__simCrack = false;' },
+    ],
+  }),
   swingfire: (deg = 45) => ({
     label: `Swing ${deg}° and fire`,
     rule: `A ship that fires may first turn up to ${deg}° (it still may not Set Heading as well).`,

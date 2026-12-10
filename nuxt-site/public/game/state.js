@@ -485,20 +485,13 @@ function returnPrize(ship, kind) {
 function scoreBreakdown() {
   const out = {};
   for (const p of G.order) {
-    const ships = G.players[p].ships.length; // dead-in-the-water ships are still afloat
-    const isl = islandsHeld(p), coins = coinTotal(p), pr = prizesOf(p);
-    const hoard = coins * VP_COIN;
+    const isl = islandsHeld(p), pr = prizesOf(p);
+    // coins and ships are shown, not scored.
     out[p] = {
-      ships, islands: isl, coins, fittings: pr.fittings, hulls: pr.hulls, hoard,
-      base: isl * VP_ISLAND + pr.fittings * VP_PRIZE_FITTING + pr.hulls * VP_PRIZE_HULL + hoard, bonus: 0,
+      ships: G.players[p].ships.length, coins: coinTotal(p), islands: isl, fittings: pr.fittings, hulls: pr.hulls,
+      total: isl * VP_ISLAND + pr.fittings * VP_PRIZE_FITTING + pr.hulls * VP_PRIZE_HULL,
     };
   }
-  // Most ships / most islands: every tied player gets the full +2.
-  for (const k of ['ships', 'islands']) {
-    const m = Math.max(...G.order.map(p => out[p][k]));
-    for (const p of G.order) if (out[p][k] === m) out[p].bonus += VP_BONUS;
-  }
-  for (const p of G.order) out[p].total = out[p].base + out[p].bonus;
   return out;
 }
 

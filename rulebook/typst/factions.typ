@@ -86,7 +86,7 @@
     stats: (
       ("Ships",        [3 barges]),
       ("Fittings",     [4 each]),
-      ("Move Count",   [2]),
+      ("Move Count",   [1]),
     ),
     ability: (
       heading: "Passive: Stone Hulls",
@@ -123,7 +123,7 @@
       ("Fittings",     [2 each]),
       ("Cannon Slots", [3, *rear-facing only*]),
       ("Move Count",   [4]),
-      ("Starts With",  [1 Evasive coin]),
+      ("Starts With",  [2 Repair coins]),
     ),
     ability: (
       heading: "Passive: Home Waters",

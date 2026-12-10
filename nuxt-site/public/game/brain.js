@@ -186,7 +186,7 @@ function aiPlanIslands(p) {
   const defend = islands().filter(t => t.owner === p && !kept.has(t.id) && near(t, 35) > 0);
   const targets = islands().filter(t => t.owner !== p).map(t => {
     const owner = t.owner, defenders = owner ? defendersAt(t, owner).length : 0;
-    let value = owner ? 7 - 3 * defenders : 10;
+    let value = owner ? 3.5 - 3 * defenders : 6.5; // an island is one point, a prize's worth
     if (owner && ['shadow_fleet', 'treasure_fleet'].includes(G.factions[owner])) value += 3; // deny their engines
     if (owner && tactical(p) && !off('lead')) value += Math.min(6, 3 * ((aiIntel(p).focus[owner] || 1) - 1)); // and the leader's
     return { t, value, risk: near(t, 30) };

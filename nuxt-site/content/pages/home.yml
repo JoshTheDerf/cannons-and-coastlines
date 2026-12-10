@@ -40,8 +40,7 @@ intro:
       a bit of luck).
     - >-
       Islands sit between the fleets. Plant your flag on one and it pays
-      out coins, which you spend on things like repairs and extra shots, or
-      save up as points.
+      out coins, which you spend on things like repairs and extra shots.
   # "clip" is a muted loop: clip.mp4 and clip-poster.jpg. "src" is the
   # fallback still.
   photo:
@@ -140,8 +139,7 @@ howToPlay:
           Coins come from islands you hold. Each turn, your ship nearest each
           of your islands can collect a coin there, even out at sea. Spend
           them before any of your ships takes its turn, as many as you want,
-          then put them back in the bag. Each coin you still hold is a point,
-          but they're worth far more spent.
+          then put them back in the bag.
       coins:
         - { image: /assets/images/coins/coin-skilled-gunner.webp, name: Skilled Gunner, body: One ship fires twice. }
         - { image: /assets/images/coins/coin-repair-crew.webp, name: Repair Crew, body: Put a fitting back on one of your ships. }
@@ -156,19 +154,17 @@ howToPlay:
       body:
         - >-
           If you're the last fleet with ships on the table, you win. Otherwise,
-          at the start of your turn, before you spend any coins, you can
-          **declare victory** if you think you have 60 points. Everyone counts
-          up. If you're at 60 or more and nobody is ahead of you, you win.
-          Points you earn during your turn only count from your next one. Your prizes are right there in front
-          of you, so there's nothing to write down.
+          start your turn with **10 points** and nobody ahead of you, and you
+          win. Every island flying your flag and every prize you've taken is
+          one point. Points you earn during your turn only count from your
+          next one. Your prizes and flags are right there on the table, so
+          there's nothing to write down.
       table:
         head: [What you have, Points]
         rows:
-          - [Each island you hold, 8]
-          - [Each prize fitting, 4]
-          - [Each prize hull (sunk or captured), 8]
-          - [Each unspent coin, 1]
-          - [Most ships / most islands, +8 each]
+          - [Each island you hold, 1]
+          - [Each prize fitting, 1]
+          - [Each prize hull (sunk or captured), 1]
   outro: >-
     The rulebook has the rest: boarding, scuttling, the faction abilities, and
     the alternate modes (Group play for big parties, Fleets & Alliances,
@@ -178,7 +174,7 @@ howToPlay:
     - { label: Print-and-fold booklet, href: /rulebook/pdf/rulebook-booklet.pdf, icon: i-lucide-printer }
     - { label: Trade Winds rule (1 page), href: /rulebook/pdf/trade-winds.pdf, icon: i-lucide-wind }
     - { label: All faction cards (print sheet), href: /rulebook/pdf/faction-cards-print-sheet.pdf, icon: i-lucide-layers }
-  version: v0.6, September 2026
+  version: v0.8, December 2026
   changesHref: /changes
 
 fleets:

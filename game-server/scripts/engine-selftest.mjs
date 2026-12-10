@@ -156,12 +156,12 @@ for (const n of [2, 3, 5, 7]) {
   G.players[1].ships.slice(1).forEach(s => Object.assign(s, { x: 110, y: 100 + G.players[1].ships.indexOf(s) * 8 }));
   engine.applyHit(b, 1);
   let sc = engine.scoreBreakdown();
-  ok(sc[1].fittings === 1 && sc[1].total === 4 + 8 + 8 + sc[1].coins, `a hit is a prize fitting worth 4 (${sc[1].fittings}, total ${sc[1].total}: +8 most ships and +8 most islands, tied)`);
+  ok(sc[1].fittings === 1 && sc[1].total === 1 + sc[1].islands, `a hit is a prize fitting worth 1 (${sc[1].fittings}, total ${sc[1].total})`);
   G.active = 2; G.coinPhase = true; G.players[2].coins.repair = 1;
   G.players[2].ships.forEach(s => { s.acted = false; s.stage = 'action'; s.turnsLeft = 1; s.pending = null; });
   const rep = engine.act(2, { t: 'coin', coin: 'repair', target: b.id });
   ok(rep.ok && engine.scoreBreakdown()[1].fittings === 0, 'Repair Crew takes the fitting back from the prize pile');
-  // Sinking gives the hull, worth 2.
+  // Sinking gives the hull, worth 1.
   b.fit = 0; b.fitMask = null; engine.applyHit(b, 1);
   ok(engine.scoreBreakdown()[1].hulls === 1, 'sinking a ship gives its hull as a prize');
   // Collect: only the nearest of your ships, touching or not, once a turn.
@@ -276,7 +276,7 @@ for (const n of [2, 3, 5, 7]) {
     ok(inward.length === 1 && outward.length === 1, `along the edge (heading ${h ? 'south' : 'north'}): the bow turns in, stern over the edge; turning out is stopped by the bow`);
   }
   // Setup options: islands per player and a ship speed multiplier.
-  engine.newGame({ seats: [{ faction: 'stone_fleet', color: 0 }, { faction: 'corsairs', color: 1 }, { faction: 'queens_fleet', color: 2 }, { faction: 'industry', color: 3 }], setup: 'quick', table: 'round', islandsPer: 2, speed: 1.5 });
+  engine.newGame({ seats: [{ faction: 'treasure_fleet', color: 0 }, { faction: 'corsairs', color: 1 }, { faction: 'queens_fleet', color: 2 }, { faction: 'industry', color: 3 }], setup: 'quick', table: 'round', islandsPer: 2, speed: 1.5 });
   ok(engine.G.islandCount === 8, `2 islands per player: four players set out 8 (${engine.G.islandCount})`);
   ok(engine.G.players[1].ships[0].moveCount === 3 && engine.G.players[2].ships[0].moveCount === 6 && engine.G.players[3].ships[0].moveCount === 5,
     'speed x1.5: Move Count 2 -> 3, 4 -> 6, 3 -> 5');
@@ -286,10 +286,10 @@ for (const n of [2, 3, 5, 7]) {
   // mid-turn can only be claimed a round later.
   engine.newGame({ seats: [{ faction: 'corsairs', color: 0 }, { faction: 'queens_fleet', color: 1 }], setup: 'quick', table: 'rect' });
   const V = engine.G;
-  V.prizes = (V.prizes || []).concat(Array.from({ length: 8 }, (_, i) => ({ p: 1, ship: 'x' + i, kind: 'hull' })));
-  ok(engine.scoreBreakdown()[1].total >= 60 && !engine.act(1, { t: 'declare' }).ok, 'points reached mid-turn cannot be declared this turn');
+  V.prizes = (V.prizes || []).concat(Array.from({ length: 10 }, (_, i) => ({ p: 1, ship: 'x' + i, kind: 'hull' })));
+  ok(engine.scoreBreakdown()[1].total >= 10 && !engine.act(1, { t: 'declare' }).ok, 'points reached mid-turn cannot be declared this turn');
   engine.act(1, { t: 'endTurn' }); engine.act(2, { t: 'endTurn' });
-  ok(engine.G.active === 1 && engine.act(1, { t: 'declare' }).ok && engine.G.winner === 1, 'holding 60 at the start of the next turn, victory can be declared');
+  ok(engine.G.active === 1 && engine.act(1, { t: 'declare' }).ok && engine.G.winner === 1, 'holding 10 at the start of the next turn, victory can be declared');
   // Trade Winds: the wind spins at the start of each round and shifts Move Count by heading.
   engine.newGame({ seats: [{ faction: 'corsairs', color: 0 }, { faction: 'queens_fleet', color: 1 }], setup: 'quick', table: 'rect', winds: true });
   const W = engine.G;

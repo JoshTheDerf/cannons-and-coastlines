@@ -121,16 +121,14 @@ const SLOT_SPLAY = 15 * Math.PI / 180;   // end slots angle toward their nearest
 const DEG = Math.PI / 180;
 const TURRET_ARCS = { flat: { bow: 42 * DEG, stern: 35 * DEG }, lob: { bow: 0, stern: 24 * DEG } };
 
-// Scoring (rulebook v0.6). Points come from islands held and prizes, the
-// fittings and hulls you knock off enemy ships; surviving ships do not
-// score. Every value is four times the old one so that an unspent coin can
-// score a whole point and still be worth a quarter of what it was (it used
-// to be half an island; now it is an eighth). VP_SCALE is that factor, for
-// anything that thinks in the old units.
-const VP_SCALE = 4;
-const VP_ISLAND = 2 * VP_SCALE, VP_PRIZE_FITTING = 1 * VP_SCALE, VP_PRIZE_HULL = 2 * VP_SCALE, VP_BONUS = 2 * VP_SCALE;
-const VP_COIN = 1;
-const VICTORY_POINTS = 15 * VP_SCALE;
+// Scoring (rulebook v0.8). One point for every island flying your flag and
+// every prize, a fitting or hull knocked off an enemy ship; surviving ships
+// and coins do not score. Start a turn with VICTORY_POINTS and no one ahead
+// and you can declare. VP_SCALE is one prize fitting's worth, for anything
+// that thinks in fittings (the computer's thresholds).
+const VP_SCALE = 1;
+const VP_ISLAND = 1, VP_PRIZE_FITTING = 1, VP_PRIZE_HULL = 1;
+const VICTORY_POINTS = 10;
 
 // Factions. Stats are from rulebook/typst/factions.typ. Hull length, beam
 // and height (cm) are the printed hulls' (ship-*.stl).
@@ -192,7 +190,7 @@ const FACTION_DEFS = {
     hullColor: [150, 108, 40],
   },
   stone_fleet: {
-    name: 'Stone Fleet', shipCount: 3, fittings: 4, moveCount: 2, pivot: 90,
+    name: 'Stone Fleet', shipCount: 3, fittings: 4, moveCount: 1, pivot: 90,
     guns: 'broadside', len: 13.41, wid: 3.53, height: 3.5, hull: 'barge',
     holes: { z: 1.68, side: [[-0.74, 2.36, 0], [-0.65, 1.57, -1], [-0.65, -1.94, 1], [-0.74, -2.73, 0]] },
     names: {
@@ -246,7 +244,7 @@ const FACTION_DEFS = {
       b: ['cutter', 'skimmer', 'runner', 'strike', 'fang', 'dancer', 'rider', 'song', 'glider', 'darter'],
     },
     passive: 'home', passiveName: 'Home Waters',
-    favoured: { coin: 'evasive', count: 1 },
+    favoured: { coin: 'repair', count: 2 },
     passiveText: 'Start with the nearest island flagged and one catamaran touching it.',
     blurb: 'Five fast catamarans. Two fittings each. Guns face the stern.',
     hullColor: [70, 110, 70],
@@ -274,7 +272,7 @@ const COIN_IMG = {
 };
 for (const id of COIN_ORDER) COIN_DEFS[id].img = `../assets/images/coins/${COIN_IMG[id]}.webp`;
 const COIN_SET = { brace: 5, fullsail: 2, evasive: 2, gunner: 5, repair: 4, boarding: 2 };
-const RULES_VERSION = 'v0.7';
+const RULES_VERSION = 'v0.8';
 
 // Fleet colours. Seats pick one each in an online lobby; local games use
 // red for player 1 and blue for player 2.

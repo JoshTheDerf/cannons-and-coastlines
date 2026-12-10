@@ -434,7 +434,7 @@ ACTIONS.revive = (p, a) => {
 // ─── Turn end and victory ─────────────────────────────
 
 ACTIONS.declare = p => {
-  need(canDeclareVictory(p), `You need ${VICTORY_POINTS} points and at least as many as everyone else when your turn begins.`);
+  need(canDeclareVictory(p), `You need ${VICTORY_POINTS} points and nobody ahead of you when your turn begins.`);
   G.phase = 'over'; G.winner = p;
   G.endReason = `${seatName(p)} declared victory with ${G.turnStartTotals[p]} points.`;
 };

@@ -22,8 +22,8 @@
   boarding: "coin-boarding-party-top",
 )
 
-#let version       = "v0.7"
-#let version-long  = "v0.7, In Development · Subject to Change"
+#let version       = "v0.8"
+#let version-long  = "v0.8, In Development · Subject to Change"
 
 // Coin icon: inline image referenced by short name, e.g. #coin("brace").
 // Aligned to baseline via a fixed height so it sits nicely in running text
@@ -123,7 +123,7 @@ On each turn, every one of the ships in your fleet steers or fires, never both, 
 
 Each cannonball hit knocks one *fitting* (a removable piece off your ship, like masts or cargo) off the target ship, and the shooter keeps it as a *prize*. A ship with no fittings left is *dead in the water:* it can no longer move, but it can still fire. The bare hull can absorb *one more hit* after the last fitting is gone; the hit after that sinks the ship.
 
-Islands sit between the fleets. Capture one by planting your flag on it and it will pay out *coins.* Coins buy one-time effects, listed in the Coin Actions section. Points come mostly from the islands you hold and the prizes you've taken, so you'll have to fight to win.
+Islands sit between the fleets. Capture one by planting your flag on it and it will pay out *coins.* Coins buy one-time effects, listed in the Coin Actions section. Every island you hold and every prize you take from an enemy ship is worth a point, so you'll have to fight to win.
 
 
 // ----- Print List -----
@@ -229,7 +229,7 @@ Each island flies *one flag at a time*.
 
 = Combat
 
-When a cannonball hits an enemy ship, remove one *fitting* (masts or cargo). The player who fired *keeps it* as a *prize*, and a player who sinks or captures a ship keeps its hull. Prizes score (see *Scoring*). Whenever a fitting or hull goes back onto a ship, take it from whoever holds it. No friendly fire.
+When a cannonball hits an enemy ship, remove one *fitting* (masts or cargo). The player who fired *keeps it* as a *prize*, and a player who sinks or captures a ship keeps its hull. Each prize is worth a point (see *Scoring*). Whenever a fitting or hull goes back onto a ship, take it from whoever holds it. No friendly fire.
 
 - *Ship has no fittings left.* It is *Dead in the Water.* It cannot move or take island actions, but it can still fire its own guns. The bare hull can still take *one more hit* before sinking.
 - *Hit on a dead-in-the-water ship.* The ship sinks.
@@ -285,25 +285,20 @@ Each player contributes 20 coins to the bag at setup: 5 Brace · 2 Full Sail · 
 The game ends in one of three ways:
 
 - *Last fleet afloat.* Only one player still has ships on the table. That player wins.
-- *Declared victory.* At the start of your turn, before you spend any coins, declare victory if you believe you have *60 or more points*. Tally all players' scores. If yours is at least 60 and is higher than or tied with the next-highest, you win. Points you earn during your turn only count from the start of your next one, so everyone gets a round to answer.
-- *Stalemate.* Every island is under a flag and no island changed hands during the previous two rounds. Proceed to scoring. (optional)
+- *Declared victory.* Start your turn with *10 points* and no one ahead of you, and you win. Points you earn during your turn only count from the start of your next one, so everyone gets a round to answer.
+- *Stalemate.* Every island is under a flag and no island changed hands during the previous two rounds. Highest score wins. (optional)
 
 == Scoring
 
-#tight(table(
-  columns: (2.2fr, 0.6fr),
-  table.header[What You Have][Points],
-  [Each island you hold],      [*8*],
-  [Each prize fitting],        [*4*],
-  [Each prize hull],           [*8*],
-  [Each unspent coin],         [*1*],
-  [_Bonus:_ most ships],       [*+8*],
-  [_Bonus:_ most islands],     [*+8*],
-))
+Count *1 point* for each:
 
-Surviving ships don't score. Ties on bonuses: every tied player receives the full +8. Highest total wins. In Fleet play, score the fleet as a single player.
+- island flying your flag,
+- prize fitting you've taken,
+- prize hull you've taken (a captured ship sailing for you counts too).
 
-*Example.* A player holding 3 islands, 4 prize fittings and 4 coins (earning the most-islands bonus, and tied for most ships) scores 24 + 16 + 4 + 8 + 8 = *60*. An opponent holding 2 islands, 2 prize fittings, 1 prize hull and 5 coins (also tied for most ships) scores 16 + 8 + 8 + 5 + 8 = *45*. The first player declares and wins.
+That's all. Coins and surviving ships don't score. In Fleet play, score the fleet as a single player.
+
+*Example.* You hold 2 islands and have taken 6 fittings and 2 hulls: *10 points.* Your opponents have 7 and 9. At the start of your next turn you declare and win, unless someone takes a point back first.
 
 
 // ----- Alternate Modes -----
@@ -612,9 +607,9 @@ Every ship has a wheel built into the stern. Two details matter:
   ],
 
   contrast-box("Victory Points")[
-    *8* per island held · *4* per prize fitting · *8* per prize hull · *1* per coin · *+8* most ships · *+8* most islands.
+    *1* per island held · *1* per prize fitting · *1* per prize hull.
 
-    _Declare Victory at start of turn, before spending coins, with ≥ 60 points._
+    _Start your turn with 10 points and no one ahead: you win._
   ],
 
   contrast-box("Hit Resolution")[

@@ -68,7 +68,7 @@ function showSetup() {
       <span>Stalemate rule</span><div>${opt('stalemate', true, 'On')}${opt('stalemate', false, 'Off')}</div>
       <span>Trade Winds</span><div>${opt('winds', true, 'On')}${opt('winds', false, 'Off')}</div>
     </div>
-    <p class="optNote callout">Rulebook ${RULES_VERSION}: each ship steers, fires, or takes an island action, then sails forward. Only an island action taken touching the island holds a ship still. Score by holding islands and knocking fittings off enemy ships. Start a turn with ${VICTORY_POINTS} points and you can declare victory.</p>`;
+    <p class="optNote callout">Rulebook ${RULES_VERSION}: each ship steers, fires, or takes an island action, then sails forward. Only an island action taken touching the island holds a ship still. Every island you hold and every fitting or hull you knock off an enemy ship is a point. Start a turn with ${VICTORY_POINTS} and nobody ahead and you win.</p>`;
   el.querySelectorAll('.fCard').forEach(b => b.onclick = () => { setupChoice.factions[b.dataset.p] = b.dataset.f; showSetup(); });
   el.querySelectorAll('.optBtn').forEach(b => b.onclick = () => {
     const v = b.dataset.v;
@@ -1500,10 +1500,9 @@ function commitPanel(el, fresh) {
   el.replaceChildren(...fresh.childNodes);
 }
 
-// Scores (rulebook v0.6): islands x2, prize fittings x1, prize hulls x2,
-// +2 most ships, +2 most islands; Treasure Fleet coins x1.
+// Scores (rulebook v0.8): a point per island held and per prize.
 function scoreTitle(sc) {
-  return `Islands ${sc.islands} x${VP_ISLAND}, prize fittings ${sc.fittings} x${VP_PRIZE_FITTING}, prize hulls ${sc.hulls} x${VP_PRIZE_HULL}, coins ${sc.hoard}, bonus ${sc.bonus}`;
+  return `Islands ${sc.islands}, prize fittings ${sc.fittings}, prize hulls ${sc.hulls}: 1 point each`;
 }
 function scoreMeta(sc) {
   return `${sc.islands} isl · ${sc.fittings + sc.hulls ? `${sc.fittings} fit ${sc.hulls} hull · ` : ''}${sc.ships} ships · ${sc.coins} coins`;
@@ -1679,10 +1678,10 @@ function showGameOver() {
   $('winnerText').textContent = G.winner ? `${name(G.winner)} ${isOnline() && G.winner === NET.seat ? 'win' : 'wins'}` : 'A draw';
   $('winnerText').style.color = G.winner ? colorOf(G.winner).dark : '';
   const rows = G.order.slice().sort((a, b) => s[b].total - s[a].total).map(p => `<tr><td style="color:${colorOf(p).dark};font-weight:700">${esc(seatName(p))}<br><small>${esc(FACTION_DEFS[G.factions[p]].name)}</small></td>
-    <td>${s[p].islands}</td><td>${s[p].fittings}</td><td>${s[p].hulls}</td><td>${s[p].hoard}</td><td>${s[p].bonus}</td><td><b>${s[p].total}</b></td>
+    <td>${s[p].islands}</td><td>${s[p].fittings}</td><td>${s[p].hulls}</td><td><b>${s[p].total}</b></td>
     <td>${G.stats[p].hits}/${G.stats[p].shots}</td></tr>`).join('');
   $('statsText').innerHTML = `<p>${esc(G.endReason)}</p>
-    <table class="bookTable"><tr><th></th><th>Islands</th><th>Prize fittings</th><th>Prize hulls</th><th>Coins</th><th>Bonus</th><th>Total</th><th>Hits</th></tr>${rows}</table>
+    <table class="bookTable"><tr><th></th><th>Islands</th><th>Prize fittings</th><th>Prize hulls</th><th>Total</th><th>Hits</th></tr>${rows}</table>
     <p class="small">${G.turn} turns played.</p>`;
   $('againBtn').textContent = isOnline() ? 'Back to lobby' : 'Play again';
   $('gameOver').style.display = 'flex';
