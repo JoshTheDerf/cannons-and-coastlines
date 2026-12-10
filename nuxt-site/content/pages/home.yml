@@ -159,12 +159,6 @@ howToPlay:
           one point. Points you earn during your turn only count from your
           next one. Your prizes and flags are right there on the table, so
           there's nothing to write down.
-      table:
-        head: [What you have, Points]
-        rows:
-          - [Each island you hold, 1]
-          - [Each prize fitting, 1]
-          - [Each prize hull (sunk or captured), 1]
   outro: >-
     The rulebook has the rest: boarding, scuttling, the faction abilities, and
     the alternate modes (Group play for big parties, Fleets & Alliances,
