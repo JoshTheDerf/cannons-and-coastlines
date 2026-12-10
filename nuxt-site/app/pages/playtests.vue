@@ -114,7 +114,7 @@ onMounted(() => {
                 <RichText v-for="(item, j) in p.contents.rules" :key="j" tag="li" :text="item" />
               </ul>
               <p class="mt-6 font-serif text-sm text-ink-soft">
-                The full rules are in the <NuxtLink to="/rulebook/pdf/rulebook.pdf" target="_blank" class="underline text-[color:var(--gold)]">v0.6 rulebook</NuxtLink>,
+                The full rules are in the <NuxtLink to="/rulebook/pdf/rulebook.pdf" target="_blank" class="underline text-[color:var(--gold)]">current rulebook</NuxtLink>,
                 and every change is on the <NuxtLink to="/changes" class="underline text-[color:var(--gold)]">rule changes page</NuxtLink>, release by release.
               </p>
             </div>

@@ -131,7 +131,7 @@ const addonFleets = FLEETS.filter(f => f.group === 'addon')
           </li>
         </ol>
 
-        <div class="mt-14 pt-8 border-t border-[color:var(--rule)] grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+        <div class="mt-14 pt-8 border-t border-[color:var(--rule)] grid gap-6">
           <div>
             <p class="font-serif text-ink-soft max-w-2xl">{{ p.howToPlay.outro }}</p>
             <p class="mt-2 text-sm text-ink-faint">
