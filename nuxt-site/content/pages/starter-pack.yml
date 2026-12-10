@@ -11,37 +11,24 @@ hero:
   title: First-Run Starter Pack
   strike: true   # false removes the strikethrough on the title
   headline: All ten first-run packs are spoken for.
-  subtitle: >-
-    We're printing, packing, and shipping those now, and pausing new orders
-    until they're out the door. The form below is a **waiting list** for the
-    next run.
+  subtitle: Orders are paused. Join the **waiting list** for the next run.
   cta: { label: Join the waiting list, to: '#order', icon: i-lucide-mail }
 
 story:
   title: How this happened
   paragraphs:
     - >-
-      I was just trying to make a silly little game to play with my friends
-      and the youth at my church, something like Battleship with real
-      cannons.
+      I wanted Battleship with real cannons to play with friends and the
+      youth at my church. A few rough models later, it blew up online.
     - >-
-      I threw together a few rough models in Tinkercad to see if the idea
-      would work, took them to the office, and it kind of blew up from there.
-      Now I really want to play this game, and so do my friends (and
-      apparently a lot of people on the internet).
-    - >-
-      So my wife and I committed to printing, packing and shipping ten
-      starter packs by hand, to see if there's enough interest to make this a
-      real game. All ten are claimed.
-    - >-
-      Once they ship we'll figure out a bigger run. If you'd like one, join
-      the waiting list below and we'll email you when we know the timing and
-      the price (which may change from this first batch).
+      My wife and I printed and packed ten starter packs by hand to test the
+      interest. All ten are claimed. Join the waiting list and we'll email you
+      about the next run.
   reelEmbed: https://www.instagram.com/p/DXEtgxttyCB/embed
 
 contents:
   title: In the pack
-  lead: You can play a stripped-down game with one pack, but you'll probably want two for a full game.
+  lead: One pack plays a small game. Two make a full one.
   showcase:
     - src: /assets/photos/starter-pack/queens-fleet-ship-sm.jpg
       alt: Queen's Fleet three-ship fleet with sails and faction card.
@@ -79,18 +66,13 @@ contents:
 
 form:
   title: Waiting list
-  intro: >-
-    **The first ten are sold out and orders are paused.** Fill this out and
-    we'll email you when the next batch is ready to confirm details and
-    payment. Pricing may differ from the first run.
+  intro: We'll email you when the next batch is ready. Pricing may change.
   embed: https://docs.google.com/forms/d/1OLnbYcJYArcPI35-xBC18aw2Dtfe5haErApdzEqA3Jo/viewform?embedded=true
   fallback: https://docs.google.com/forms/d/1OLnbYcJYArcPI35-xBC18aw2Dtfe5haErApdzEqA3Jo/viewform
 
 donate:
   title: Want to chip in?
-  body: >-
-    Outside the US, missed the first ten, or just want to help out? It all
-    goes into more filament and more playtesting.
+  body: It all goes into filament and playtesting.
   cta: { label: Buy me a coffee, url: https://buymeacoffee.com/joshthederf, icon: i-lucide-coffee }
   image:
     src: /assets/photos/starter-pack/kitten-for-scale-sm.jpg

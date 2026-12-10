@@ -30,11 +30,11 @@ cta:
 # The announcement strip on every page. Delete the block to hide it
 # (fields: pill, headline, extra, cta, to; see content.config.ts).
 announce:
-  pill: Recap
-  headline: 'Playtest #2 is done.'
-  extra: Watch both games on rulebook v0.6, with the finished ships and the new cannons.
-  cta: Watch
-  to: /playtests
+  pill: New rules
+  headline: Simpler scoring.
+  extra: Every island and every prize is 1 point. First to 10 wins.
+  cta: What changed
+  to: /changes
 
 footer:
   blurb: A 3D-printable naval game for 2 to 20 players, where you sink your friends' ships with actual cannons.

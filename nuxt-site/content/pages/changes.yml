@@ -15,30 +15,30 @@ changelog:
     - version: v0.8
       released: '2026-12-10'
       items:
-        - '**One point each.** Every island flying your flag and every prize you''ve taken, fitting or hull, is worth 1 point. Start your turn with 10 points and nobody ahead of you, and you win. Coins and surviving ships no longer score, and the most-ships and most-islands bonuses are gone, so there''s no table to look up. Playtesters found the old scoring too hard to count, and in the simulator the new count plays at the same pace: the first hit comes just as soon and as many shots land. The scoring card is retired.'
-        - '**Islanders start with 2 Repair coins** instead of 1 Evasive. Without the most-islands bonus, the catamarans won far too rarely with four or more players.'
-        - '**Stone Fleet Move Count 1** (was 2). With prizes worth as much as islands, barges that shrug off hits ran away with four- and six-player games.'
+        - '**One point each.** Every island you hold and every prize is 1 point. Start your turn with 10 and nobody ahead to win. Coins, surviving ships and bonuses no longer score. The old scoring was too hard to count.'
+        - '**Islanders start with 2 Repair** instead of 1 Evasive. Without the islands bonus they won too rarely.'
+        - '**Stone Fleet Move Count 1** (was 2). It ran away with bigger games.'
     - version: v0.7
       released: '2026-10-05'
       items:
-        - '**One island per player.** Each player places one island at setup: 2 islands with two players, 4 with four (in Group mode, up to 12). With fewer islands to go round, fleets have to go further to get them and meet sooner, and with four or more players the fleets across the table end up fighting too. In the web game, every new game uses the new count.'
-        - '**Cracked stone.** Stone Hulls only work on an undamaged ship. Once a Stone Fleet ship has lost a fitting, it takes every hit until it is repaired. Land two hits on the same barge in one turn to crack it. With more fighting, the old Stone Hulls let the Stone Fleet win almost every two-player game.'
-        - '**Islanders get a second fitting.** Each catamaran now has two fittings, so it takes two hits to leave one dead in the water. One-hit catamarans won far too rarely once fleets started meeting sooner. The catamaran hull now has a cargo pocket at the bow for it, and the coin slot has moved aft.'
-        - '**Favoured coins.** Each fleet starts holding some of its own favoured coin, kept back from its 20 before the bag is filled: Treasure Fleet 3 Repair, Shadow Fleet 2 Boarding, Queen''s Fleet 1 Gunner, Corsairs 1 Full Sail, Islanders 1 Evasive. The Stone Fleet and The Industry have none. It is on each faction card.'
-        - '**Stack coins on one ship.** Several of the same coin can go on one ship in a turn: three Full Sails steer and sail four times, two Gunners fire three times. Brace is the exception, one per ship. Saving coins up for one big turn is a real plan now.'
+        - '**One island per player.** Fewer islands means fleets meet sooner.'
+        - '**Cracked stone.** Stone Hulls only protect an undamaged ship. Two hits in one turn crack it.'
+        - '**Islanders get a second fitting.** One-hit catamarans won too rarely. The hull has a new cargo pocket.'
+        - '**Favoured coins.** Most fleets start holding a few of their own coin. It''s on each faction card.'
+        - '**Stack coins on one ship.** Several of the same coin can go on one ship in a turn, except Brace.'
     - version: v0.6
       released: '2026-09-24'
       items:
         - '**Parking at islands no longer wins.** Surviving ships don''t score any more, and a coin is worth a quarter of what it was. Points are 8 per island, 4 per prize fitting, 8 per prize hull, 1 per coin and +8 each for most ships and most islands, and you can declare victory at 60. Only points you hold when your turn begins count, so everyone gets a round to answer.'
-        - '**Trade Winds.** An optional one-page rule. Spin the Wind Dial at the start of each round, and ships sailing with the wind get +1 Move Count while ships sailing into it get -1 (they still click at least once). The dial prints from the base set, and a steel M8 washer helps it spin. In the web game, turn it on at setup or when you create an online game.'
+        - '**Trade Winds.** An optional one-page rule: +1 Move Count sailing with the wind, -1 against it.'
         - '**Prizes.** Keep every fitting you knock off an enemy ship, and the hull of every ship you sink or capture. A fitting is worth 4 points and a hull 8. When a ship is repaired, captured or raised, whoever holds the piece gives it back.'
         - '**Collect from a distance.** Each turn, your ship nearest each of your islands can collect a coin there, touching it or not. A ship out at sea still sails forward after collecting.'
         - '**Treasure Fleet gets a third junk.** Two ships were too few to hold their own at the table.'
         - '**Stone Hulls only work at sea.** A Stone Fleet ship touching an island takes every hit.'
-        - '**Real tables, and where to sit.** A 6 ft round or a 6 or 8 ft folding table works well. Two players sit a quarter of the way round a round table, or diagonally across a folding one, so the fighting starts sooner. With three or more, put a rock just past each end of every fleet''s line. On a narrow table, islands run down the middle.'
+        - '**Real tables, and where to sit.** Setup advice for round and folding tables, so fighting starts sooner.'
         - '**Full Sail replaces Signal Flags.** It lets one ship steer and sail twice in a turn, but that ship can''t fire. The 20-coin set is now 5 Brace, 2 Full Sail, 2 Evasive, 5 Gunner, 4 Repair, 2 Boarding.'
         - '**Spend coins between ships.** You can spend coins before any of your ships takes its turn, as well as at the start of yours.'
-        - '**Cannons in the web game now shoot like the printed ones.** Two elevations (straight out or tipped up), no power control, a few degrees of spread, and a tapered ball that skids and curls to a stop.'
+        - '**Web game cannons shoot like the printed ones.** Two elevations, a little spread, and a ball that skids.'
     - version: v0.5
       released: '2026-09-19'
       items:

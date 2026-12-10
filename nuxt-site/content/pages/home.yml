@@ -17,9 +17,8 @@ hero:
   wordmark: /assets/images/wordmark-sm.webp
   tagline: A tabletop game of naval conquest
   description: >-
-    You print a small fleet of ships, roll them across the table and sink
-    your friends with cannons that actually fire. There's no board and no
-    dice.
+    Print a fleet, roll it across the table, and sink your friends with
+    cannons that really fire. No board, no dice.
   facts: 2–20 players · 30–90 minutes · Ages 10+ · Free to print
   actions:
     - { label: Get the free files, to: '#files', variant: solid, icon: i-lucide-download }
@@ -29,18 +28,15 @@ intro:
   title: What it is
   paragraphs:
     - >-
-      Each player gets a fleet of two to five 3D-printed ships. There's a
-      wheel in the stern of every hull that clicks once per turn of the
-      wheel, and that's how you measure movement. There's no grid, so you
-      can push your ships anywhere on the table.
+      Each player gets two to five printed ships. A wheel in each stern
+      clicks as the ship rolls, and the clicks are your movement. There's
+      no grid.
     - >-
-      The cannons are little tension-loaded pieces that plug into slots on
-      the deck. You load a cannonball, press down on the arm, and it fires
-      across the table. Whether it hits is pretty much up to your aim (and
-      a bit of luck).
+      Cannons plug into the deck. Load a ball, press the arm, and it flies.
+      Hitting is down to your aim.
     - >-
-      Islands sit between the fleets. Plant your flag on one and it pays
-      out coins, which you spend on things like repairs and extra shots.
+      Islands between the fleets pay out coins for repairs, extra shots and
+      more.
   # "clip" is a muted loop: clip.mp4 and clip-poster.jpg. "src" is the
   # fallback still.
   photo:
@@ -54,81 +50,49 @@ intro:
 
 howToPlay:
   title: How to play
-  lead: >-
-    This is the short version of the rulebook, in the order things happen at
-    the table. It's pretty much enough to play your first game.
+  lead: The rulebook, short enough for your first game.
   steps:
     - title: Set up
       body:
         - >-
-          Everyone picks a fleet and takes its ships, flags, cannons and
-          cannonballs. Going around the table, each player places one island.
-          Keep islands at least **6"** apart and **12"** from the edges (on a
-          narrow folding table, run them down the middle).
+          Each player picks a fleet and places one island, **6"** from other
+          islands and **12"** from the edges. Line your ships up along your
+          stretch of edge, facing in.
         - >-
-          Add a few rocks or reefs if you like (household objects work fine).
-          Then everyone takes a stretch of table edge and lines up their ships
-          touching it, facing in. Two players sit diagonally across a folding
-          table, or a quarter of the way round a round one.
-        - >-
-          Each player keeps back their fleet's favoured coins (on its faction
-          card), puts the rest of their 20 coins into a bag and gives it a shake.
-          The youngest player goes first.
-      table:
-        head: [Players, Islands]
-        rows:
-          - [2–6, One each]
-          - [Group mode (6–20), One each, up to 12]
+          Keep your fleet's favoured coins (on its card) and shake the rest of
+          your 20 into the bag. Youngest goes first.
       photo:
         src: /assets/photos/playtest-2/table-setup.webp
         alt: Four fleets lined up along the table edges, with islands and rocks between them.
     - title: Take your turn
       body:
         - >-
-          First, spend any coins you want to use. Ships are always sailing, so
-          **each of your ships takes one action, then clicks forward** at
-          least once, up to your fleet's Move Count:
+          Spend coins first. Then **each ship takes one action and clicks
+          forward**, from 1 up to its Move Count:
       actions:
         - name: Steer
-          body: >-
-            Turn the ship up to 90°. Steering doesn't move it (the forward
-            clicks do that).
+          body: Turn up to 90°.
         - name: Fire
           body: >-
-            Plug a cannon into an open slot and press it until it fires. The
-            ship can't turn on a turn it fires, so you line up the shot the
-            turn before. The shot happens before it sails on.
+            Plug in a cannon and fire. No turning this turn, so aim the turn
+            before.
         - name: Island
           body: >-
-            If the ship is touching an island, it can raise your flag there
-            (if the ship was already touching it at the end of your last
-            turn), collect a coin from the bag (if it's your island), or fire
-            from one of the island's cannon slots. It then stays put, which
-            makes islands the only place a ship can hold still.
+            Touching an island: raise your flag (if you were there last turn
+            too), collect a coin, or fire from its slots. The ship stays put.
       photo:
         clip: /assets/videos/playtest-2/aim-from-island
         src: /assets/videos/playtest-2/aim-from-island-poster.jpg
         alt: A player lines up a Shadow Fleet ship's cannon beside an island.
-      note: >-
-        A ship that bumps into a ship, island or rock stops there. Watch the
-        table edge, too: a ship that runs out of room stops there, and a ship
-        that would be forced off the table sinks. Also, a cannon only
-        fires if one of your ships is touching it and spends its action on
-        it, so a held island can't shoot at anyone by itself.
+      note: Bump into anything and you stop. Forced off the table, you sink.
     - title: Take hits
       body:
         - >-
-          Every hit knocks one **fitting** (a mast or a crate of cargo) off
-          the ship, and whoever fired keeps it as a **prize**. A ship with no
-          fittings left is **dead in the water**. It can't move, but it can
-          still fire. The next hit sinks it, and the shooter takes the hull.
-        - >-
-          The first ship a cannonball touches takes the hit. Ricochets onto a
-          second ship don't count, and if the first ship it touches is one of
-          yours, the shot is just wasted.
-      note: >-
-        Ships take their fittings + 1 hits to sink. A ship with 3 fittings
-        goes down on the 4th hit.
+          Each hit knocks a **fitting** (mast or cargo) off the ship, and the
+          shooter keeps it as a **prize**. With none left, the ship is **dead
+          in the water**: it can still fire, and the next hit sinks it. The
+          shooter takes the hull.
+        - Only the first ship a ball touches is hit. Ricochets don't count.
       photo:
         clip: /assets/videos/playtest-2/take-a-prize
         src: /assets/videos/playtest-2/take-a-prize-poster.jpg
@@ -136,10 +100,9 @@ howToPlay:
     - title: Spend coins
       body:
         - >-
-          Coins come from islands you hold. Each turn, your ship nearest each
-          of your islands can collect a coin there, even out at sea. Spend
-          them before any of your ships takes its turn, as many as you want,
-          then put them back in the bag.
+          Each turn, your ship nearest each of your islands collects a coin,
+          even from out at sea. Spend coins before a ship acts, then put them
+          back in the bag.
       coins:
         - { image: /assets/images/coins/coin-skilled-gunner.webp, name: Skilled Gunner, body: One ship fires twice. }
         - { image: /assets/images/coins/coin-repair-crew.webp, name: Repair Crew, body: Put a fitting back on one of your ships. }
@@ -147,22 +110,14 @@ howToPlay:
         - { image: /assets/images/coins/coin-brace-for-impact.webp, name: Brace for Impact, body: The next hit on that ship does nothing. }
         - { image: /assets/images/coins/coin-full-sail.webp, name: Full Sail, body: "One ship steers and sails twice, but doesn't fire." }
         - { image: /assets/images/coins/coin-evasive-maneuver.webp, name: Evasive Maneuvers, body: One ship slides one ship-width sideways. }
-      note: >-
-        Boarding Party and Repair Crew together, while touching a dead enemy
-        ship, captures it. It joins your fleet with one fitting.
+      note: Boarding Party + Repair Crew on a dead enemy ship you're touching captures it.
     - title: Win
       body:
         - >-
-          If you're the last fleet with ships on the table, you win. Otherwise,
-          start your turn with **10 points** and nobody ahead of you, and you
-          win. Every island flying your flag and every prize you've taken is
-          one point. Points you earn during your turn only count from your
-          next one. Your prizes and flags are right there on the table, so
-          there's nothing to write down.
-  outro: >-
-    The rulebook has the rest: boarding, scuttling, the faction abilities, and
-    the alternate modes (Group play for big parties, Fleets & Alliances,
-    and Custom Armada), plus the optional Trade Winds rule.
+          Every island you hold and every prize is 1 point. Start your turn
+          with **10 points** and nobody ahead, and you win. So does the last
+          fleet afloat.
+  outro: The rulebook has the rest, including fleet abilities and team modes.
   rulebook:
     - { label: Rulebook (PDF), href: /rulebook/pdf/rulebook.pdf, icon: i-lucide-book-open }
     - { label: Print-and-fold booklet, href: /rulebook/pdf/rulebook-booklet.pdf, icon: i-lucide-printer }
@@ -173,21 +128,14 @@ howToPlay:
 
 fleets:
   title: The fleets
-  lead: >-
-    The base game comes with two fleets. They're a good match for each other,
-    and either one works for your first game. Each fleet's page has its
-    stats, ability and faction card.
+  lead: The base game's two fleets are evenly matched. Either is a good first pick.
   # The fleets themselves (names, pictures, stats) are in
   # nuxt-site/shared/data/fleets.json.
   addonsTitle: Add-on fleets
-  addonsLead: >-
-    Five more fleets are in playtesting. Their STL files are on sale now at an
-    early-bird price, which is how we fund the rest of the work.
+  addonsLead: Five more fleets are in playtesting. Early-bird STLs fund the work.
   gallery:
     title: At the table
-    lead: >-
-      Some of the add-on fleets in our second playtest, all printed on
-      their finished designs.
+    lead: Add-on fleets at our second playtest.
     photos:
       - src: /assets/photos/playtest-2/treasure-and-shadow.webp
         alt: Three gold Treasure Fleet junks and teal Shadow Fleet galleons sailing between islands.
@@ -198,12 +146,10 @@ fleets:
 
 videos:
   title: Watch a game
-  lead: >-
-    The second full playtest: two games on rulebook v0.6. The others are the
-    first playtest from May and shorter clips from testing.
+  lead: Two full games from our second playtest (older rules), plus shorter clips.
   main: https://www.youtube.com/embed/5YRH92ho2SM
   # A link under the videos. Leave it out to hide it.
-  page: { label: 'Both playtests and what changed between them', to: /playtests }
+  page: { label: 'All playtests', to: /playtests }
   more:
     - https://www.youtube.com/embed/xrnoY0tmqjc?start=760
     - https://www.youtube.com/embed/oexjEaUXXjA
@@ -214,25 +160,23 @@ videos:
 signup:
   title: Get the free files
   body: >-
-    The base game is free. Subscribe and we'll email you the STL pack and the
-    printable rulebook, and let you know when there's a new fleet or a rules
-    update. You'll need a 3D printer, a small cloth bag for the coins and a
-    few 10 mm rubber bands or silicone cable ties for the wheels.
+    The base game is free. Sign up and we'll email you the files. You'll also
+    need a cloth bag and some 10 mm rubber bands.
   perks:
-    - 'STLs for both base fleets, cannons, cannonballs, islands, rocks and coins'
+    - STLs for both base fleets, cannons, islands and coins
     - Rulebook and faction cards (PDF)
-    - Emails when new fleets and rules come out
+    - News when fleets and rules change
   publicRulebook:
-    label: Just want the rules? Read the rulebook PDF.
+    label: Just the rules (PDF)
     href: /rulebook/pdf/rulebook.pdf
   partsLink:
-    label: Rather skip the email? Download the base set directly.
+    label: Skip the email and download the base set
     to: /print-guide
   kitUid: a74f27ac96
   kitSrc: https://cannons-and-coastlines.kit.com/a74f27ac96/index.js
   discord:
     title: Join the Discord
-    body: It's where the playtesters hang out, and new files and rules drafts get posted there first.
+    body: Playtesters hang out here. New files and rule drafts land here first.
     url: https://discord.gg/DMuFEWJtZq
     qr: https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://discord.gg/DMuFEWJtZq
 
@@ -240,14 +184,8 @@ signup:
 # computer" is the first button there) and /game/?online opens the online
 # game list. Screenshots are from the real game, 3D view.
 playOnline:
-  title: Want to learn how to play? Play online
-  lead: >-
-    There's a browser version of the game, and it's pretty much the quickest
-    way to learn the rules. You can play against the computer or online with
-    friends, and you don't have to print anything first.
-  body: >-
-    (Short on players? The computer can take the empty seats in an online
-    game.)
+  title: Try it in your browser
+  lead: The quickest way to learn. Play the computer or friends online, nothing to print.
   actions:
     - { label: Play the computer, to: /game/, icon: i-lucide-bot, variant: solid }
     - { label: Play online with friends, to: /game/?online, icon: i-lucide-users, variant: outline }
@@ -264,13 +202,11 @@ about:
   video: https://www.youtube.com/embed/I8fr532RWB0
   paragraphs:
     - >-
-      I'm Joshua Bemenderfer, a software engineer by day. I wanted a
-      Battleship-style game where you actually move your ships around and aim
-      your own shots. It got a bit out of hand after the reel went viral, so
-      now a small crew of us (my wife and a few coworkers) are making it for
-      real.
+      I'm Joshua Bemenderfer, a software engineer. I wanted Battleship where
+      you sail your own ships and aim your own shots. After the reel went
+      viral, a small crew of us (my wife and a few coworkers) started making
+      it for real.
     - >-
-      We design and print all of the pieces ourselves, and the rules get
-      changed pretty much every time a playtest turns up a problem. The base
-      game is free to download and print, and it'll stay that way.
-    - 'The ships and parts are modeled in CubbyCAD, a browser CAD app I made for this game, and sliced in CubbySlicer, my web port of OrcaSlicer. [Here''s how](/tools).'
+      We design and print everything ourselves and change the rules after
+      every playtest. The base game is free and will stay free.
+    - 'Everything is modeled in CubbyCAD, a browser CAD app I made for this game. [Here''s how](/tools).'

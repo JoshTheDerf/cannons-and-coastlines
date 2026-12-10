@@ -14,28 +14,19 @@ seo:
 hero:
   title: Made with CubbyCAD
   intro: >-
-    The ships and parts for Cannons & Coastlines are modeled in CubbyCAD and
-    sliced in CubbySlicer. I made CubbyCAD for this game, and CubbySlicer
-    is my web port of OrcaSlicer to go with it.
+    Every ship and part is modeled in CubbyCAD and sliced in CubbySlicer,
+    two browser apps I built for this game.
 
 intro:
   title: Why I made them
   paragraphs:
     - >-
-      I made the proof-of-concept models in Tinkercad, then moved to Blender.
-      Blender was great for shaping the hulls, but for exact, CAD-like edits I
-      kept running into crashes and slowdowns that broke up my workflow.
+      The hulls are hand-sculpted, but they need exact slots for cannons,
+      masts and cargo or nothing fits. Blender was good at the first and
+      fought me on the second. I wanted both in one model.
     - >-
-      The hulls are organic, hand-shaped models, but they also need exact
-      slots for the cannons, masts, cargo and coins, or nothing fits. I wanted
-      sculpting and precise hard-surface modeling in the same model, without
-      exporting back and forth between two programs.
-    - >-
-      I also work on this from a few different computers, usually in between
-      other things. Both apps run in the browser with nothing to install, and
-      cloud workspaces keep the files in sync, so a hull picks up wherever I
-      left it. And it had to stay easy to use, so the basics still work like
-      Tinkercad (drop in shapes, mark some as holes, group them).
+      I also work from several computers, so it runs in the browser and syncs
+      through the cloud. The basics still work like Tinkercad.
 
 tools:
   items:
@@ -56,38 +47,25 @@ tools:
       features:
         - title: Sculpting and CAD in one part
           body: >-
-            Each hull is a sculpt. Sculpting turns a shape into a signed
-            distance field (SDF) that you push and pull with brushes like clay,
-            and the sculpt sits in the same group as ordinary shapes. The hulls
-            also have a mirror modifier on them, so both sides always match.
+            Each hull is sculpted like clay, mirrored so both sides match, and
+            grouped with ordinary CAD shapes.
         - title: Holes cut with CSG
           body: >-
-            Every slot in a hull is a shape marked as a hole in the hull's
-            group. [Manifold](https://github.com/elalish/manifold) does the
-            booleans, so the result is one watertight solid, and the STL
-            prints the way it looks on screen.
+            Every slot is a shape marked as a hole. [Manifold](https://github.com/elalish/manifold)
+            cuts them into one watertight solid.
         - title: Shared parts
           body: >-
-            The cannon deck, mast, cargo, coin, movement wheel and bottom text
-            cutouts are each their own part, and the hulls embed them by
-            reference. Both base-set hulls use the same six, so a fit fix goes
-            into one file and every hull that uses it gets it.
+            The cannon, mast, cargo and wheel cutouts are shared parts. Fix a
+            fit once and every hull gets it.
         - title: Sketches for the hard edges
           body: >-
-            Draw on a face or the ground, then extrude or revolve it. The
-            cannon is built from revolved and extruded sketches plus a few
-            boxes, and the Jolly Roger on the Corsair's sides is an extruded
-            sketch cut into the hull.
+            Draw, then extrude or revolve. The cannon and the Corsair's Jolly
+            Roger are built this way.
         - title: Save anywhere, then slice
           body: >-
-            Save to the browser with no account, to a folder on disk, or to a
-            cloud workspace that syncs between devices once you sign in.
-            Export an STL, or send the model straight to CubbySlicer with
-            **File ▸ Export ▸ Open Slicer**.
-      note: >-
-        CubbyCAD is free to use. The paid Enhanced plan unlocks the rest of the
-        sculpt brushes, more modifiers (arrays and decimate among them), more
-        export formats and more cloud storage.
+            Save locally or to a synced cloud workspace, then export an STL or
+            send it straight to CubbySlicer.
+      note: Free to use. The paid plan adds more brushes, modifiers, formats and storage.
       links:
         - { label: Open CubbyCAD, to: 'https://cubbycad.com/editor', icon: i-lucide-box }
         - { label: Browse the game's workspace, to: 'https://cubbycad.com/browse/b90628ad-708f-4e8d-91e8-e470cfad2506', icon: i-lucide-folder-open }
@@ -95,38 +73,22 @@ tools:
     - id: cubby-slicer
       name: CubbySlicer
       url: https://cubbycad.com/slicer
-      lead: >-
-        A web port of OrcaSlicer. It's the real Orca slicing engine compiled to
-        WebAssembly, with Orca's menus, tools and profiles in a browser tab.
-        (It's still marked experimental.)
+      lead: OrcaSlicer, running in a browser tab. Still experimental.
       shots:
         - src: /assets/images/tools/cubby-slicer-corsair.webp
           alt: The Corsair hull sliced in CubbySlicer, showing the layer preview and the time and filament estimate
           caption: The Corsair hull sliced with the OrcaSlicer engine, in the layer preview.
       features:
         - title: Three engines
-          body: >-
-            OrcaSlicer, preFlight and Full Spectrum, picked at the top of the
-            Printer section. Each keeps its own presets, and all of them use
-            Orca's printer profiles.
+          body: OrcaSlicer, preFlight and Full Spectrum, all with Orca's printer profiles.
         - title: The usual Orca tools
-          body: >-
-            Plates, support, seam and color painting, cut with connectors,
-            variable layer height, calibration prints and print host upload
-            (OctoPrint, Moonraker, PrusaLink and others).
+          body: Plates, painting, cuts, variable layers, calibration and print host upload.
         - title: Opens CubbyCAD files
-          body: >-
-            It opens and saves files in CubbyCAD workspaces, and can edit
-            CubbyCAD's basic shapes, holes and groups right on the plate.
+          body: Open and edit CubbyCAD models right on the plate.
         - title: Orca-compatible projects
-          body: >-
-            Projects save as OrcaSlicer 3MF files, so desktop OrcaSlicer and
-            Bambu Studio open them with their plates and settings, and their
-            project files open here too.
+          body: Saves OrcaSlicer 3MF files that desktop Orca and Bambu Studio open.
       links:
         - { label: Open CubbySlicer, to: 'https://cubbycad.com/slicer', icon: i-lucide-layers }
 
 cta:
-  text: >-
-    The layer heights, colors and assembly for each fleet are in the print
-    guide.
+  text: Settings, colors and assembly for each fleet are in the print guide.

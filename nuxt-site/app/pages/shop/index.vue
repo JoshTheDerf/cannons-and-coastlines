@@ -82,9 +82,9 @@ const addons = computed(() => (products.value ?? []).filter(p => p.group === 'ad
           <p class="font-display uppercase tracking-[0.25em] text-[color:var(--gold)] text-sm mb-2">The Shop</p>
           <h1 class="font-display text-4xl md:text-5xl text-[color:var(--heading)]">STL files for every fleet</h1>
           <p class="mt-4 text-ink-soft max-w-xl">
-            Print the fleets yourself. The base game's files are free, and each add-on fleet is
-            <b class="text-ink">{{ formatPrice(paidSets[0]?.priceUsd ?? null) }}</b><template v-if="earlyBird"> at the early-bird price</template>.
-            Printed kits, made to order at our home in Georgia, are coming soon.
+            The base game is free. Add-on fleets are
+            <b class="text-ink">{{ formatPrice(paidSets[0]?.priceUsd ?? null) }}</b><template v-if="earlyBird"> each at the early-bird price</template>.
+            Printed kits are coming soon.
           </p>
         </div>
         <ul class="hidden sm:grid grid-cols-2 gap-3 text-sm">

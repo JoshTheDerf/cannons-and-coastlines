@@ -157,8 +157,37 @@ const addonFleets = FLEETS.filter(f => f.group === 'addon')
       </div>
     </section>
 
+    <!-- Play online (the browser game at /game/, a static app outside the router) -->
+    <section v-if="p.playOnline" id="play-online" class="py-20 px-4">
+      <div class="container mx-auto">
+        <SectionHeader :title="p.playOnline.title" :description="p.playOnline.lead" align="left" class="!mb-0" />
+        <p v-if="p.playOnline.body" class="mt-4 font-serif text-ink-soft max-w-2xl">{{ p.playOnline.body }}</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <UButton
+            v-for="(a, i) in p.playOnline.actions"
+            :key="a.to"
+            :to="a.to"
+            :icon="a.icon"
+            external
+            target="_blank"
+            :color="i === 0 ? 'primary' : 'neutral'"
+            :variant="i === 0 ? 'solid' : 'ghost'"
+            :class="i === 0 ? '' : 'btn-ink'"
+          >
+            {{ a.label }}
+          </UButton>
+        </div>
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 max-w-4xl">
+          <figure v-for="s in p.playOnline.shots" :key="s.src" class="photo-frame">
+            <img :src="s.src" :alt="s.alt" loading="lazy" decoding="async" width="980" height="735" class="w-full h-auto aspect-[4/3] object-cover object-top">
+            <figcaption v-if="s.caption" class="mt-2 text-sm muted font-serif">{{ s.caption }}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <!-- Fleets -->
-    <section id="fleets" class="py-20 px-4">
+    <section id="fleets" class="py-20 px-4 band-parchment">
       <div class="container mx-auto">
         <div class="max-w-2xl">
           <h2 class="font-display text-3xl md:text-4xl text-ink">{{ p.fleets.title }}</h2>
@@ -188,7 +217,7 @@ const addonFleets = FLEETS.filter(f => f.group === 'addon')
     </section>
 
     <!-- Videos -->
-    <section id="videos" class="py-20 px-4 band-parchment">
+    <section id="videos" class="py-20 px-4">
       <div class="container mx-auto">
         <div class="max-w-2xl">
           <h2 class="font-display text-3xl md:text-4xl text-ink">{{ p.videos.title }}</h2>
@@ -212,35 +241,6 @@ const addonFleets = FLEETS.filter(f => f.group === 'addon')
 
     <!-- Files -->
     <SignupSection :data="p.signup" />
-
-    <!-- Play online (the browser game at /game/, a static app outside the router) -->
-    <section v-if="p.playOnline" id="play-online" class="py-20 px-4 band-parchment">
-      <div class="container mx-auto">
-        <SectionHeader :title="p.playOnline.title" :description="p.playOnline.lead" align="left" class="!mb-0" />
-        <p class="mt-4 font-serif text-ink-soft max-w-2xl">{{ p.playOnline.body }}</p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <UButton
-            v-for="(a, i) in p.playOnline.actions"
-            :key="a.to"
-            :to="a.to"
-            :icon="a.icon"
-            external
-            target="_blank"
-            :color="i === 0 ? 'primary' : 'neutral'"
-            :variant="i === 0 ? 'solid' : 'ghost'"
-            :class="i === 0 ? '' : 'btn-ink'"
-          >
-            {{ a.label }}
-          </UButton>
-        </div>
-        <div class="mt-10 grid gap-6 sm:grid-cols-2 max-w-4xl">
-          <figure v-for="s in p.playOnline.shots" :key="s.src" class="photo-frame">
-            <img :src="s.src" :alt="s.alt" loading="lazy" decoding="async" width="980" height="735" class="w-full h-auto aspect-[4/3] object-cover object-top">
-            <figcaption v-if="s.caption" class="mt-2 text-sm muted font-serif">{{ s.caption }}</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
 
     <!-- About -->
     <section id="about" class="py-20 px-4">
