@@ -22,9 +22,15 @@
   ],
   "vars": {
     // Pause between computer moves so every client can watch them play.
-    "AI_STEP_MS": "1100"
+    "AI_STEP_MS": "1100",
+    // Who signs the RingStack edition's player tokens (rs.cosmetics.attest()).
+    // DEV_TOKENS=1 (local only: wrangler dev --var DEV_TOKENS:1) also accepts
+    // the unsigned token `ringstack dev` hands out.
+    "RINGSTACK_ORIGIN": "https://ringstack.co"
   },
-  // Same origin as the site: the game at /game/ talks to /game/api/*.
+  // Same origin as the site: the game at /game/ talks to /game/api/*. The
+  // RingStack edition (rs-game-cannons-and-coastlines.*.workers.dev) calls the
+  // same route cross-origin (CORS is open; sockets need no CORS).
   // A route is more specific than the site's own domain, so it wins.
   "routes": [
     { "pattern": "cannonsandcoastlines.com/game/api/*", "zone_name": "cannonsandcoastlines.com" }

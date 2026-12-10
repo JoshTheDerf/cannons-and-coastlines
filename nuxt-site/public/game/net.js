@@ -3,8 +3,13 @@
 // The server (game-server/, a Cloudflare Worker with Durable Objects) runs
 // the same rules engine and is the only one that decides anything.
 //
-// Endpoint: same origin at /game/api by default. For local development
-// use ?api=http://localhost:8787/game/api (it is remembered).
+// Endpoint: same origin at /game/api by default (the RingStack edition sets
+// window.CC_API). For local development use ?api=http://localhost:8787/game/api
+// (it is remembered).
+//
+// The RingStack edition (rs.js) signs every socket in with a RingStack player
+// token; RS() is that module when it is on, otherwise null.
+const RS = () => (typeof RSX !== 'undefined' && RSX.on ? RSX : null);
 
 const NET = {
   online: false, seat: null, code: null, token: null, ws: null, room: null,
@@ -16,7 +21,7 @@ const NET = {
     if (q) { try { localStorage.setItem('cc-api', q); } catch (e) {} return q.replace(/\/$/, ''); }
     let saved = null;
     try { saved = localStorage.getItem('cc-api'); } catch (e) {}
-    return (saved || location.origin + '/game/api').replace(/\/$/, '');
+    return (saved || window.CC_API || location.origin + '/game/api').replace(/\/$/, '');
   },
   wsUrl(path) { return this.api().replace(/^http/, 'ws') + path; },
   name() { try { return localStorage.getItem('cc-name') || ''; } catch (e) { return ''; } },
@@ -27,6 +32,7 @@ const NET = {
   boot() {
     const q = new URLSearchParams(location.search);
     const code = q.get('game');
+    if (RS()) return; // rs.js joins once RingStack says who this is
     if (code) { showOnline(true); this.join(code.toUpperCase()); }
     else if (q.has('online')) showOnline(); // /game/?online opens the game list
   },
@@ -35,20 +41,26 @@ const NET = {
   openLobby() {
     this.closeLobby();
     let ws;
-    try { ws = new WebSocket(this.wsUrl('/lobby')); } catch (e) { renderGameList(null, 'Could not reach the game server.'); return; }
+    try { ws = new WebSocket(this.wsUrl(RS() ? '/lobby?rs=1' : '/lobby')); } catch (e) { renderGameList(null, 'Could not reach the game server.'); return; }
     this.lobbyWs = ws;
+    if (RS()) ws.onopen = () => RS().hello().then(h => ws.send(JSON.stringify({ type: 'hello', ...h })), () => renderGameList(null, 'Sign in to play online.'));
     ws.onmessage = ev => {
       const m = JSON.parse(ev.data);
       if (m.type === 'games') { this.games = m.games; renderGameList(m.games); }
     };
     ws.onerror = () => renderGameList(null, 'Could not reach the game server.');
-    ws.onclose = () => { if (this.lobbyWs === ws) { this.lobbyWs = null; setTimeout(() => { if ($('onlineScreen').style.display === 'flex') this.openLobby(); }, 3000); } };
+    ws.onclose = ev => {
+      const why = RS() && RS().closeMessage(ev.code);
+      if (why) { if (this.lobbyWs === ws) this.lobbyWs = null; renderGameList(null, why); return; }
+      if (this.lobbyWs === ws) { this.lobbyWs = null; setTimeout(() => { if ($('onlineScreen').style.display === 'flex') this.openLobby(); }, 3000); }
+    };
   },
   closeLobby() { if (this.lobbyWs) { const w = this.lobbyWs; this.lobbyWs = null; w.close(); } },
 
   async create(settings) {
-    const r = await fetch(this.api() + '/games', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(settings) });
-    if (!r.ok) throw new Error((await r.text()) || 'Could not create the game.');
+    const who = RS() ? await RS().hello() : {};
+    const r = await fetch(this.api() + '/games', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...settings, ...who }) });
+    if (!r.ok) { let msg = ''; try { msg = (await r.json()).error; } catch (e) { /* not JSON */ } throw new Error(msg || 'Could not create the game.'); }
     const { code } = await r.json();
     this.join(code);
   },
@@ -58,6 +70,7 @@ const NET = {
     this.closeLobby();
     this.leave(true);
     this.code = code; this.closing = false; this.retry = 0; this.lastSeq = 0;
+    this.asGuest = !!RS() && !RS().user; // RingStack: stays a guest in this game even after signing in
     this.token = this.tokenFor(code);
     history.replaceState(null, '', location.pathname + '?game=' + code + (new URLSearchParams(location.search).get('api') ? '&api=' + encodeURIComponent(this.api()) : ''));
     this.connect();
@@ -66,7 +79,11 @@ const NET = {
   connect() {
     const ws = new WebSocket(this.wsUrl('/games/' + this.code + '/ws'));
     this.ws = ws;
-    ws.onopen = () => { this.retry = 0; ws.send(JSON.stringify({ type: 'hello', token: this.token, name: this.name() || 'Captain' })); setNetStatus(''); };
+    ws.onopen = async () => {
+      let who = {};
+      if (RS()) { try { who = await RS().hello(this.asGuest); } catch (e) { this.closing = true; ws.close(1000); alertOnline('Sign in to RingStack to play online.'); return; } }
+      this.retry = 0; ws.send(JSON.stringify({ type: 'hello', token: this.token, name: this.name() || 'Captain', ...who })); setNetStatus('');
+    };
     ws.onmessage = ev => { this.queue.push(JSON.parse(ev.data)); this.process(); };
     ws.onclose = ev => {
       if (this.ws !== ws) return;
@@ -75,6 +92,8 @@ const NET = {
       this.pending.clear();
       if (this.closing) return;
       if (ev.code === 4404) { this.online = false; alertOnline('No game with that code.'); return; }
+      const why = RS() && RS().closeMessage(ev.code);
+      if (why) { this.online = false; alertOnline(why); return; }
       // Reconnect with a growing pause. The token gets the same seat back.
       const wait = Math.min(8000, 500 * 2 ** this.retry++);
       setNetStatus('Reconnecting...');
@@ -93,6 +112,7 @@ const NET = {
     }
     this.online = false; this.seat = null; this.room = null; this.deadline = null;
     this.queue = []; this.pending.clear();
+    if (RS()) RS().left();
     if (!silent) { this.code = null; history.replaceState(null, '', location.pathname); }
   },
 
@@ -123,6 +143,7 @@ const NET = {
         break;
       case 'room':
         this.room = m.room;
+        if (RS()) RS().room(m.room);
         if (m.room.status === 'lobby') { this.online = false; renderRoom(); }
         break;
       case 'presence':
@@ -154,6 +175,7 @@ const NET = {
         if (G.active !== was) { UI.sel = null; cancelMode(); }
         resyncUI(); refresh();
         if (r) r({ ok: true, events: m.events });
+        if (RS()) RS().events(m.events);
         if (m.events.some(e => e.e === 'over') || G.phase === 'over') setTimeout(showGameOver, 600);
         else if (m.events.some(e => e.e === 'turn')) announceTurn();
         break;
@@ -176,7 +198,7 @@ const NET = {
     if (el.textContent !== txt) { el.textContent = txt; el.classList.toggle('low', s <= 15); }
   },
 
-  link() { return location.origin + location.pathname + '?game=' + this.code; },
+  link() { return RS() ? RS().link(this.code) : location.origin + location.pathname + '?game=' + this.code; },
   copyLink() {
     const l = this.link();
     (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => logMsg('Link copied.'), () => prompt('Game link', l));
@@ -199,6 +221,7 @@ function showOnline(noList) {
   $('onlineMsg').style.display = 'none';
   $('olName').value = NET.name();
   renderGameList(null, noList ? 'Joining...' : 'Looking for games...');
+  if (RS()) RS().gate();
   if (!noList) NET.openLobby();
 }
 
@@ -214,7 +237,7 @@ async function createOnline() {
     name: $('olGameName').value.trim().slice(0, 32) || `${onlineName()}'s game`,
     maxPlayers: +$('olMax').value, timer: +$('olTimer').value, table: $('olTable').value, winds: $('olWinds').value === '1', islandsPer: +$('olIslands').value, speed: +$('olSpeed').value,
   };
-  try { await NET.create(settings); } catch (e) { alertOnline('Could not create the game. Is the game server running?'); }
+  try { await NET.create(settings); } catch (e) { alertOnline(RS() && e.message ? e.message : 'Could not create the game. Is the game server running?'); }
 }
 
 function joinByCode() {
@@ -251,7 +274,7 @@ function renderRoom() {
     <div class="seatList">${R.seats.map(s => `
       <div class="seatRow" style="--pc:${PALETTE[s.color].main}">
         <span class="pDot"></span>
-        <span class="seatName">${esc(s.name)}${s.seat === NET.seat ? ' (you)' : ''}${s.seat === R.host ? ' · host' : ''}${s.ai ? ' · computer' : ''}${!s.ai && s.connected === false ? ' · away' : ''}</span>
+        <span class="seatName">${esc(s.name)}${s.seat === NET.seat ? ' (you)' : ''}${s.seat === R.host ? ' · host' : ''}${s.ai ? ' · computer' : ''}${s.guest ? ' · guest' : ''}${!s.ai && s.connected === false ? ' · away' : ''}</span>
         <span class="seatFac">${esc((FACTION_DEFS[factionId(s.faction)] || { name: s.faction || '' }).name)}</span>
         <span class="seatReady">${s.ai || s.ready ? 'Ready' : 'Not ready'}</span>
         ${host && s.ai ? `<button class="actBtn" data-kick="${s.seat}">Remove</button>` : ''}
@@ -266,6 +289,7 @@ function renderRoom() {
     <div class="setupBtns">
       <button onclick="NET.leave(); showOnline()">Leave</button>
       <button onclick="NET.copyLink()">Copy link</button>
+      ${RS() && RS().user && !NET.asGuest ? '<button onclick="RSX.inviteDialog()">Invite a friend</button>' : ''}
       ${host && R.seats.length < R.max ? '<button id="addAi">Add computer</button>' : ''}
       ${me ? `<button id="readyBtn" class="${me.ready ? '' : 'primary'}">${me.ready ? 'Not ready' : 'Ready'}</button>` : ''}
       ${host ? `<button id="startBtn" class="primary" ${canStart ? '' : 'disabled'}>Start</button>` : ''}

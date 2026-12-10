@@ -1,0 +1,113 @@
+{
+  "$schema": "https://ringstack.co/cli/ringstack.schema.json",
+  "slug": "cannons-and-coastlines",
+  "title": "Cannons & Coastlines",
+  "version": "1.2.0",
+  "tagline": "The 3D-printable naval tabletop game, playable in your browser.",
+  "description": "The digital edition of the tabletop game of naval conquest. You steer ships freely (there's no grid and no dice), fire broadsides, and capture islands for treasure and territory.\n\nPick one of seven fleets, from the Queen's Fleet and the Corsairs to the Stone Fleet and the Islanders. Play the computer, two players on one screen, or up to seven crews online: open a game, invite your friends, and chat with your table while you play. Play online as a guest or signed in, all in the same games; sign in to use your own name, chat with your table, and keep your wins and achievements.\n\nTap a ship to steer, sail or fire; pinch or scroll to zoom, drag to pan.",
+  "tags": [
+    "strategy",
+    "naval",
+    "multiplayer",
+    "tabletop",
+    "turn-based",
+    "3d",
+    "pirates"
+  ],
+  "aspect": "16:9",
+  "dir": "dist",
+  "build": "node build.mjs",
+  "spa": false,
+  "leaderboards": [
+    {
+      "key": "wins",
+      "name": "Wins",
+      "aggregate": "sum",
+      "sort": "desc"
+    },
+    {
+      "key": "best_score",
+      "name": "Best score",
+      "aggregate": "max",
+      "sort": "desc"
+    },
+    {
+      "key": "ships_sunk",
+      "name": "Ships sunk",
+      "aggregate": "sum",
+      "sort": "desc"
+    },
+    {
+      "key": "games",
+      "name": "Games played",
+      "aggregate": "sum",
+      "sort": "desc",
+      "leaderboard": false
+    }
+  ],
+  "achievements": [
+    {
+      "key": "first_voyage",
+      "name": "Maiden Voyage",
+      "description": "Finish a game against the computer or online.",
+      "points": 5,
+      "icon": "star"
+    },
+    {
+      "key": "first_flag",
+      "name": "Plant the Flag",
+      "description": "Raise your flag on an island.",
+      "points": 5,
+      "icon": "flag"
+    },
+    {
+      "key": "first_sink",
+      "name": "Down She Goes",
+      "description": "Sink an enemy ship.",
+      "points": 10,
+      "icon": "target"
+    },
+    {
+      "key": "first_win",
+      "name": "Victory at Sea",
+      "description": "Win a game.",
+      "points": 10,
+      "icon": "trophy"
+    },
+    {
+      "key": "three_sunk",
+      "name": "Broadside Master",
+      "description": "Sink three ships in one game.",
+      "points": 20,
+      "icon": "bolt"
+    },
+    {
+      "key": "online_win",
+      "name": "Captain of Captains",
+      "description": "Win an online game against another player.",
+      "points": 20,
+      "icon": "crown"
+    },
+    {
+      "key": "sixty_points",
+      "name": "Treasure Hoard",
+      "description": "Win a game with 60 or more points.",
+      "points": 20,
+      "icon": "gem"
+    },
+    {
+      "key": "three_fleets",
+      "name": "Fleet Admiral",
+      "description": "Win with three different fleets.",
+      "points": 25,
+      "icon": "shield"
+    },
+    {
+      "key": "every_fleet",
+      "name": "Master of the Seven Seas",
+      "description": "Win with every fleet.",
+      "points": 50,
+      "icon": "crown"
+    }
+  ]
+}

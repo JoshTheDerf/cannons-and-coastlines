@@ -281,3 +281,10 @@ b, strong { color: var(--heading); }
 #game:not(.landscape) .panel.compact .prompt { flex-basis: var(--rowPromptC); height: var(--rowPromptC); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #game:not(.landscape) .panel.compact .acts { display: none; }
 #game .prompt::-webkit-scrollbar, #game .acts::-webkit-scrollbar, #game .coinTray::-webkit-scrollbar { display: none; }
+
+/* RingStack edition (rs.js): sign-in line, leaderboard tabs */
+#rsBar { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: min(420px, 90vw); text-align: center; color: var(--ink-soft); font-size: .9rem; }
+#rsBar button { min-height: 44px; }
+.rsTabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.rsTabs .optBtn { min-height: 44px; }
+.bookTable tr.me td { background: var(--tint); }

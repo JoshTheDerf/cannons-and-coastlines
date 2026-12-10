@@ -294,7 +294,7 @@ async function perform(a) {
   const done = res.ok && a.ship != null && isMyTurn() && (() => { const s = shipById(a.ship); return !s || s.owner !== G.active || s.acted; })();
   if (done) setTimeout(() => autoSelectNext(a.ship), 0);
   else if (res.ok && isMyTurn() && a.t !== 'endTurn') camNextShip();
-  if (res.ok && !isOnline()) afterEvents(res.events);
+  if (res.ok && !isOnline()) { if (typeof RSX !== 'undefined') RSX.events(res.events); afterEvents(res.events); }
   return res;
 }
 
@@ -1687,6 +1687,7 @@ function showGameOver() {
   $('againBtn').textContent = isOnline() ? 'Back to lobby' : 'Play again';
   $('gameOver').style.display = 'flex';
   sfxVictory();
+  if (typeof RSX !== 'undefined') RSX.gameOver();
 }
 
 function playAgain() {

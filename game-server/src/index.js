@@ -5,6 +5,16 @@
 //   GameRoom DO   one per game: seats, lobby room, and the authoritative
 //                 rules engine (the same code the browser game runs)
 //
+// Two editions share it. The site's game (cannonsandcoastlines.com/game/) plays
+// as anonymous guests with typed names. The RingStack edition is one open pool
+// (games stored with audience 'rs'; older ones 'adult', 'minor' or 'guest'):
+// signed-in players of any age and RingStack guests list and join the same
+// games, as RingStack lets everyone play together. Signed-in players are who
+// their signed RingStack token says (attest.js). Nobody knows a guest's age, so
+// guests type nothing: the server names them and their games, and RingStack's
+// chat (which keeps adults' text from minors) needs an account. The site's
+// guest games are a separate list, because their names are typed.
+//
 // Both Durable Objects use the WebSocket Hibernation API, so an idle game
 // costs nothing while players think.
 import { DurableObject } from 'cloudflare:workers';
@@ -12,6 +22,7 @@ import { DurableObject } from 'cloudflare:workers';
 /** How long a lobby with nobody in it stays listed. */
 const LOBBY_IDLE_MS = 3 * 60 * 1000
 import { engine } from './engine.gen.js';
+import { ringstackPlayer } from './attest.js';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
@@ -20,6 +31,13 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...CORS } });
 const lobbyStub = env => env.LOBBY.get(env.LOBBY.idFromName('main'));
 const gameStub = (env, code) => env.GAME.get(env.GAME.idFromName(code));
+
+// RingStack guests: names the server picks, so guests exchange no text.
+const SEA_NAMES = ['Gull Rock', 'Cape Squall', 'Kraken Reef', 'Driftwood Bay', 'Saltmarsh Sound', 'Lantern Cove', 'Barnacle Point', 'Stormwatch Strait', 'Coral Narrows', 'Tidewater Isle', 'Fogbank Shoals', 'Mermaid Lagoon'];
+const GUEST_NAMES = ['Gull', 'Marlin', 'Barnacle', 'Puffin', 'Narwhal', 'Squall', 'Cutlass', 'Anchor', 'Tern', 'Kraken', 'Dolphin', 'Bosun', 'Compass', 'Lantern', 'Seahorse', 'Albatross'];
+/** A RingStack game (any audience); the site's guest games have none. */
+const isRS = aud => !!aud;
+const pick = a => a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length];
 
 function newCode() {
   const b = crypto.getRandomValues(new Uint8Array(5));
@@ -34,10 +52,16 @@ export default {
 
     if (path === '/' || path === '/health') return json({ ok: true, service: 'cannons-and-coastlines-game' });
     if (path === '/lobby') return lobbyStub(env).fetch(request);
-    if (path === '/games' && request.method === 'GET') return json({ games: await lobbyStub(env).list() });
+    if (path === '/games' && request.method === 'GET') return json({ games: await lobbyStub(env).list(null) });
     if (path === '/games' && request.method === 'POST') {
       let body = {};
       try { body = await request.json(); } catch (e) { /* defaults */ }
+      let player = null;
+      const guest = body.guest === true && !body.rsToken;
+      if (body.rsToken) {
+        player = await ringstackPlayer(env, body.rsToken, body.dev);
+        if (!player) return json({ error: 'Sign in to RingStack to play online.', code: 'unauthorized' }, 401);
+      }
       const settings = {
         name: String(body.name || 'Open waters').slice(0, 32),
         maxPlayers: Math.max(2, Math.min(engine.MAX_SEATS, body.maxPlayers | 0 || 4)),
@@ -50,7 +74,12 @@ export default {
         islandsPer: [1, 1.5, 2].includes(+body.islandsPer) ? +body.islandsPer : 1,
         // Ship speed multiplier on every Move Count: 1 is the rulebook.
         speed: [1, 1.25, 1.5, 2].includes(+body.speed) ? +body.speed : 1,
+        // RingStack games, and a name nobody types (the game list is the one
+        // place players of a game see each other's text).
+        audience: player || guest ? 'rs' : null,
       };
+      if (player) settings.name = `${player.name}'s game`.slice(0, 32);
+      if (guest) settings.name = pick(SEA_NAMES);
       for (let i = 0; i < 6; i++) {
         const code = newCode();
         if (await gameStub(env, code).init(code, settings)) return json({ code });
@@ -73,39 +102,67 @@ export class Lobby extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS games (
       code TEXT PRIMARY KEY, name TEXT, max INTEGER, players INTEGER, humans INTEGER,
       status TEXT, updated INTEGER)`);
+    // Added for the RingStack edition: NULL for the site's guest games.
+    const cols = this.sql.exec(`PRAGMA table_info(games)`).toArray().map(c => c.name);
+    if (!cols.includes('audience')) this.sql.exec(`ALTER TABLE games ADD COLUMN audience TEXT`);
   }
 
-  list() {
+  /** Open games for a viewer: the site's guests (null) or RingStack ('rs'). */
+  list(audience) {
     const since = Date.now() - 6 * 3600 * 1000;
     return this.sql.exec(`SELECT code, name, max, players, humans, status FROM games
-      WHERE updated > ? AND status != 'over' AND humans > 0 ORDER BY (status = 'lobby') DESC, updated DESC LIMIT 60`, since)
+      WHERE updated > ? AND status != 'over' AND humans > 0 AND (audience IS NOT NULL) = ? ORDER BY (status = 'lobby') DESC, updated DESC LIMIT 60`, since, isRS(audience) ? 1 : 0)
       .toArray();
   }
 
   async update(e) {
-    this.sql.exec(`INSERT INTO games (code, name, max, players, humans, status, updated) VALUES (?, ?, ?, ?, ?, ?, ?)
+    this.sql.exec(`INSERT INTO games (code, name, max, players, humans, status, updated, audience) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(code) DO UPDATE SET name = excluded.name, max = excluded.max, players = excluded.players, humans = excluded.humans,
-      status = excluded.status, updated = excluded.updated`,
-      e.code, e.name, e.max, e.players, e.humans, e.status, Date.now());
+      status = excluded.status, updated = excluded.updated, audience = excluded.audience`,
+      e.code, e.name, e.max, e.players, e.humans, e.status, Date.now(), e.audience ?? null);
     // Forget long-finished games.
     this.sql.exec(`DELETE FROM games WHERE updated < ?`, Date.now() - 48 * 3600 * 1000);
     this.broadcast();
   }
 
   broadcast() {
-    const msg = JSON.stringify({ type: 'games', games: this.list() });
-    for (const ws of this.ctx.getWebSockets()) { try { ws.send(msg); } catch (e) { /* closed */ } }
+    const msgs = new Map();
+    const msg = aud => { const k = isRS(aud) ? 'rs' : 'site'; return msgs.get(k) ?? msgs.set(k, JSON.stringify({ type: 'games', games: this.list(aud) })).get(k); };
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment();
+      if (!a || a.pending) continue;
+      try { ws.send(msg(a.audience)); } catch (e) { /* closed */ }
+    }
   }
 
   async fetch(request) {
-    if (request.headers.get('Upgrade') !== 'websocket') return json({ games: this.list() });
+    if (request.headers.get('Upgrade') !== 'websocket') return json({ games: this.list(null) });
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
-    server.send(JSON.stringify({ type: 'games', games: this.list() }));
+    // The RingStack edition (?rs=1) sees nothing until its hello token says
+    // which audience it belongs to.
+    if (new URL(request.url).searchParams.get('rs') === '1') server.serializeAttachment({ pending: true });
+    else {
+      server.serializeAttachment({ audience: null });
+      server.send(JSON.stringify({ type: 'games', games: this.list(null) }));
+    }
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  async webSocketMessage(ws) { ws.send(JSON.stringify({ type: 'games', games: this.list() })); }
+  async webSocketMessage(ws, raw) {
+    const a = ws.deserializeAttachment() || { audience: null };
+    if (a.pending) {
+      let m = null;
+      try { m = JSON.parse(raw); } catch (e) { /* not ours */ }
+      if (!m || m.type !== 'hello') return;
+      // A guest, or a token that checks out (a bad token is refused, not taken as a guest).
+      if (!(m.guest === true && !m.rsToken) && !(await ringstackPlayer(this.env, m.rsToken, m.dev))) { ws.close(4401, 'Sign in to RingStack'); return; }
+      ws.serializeAttachment({ audience: 'rs' });
+      ws.send(JSON.stringify({ type: 'games', games: this.list('rs') }));
+      return;
+    }
+    ws.send(JSON.stringify({ type: 'games', games: this.list(a.audience) }));
+  }
   async webSocketClose() { /* nothing to clean up */ }
 }
 
@@ -143,6 +200,7 @@ export class GameRoom extends DurableObject {
     this.room = {
       code, name: settings.name, max: settings.maxPlayers, timer: settings.timer, table: settings.table, winds: !!settings.winds, islandsPer: settings.islandsPer || 1, speed: settings.speed || 1,
       status: 'lobby', host: null, seats: [], nextSeat: 1, created: Date.now(),
+      audience: settings.audience || null, banned: [],
     };
     this.meta = { seq: 0, rng: crypto.getRandomValues(new Uint32Array(1))[0], deadline: null, deadlineTurn: null };
     await this.save();
@@ -152,7 +210,8 @@ export class GameRoom extends DurableObject {
   }
 
   async info() {
-    if (!this.room) return { error: 'No such game.' };
+    // A RingStack game is only visible to its own audience, which needs a token.
+    if (!this.room || this.room.audience) return { error: 'No such game.' };
     return { code: this.room.code, name: this.room.name, status: this.room.status, players: this.room.seats.length, max: this.room.max };
   }
 
@@ -166,7 +225,7 @@ export class GameRoom extends DurableObject {
     try {
       await lobbyStub(this.env).update({
         code: r.code, name: r.name, max: r.max, players: r.seats.length,
-        humans: r.seats.filter(s => !s.ai).length, status: r.status,
+        humans: r.seats.filter(s => !s.ai).length, status: r.status, audience: r.audience || null,
       });
     } catch (e) { console.error('lobby update failed', e); }
   }
@@ -177,7 +236,7 @@ export class GameRoom extends DurableObject {
     return {
       code: r.code, name: r.name, max: r.max, timer: r.timer, table: r.table || 'round6', winds: !!r.winds, islandsPer: r.islandsPer || 1, speed: r.speed || 1, status: r.status, host: r.host, rules: engine.RULES_VERSION,
       spectators: this.sockets().filter(ws => !this.seatOf(ws)).length,
-      seats: r.seats.map(s => ({ seat: s.seat, name: s.name, faction: s.faction, color: s.color, ready: s.ready, ai: s.ai, connected: s.ai || !away.includes(s.seat) })),
+      seats: r.seats.map(s => ({ seat: s.seat, name: s.name, faction: s.faction, color: s.color, ready: s.ready, ai: s.ai, guest: !!r.audience && !s.ai && !s.uid, connected: s.ai || !away.includes(s.seat) })),
     };
   }
 
@@ -252,18 +311,36 @@ export class GameRoom extends DurableObject {
     const inLobby = R.status === 'lobby';
     switch (m.type) {
       case 'hello': {
-        const name = String(m.name || 'Captain').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Captain';
-        let s = m.token ? R.seats.find(x => x.token === m.token) : null;
-        if (!s && inLobby && R.seats.length < R.max) {
+        // RingStack players: the signed token is who they are, and a game of
+        // another audience (or a guest game) looks exactly like no game at all.
+        // RingStack players (signed in or guests) and the site's guests each
+        // only reach their own edition's games.
+        let player = null;
+        const guest = m.guest === true && !m.rsToken;
+        if (isRS(R.audience) !== (guest || !!m.rsToken)) { ws.close(4404, 'No such game'); return; }
+        if (m.rsToken) {
+          player = await ringstackPlayer(this.env, m.rsToken, m.dev);
+          if (!player) { ws.close(4401, 'Sign in to RingStack'); return; }
+        }
+        const open = R.status === 'lobby'; // re-read: the token check awaited
+        const taken = new Set(R.seats.map(x => x.name));
+        const name = player ? player.name
+          : guest ? 'Captain ' + pick(GUEST_NAMES.filter(n => !taken.has('Captain ' + n)))
+          : String(m.name || 'Captain').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Captain';
+        // A seat token only brings back a seat of the same kind: never a signed-in
+        // player's seat to someone who is signed out.
+        let s = player ? R.seats.find(x => x.uid === player.id) : m.token ? R.seats.find(x => x.token === m.token && !x.uid) : null;
+        const banned = player && (R.banned || []).includes(player.id);
+        if (!s && !banned && open && R.seats.length < R.max) {
           const used = new Set(R.seats.map(x => x.color));
           s = {
-            seat: R.nextSeat++, token: crypto.randomUUID(), name, ai: false, ready: false,
+            seat: R.nextSeat++, token: crypto.randomUUID(), uid: player ? player.id : undefined, name, ai: false, ready: false,
             faction: engine.FACTION_ORDER[R.seats.length % 2], color: [0, 1, 2, 3, 4, 5, 6].find(c => !used.has(c)),
           };
           R.seats.push(s);
           if (R.host == null) R.host = s.seat;
         }
-        if (s && inLobby) s.name = name;
+        if (s && open && !guest) s.name = name; // a guest keeps the name they were given
         ws.serializeAttachment({ token: s ? s.token : null });
         this.send(ws, { type: 'welcome', seat: s ? s.seat : null, token: s ? s.token : null, spectator: !s });
         if (s && s.ai === 'left' && this.game) { s.ai = false; this.game.players[s.seat].ai = false; } // back after leaving mid-game
@@ -271,7 +348,7 @@ export class GameRoom extends DurableObject {
         this.broadcastRoom();
         if (R.status !== 'lobby' && this.game) this.send(ws, this.stateMsg());
         this.broadcast({ type: 'presence', away: this.away() });
-        if (inLobby) await this.publish();
+        if (open) await this.publish();
         await this.schedule();
         return;
       }
@@ -310,6 +387,7 @@ export class GameRoom extends DurableObject {
         const i = R.seats.findIndex(x => x.seat === m.seat && x.seat !== R.host);
         if (i < 0) return;
         const [gone] = R.seats.splice(i, 1);
+        if (gone.uid) R.banned = [...(R.banned || []), gone.uid];
         for (const w of this.sockets()) if (this.seatOf(w) === null && w.deserializeAttachment()?.token === gone.token) this.send(w, { type: 'welcome', seat: null, token: null, spectator: true });
         await this.save(); this.broadcastRoom(); await this.publish();
         return;
