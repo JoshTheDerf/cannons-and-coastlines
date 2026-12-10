@@ -290,13 +290,7 @@ The game ends in one of three ways:
 
 == Scoring
 
-Count *1 point* for each:
-
-- island flying your flag,
-- prize fitting you've taken,
-- prize hull you've taken (a captured ship sailing for you counts too).
-
-That's all. Coins and surviving ships don't score. In Fleet play, score the fleet as a single player.
+Every island you hold and every prize you've taken is *1 point*. A captured ship sailing for you counts as a prize. Coins and surviving ships don't score. In Fleet play, score the fleet as one player.
 
 *Example.* You hold 2 islands and have taken 6 fittings and 2 hulls: *10 points.* Your opponents have 7 and 9. At the start of your next turn you declare and win, unless someone takes a point back first.
 
@@ -606,10 +600,8 @@ Every ship has a wheel built into the stern. Two details matter:
     _Island guns need one of your ships touching the island._
   ],
 
-  contrast-box("Victory Points")[
-    *1* per island held · *1* per prize fitting · *1* per prize hull.
-
-    _Start your turn with 10 points and no one ahead: you win._
+  contrast-box("Winning")[
+    Every island you hold and every prize is *1 point*. Start your turn with *10* and no one ahead: you win.
   ],
 
   contrast-box("Hit Resolution")[
