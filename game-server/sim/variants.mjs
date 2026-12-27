@@ -58,7 +58,7 @@ export const VARIANTS = {
   clumsy: (deg = 10, fog = 12) => ({ label: `Clumsy ${deg}/${fog}`, rule: 'Players who miss more and sail less precisely.', patch: [{ find: 'return sc + rand() * 1.5;', replace: `return sc + rand() * ${fog};` }], apply(X) { X.SPREAD_MAX = deg * Math.PI / 180; X.MUZZLE_V_SD = 0.15; } }),
   // The recommended v0.9. v09:<switches> adds to it, a leading x drops one (v09:xsalv).
   v09: (extra = '') => {
-    let k = 'alt.salv.wreck.auto.coin.rv.mc2.fav.qfit3.stnone.vp7.rel.rev1.qmc4.stmc3.trmc5.imc6.ilmc6.trstart2.istart4.mix2.ilnr.nohome.noigun.nohold.shop.fsplus.p210200.land2.lam40.sd30.wake.wk.cpt4.one.brh.brd2.ilstart3.cw15.norc.sc2.shsc0.trl3.qstart0.ststart1'.split('.');
+    let k = 'alt.salv.wreck.auto.coin.rv.mc2.fav.qfit3.stnone.vp7.rel.rev1.qmc4.stmc3.trmc5.imc6.ilmc6.trstart2.istart4.mix2.ilnr.nohome.noigun.nohold.shop.fsplus.p210200.land2.lam40.sd30.wake.wk.cpt4.one.brh.brd2.ilstart3.cw15.norc.sc2.shsc0.trl3.qstart0.ststart1.strict.any.out'.split('.');
     for (const e of String(extra).split('.').filter(Boolean)) { const n = e.replace(/^x/, '').replace(/-?\d+$/, ''); k = k.filter(q => q.replace(/-?\d+$/, '') !== n); if (e === n || !e.startsWith('x')) k.push(e); }
     return v9(k.join('.'));
   },

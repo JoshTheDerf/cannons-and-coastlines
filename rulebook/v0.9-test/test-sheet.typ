@@ -1,11 +1,11 @@
 // Cannons & Coastlines v0.9 test sheet: rules on the front, notes on the back. Build:
 //   typst compile --root ../.. --font-path ../typst/fonts test-sheet.typ test-sheet.pdf
 #set page(paper: "us-letter", margin: (x: 0.5in, top: 0.42in, bottom: 0.36in))
-#set text(font: "Crimson Text", size: 10.8pt, fill: rgb("#1a1209"))
+#set text(font: "Crimson Text", size: 10.7pt, fill: rgb("#1a1209"))
 #set par(leading: 0.44em, spacing: 0.55em)
 #set list(indent: 0pt, body-indent: 4pt, spacing: 0.55em)
 #set enum(indent: 0pt, body-indent: 4pt, spacing: 0.5em)
-#let h(t) = block(above: 0.92em, below: 0.5em, text(size: 13.5pt, weight: "bold", fill: rgb("#8b1a1a"), t))
+#let h(t) = block(above: 0.82em, below: 0.45em, text(size: 13.5pt, weight: "bold", fill: rgb("#8b1a1a"), t))
 #grid(columns: (1fr, auto), align: (left + bottom, right + bottom),
   text(size: 19pt, weight: "bold")[Cannons & Coastlines v0.9 test sheet],
   text(size: 9pt, fill: rgb("#5a3a1e"))[2–6 players · untested at a table · use instead of the v0.8 rulebook])
@@ -40,12 +40,11 @@ Plug a cannon into any slot and shoot. It fires straight out of the slot (that's
 - *The fitting floats right behind that ship's stern*, wherever the ball went, and stays there when the ship sails on. Lay a mast in line with the ship. A second piece goes behind the first.
 - *No room there?* (Table edge, island or another ship.) Slide it up along the hull to the first open spot.
 - *Sail into it and it's yours.* A ship that sails into a floating piece picks it up and keeps going. Sailing away from one it just lost doesn't count. Floating pieces don't block anything.
-- *An enemy piece* is a prize. Keep it for a point, or plug it into an empty socket on that ship if it fits.
-- *Your own fitting* goes back on that ship if there's room. Otherwise set it aside.
+- *Keep it as a prize*, or plug it into an empty socket on that ship if it fits. It doesn't matter whose it was.
 
 #colbreak()
 #h[Wrecks]
-A ship that loses its last fitting is a wreck. Take its cannon back and leave it there. It doesn't turn, sail, fire or guard an island, and shots at it do nothing.
+A ship that loses its last fitting is a wreck. Take its cannon back and leave it there. It doesn't turn, sail, fire or guard an island, and shots at it do nothing. *If all your ships are wrecks, you're out* and can't win. Your flags stay up until someone takes them.
 - *Capture.* End your move touching an enemy wreck, and choose: take the hull for a point, or plug in your spare mast and *it sails for you* from the next round. It keeps its own Move Count and guns, with no special. If it's wrecked again, it's your wreck. A captured ship isn't worth a point, and you can only have one.
 - *Scuttle.* From the round after it was wrecked, you can pay 2 coins on your turn to sink your own wreck. Nobody gets it.
 
@@ -61,7 +60,7 @@ Spend them when one of your ships goes, each of these once a turn. Spent coins g
 - *2 coins: Scuttle* your own wreck.
 
 #h[Winning]
-Every island flying your flag is 1 point, and so is every prize. *At the end of a round, 7 or more points and the most at the table wins.* If it's tied, play another round. You also win if nobody else has a ship that isn't a wreck.
+Every island flying your flag is 1 point, and so is every prize (a floating piece or a hull you kept). *At the end of a round, 7 or more points and the most at the table wins.* If it's tied, play another round. You also win if nobody else has a ship that isn't a wreck.
 
 *First game?* First to 5.
 
@@ -78,7 +77,7 @@ Every island flying your flag is 1 point, and so is every prize. *At the end of 
   [Industry], [3], [3], [6], [4], [The turret turns to fire any way except over its own stern. Without it, bow gun only. To capture one, lay your mast on its deck.],
   [Islanders], [5], [2], [6], [3], [Never reload. The gun faces the stern. No Home Waters.],
 )
-#set text(size: 10.8pt)
+#set text(size: 10.7pt)
 ]
 #pagebreak()
 #set text(size: 12pt)

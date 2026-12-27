@@ -7,6 +7,7 @@
 //   node sim/run.mjs --scenarios duel-opposite,ffa4 --games 168
 //   node sim/run.mjs --vs raider             one seat plays raider, the rest the computer:
 //                                            does charging in pay under each variant?
+//   node sim/run.mjs --vs raider --vs-fleet corsairs   ...and that seat always sails the Corsairs
 //   node sim/run.mjs --fleets base           Queen's Fleet and Corsairs only (the base game)
 //   node sim/run.mjs --quick                 a third of the games, for a fast look
 //   node sim/run.mjs --json /tmp/run.json    also save every game's record
@@ -179,6 +180,7 @@ async function main() {
   if (vs && !STYLES[vs] && !vs.match(/^(buy|do:)/)) throw new Error(`unknown style "${vs}" (have: ${Object.keys(STYLES).join(', ')})`);
   const fl = opt('--fleets', 'all'), pool = FLEET_SETS[fl] || fl.split(',');
   for (const f of pool) if (!FLEETS.includes(f)) throw new Error(`unknown fleet "${f}"`);
+  const vf = opt('--vs-fleet', null);
   const games = +opt('--games', args.includes('--quick') ? 28 : 84);
   const effort = opt('--effort', 'lite');
 
@@ -190,6 +192,7 @@ async function main() {
     const sc = SCENARIOS[sk];
     for (let g = 0; g < games; g++) {
       const { factions, styles } = lineup(sc, g, pool, vs);
+      if (vf) { const i = styles.indexOf(vs), j = factions.indexOf(vf); if (j >= 0) factions[j] = factions[i]; factions[i] = vf; }
       for (const variant of variants) jobs.push({ scenario: sk, variant, g, seed: 1e6 + si * 1e4 + g, factions, styles, table: sc.table, seating: sc.seating, effort });
     }
   });

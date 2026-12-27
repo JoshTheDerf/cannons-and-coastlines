@@ -133,6 +133,8 @@ export function playGame(X, spec, job) {
     margin: totals[0] - (totals[1] ?? 0),
     wait: mean(W.gaps), waitMax: W.gaps.length ? Math.max(...W.gaps) : 0, outShare: W.out / Math.max(1, R.secs) / n, deadShare: W.deadTurns / Math.max(1, W.shipTurns),
     buys: W.buys, heldMax: W.heldMax, tableMax: W.table, held: W.heldSum / Math.max(1, W.heldN) / n, left: mean(G.order.map(q => X.coinTotal(q))),
+    sal: G.order.map(q => (G.sal || {})[q] || { own: 0, ownKept: 0, other: 0, kept: 0 }), pts: G.order.map(q => sc[q].total),
+    winnerOut: !capped && !!G.winner && !X.inGame(G.winner), outAhead: G.outAhead || 0,
     wrecks: R.wrecks, hulls: R.hulls, scuttles: R.scuttles, boards: R.boards, rescues: R.rescues, caps: R.caps, capLog: R.capLog, wakeMiss: G.wakeMiss || 0, loose: (G.flot || []).length, minePicks: 0, picks: R.picks, ownPicks: R.ownPicks, halfLeaderWon: trail.length > 3 && trail[Math.floor(trail.length / 2)] ? +(trail[Math.floor(trail.length / 2)] === G.winner) : null,
     islPts: mean(G.order.map(q => sc[q].islands)), flagsPer: R.raises / n,
     farPairs: far.length, farPairsMet: far.filter(x => x.hits).length,

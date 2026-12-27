@@ -40,3 +40,9 @@
 - Fixes from the outside rules review. Slots checked on all 7 hull meshes: 5 fleets have curved grooves down both sides (15 degree end facets), Islanders one arc at the stern, Industry a bow slot and the turret. The engine has every one right, so only the sheet's "fires where the ship points" was wrong.
 - Switch strict (captured ship has no special, one boarding a turn and never that wreck too, 1 coin to whoever holds a raised hull): 240 games each way on all tables, minutes within 2, any-of-three rate the same, fleets the same within noise.
 - First game, 80 games per line: full fleets to 5 = 31-35 min 2p, 44-51 min 4p, 2/80 2p unfinished after 40 rounds. Two ships each to 5 = 31-32 / 39-40 min, 11/80 unfinished. Full fleets it is.
+
+- ANY PIECE FOR ANYONE (switches any, out; now in the v09 mix). Against the old rule: 2p 44->36 min, 3p 50->44, 4p 64->57, 6p 82->75; 20-30% of all points come from pieces the player's own ships lost. Any of board/capture/scuttle 61/70/75/75% of games (was 75/86/88/92).
+- Farming your own lost pieces (do:plug=0:own=2, sister ships scoop them): against the normal computer 1.05 2p, 1.30 4p, but chasing ALL salvage harder is better (1.05/1.47, and already 1.31 at 4p under the old rule). When everyone chases hard (plug0.sal2) the farmer wins .99 2p / .95 4p, a stay-at-home farmer .99/.93, ignoring own pieces .67/.57. Corsairs farming .82/.89 against .92/1.06 for Corsairs who don't. Not a dull best strategy.
+- Soft spot: Queen's ships turn 180 and score the piece they just lost, 1.5-2.4 a game: 1.13/1.36 when all chase hard, 1.33 at 4p with the normal computer (old rule 1.21/1.23). A ship may only plug back what it lost itself (same): 1.22-1.24 2p, .85-1.05 4p. Never pick it up at all (noself): .82/.71, too weak.
+- Out means can't win: an eliminated player had won 2 of 462 games on points. No other change.
+- First to 5: full fleets 28/41 min, 1/80 unfinished; two ships each 29/39, 11/80 at 2p.

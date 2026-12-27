@@ -14,6 +14,12 @@
 //            cwN: how much the computer likes a captured ship, in tenths     cpt3: coins only     cpt4: free, but the ship scores nothing, so it's a point or a ship     one  one captured ship at a time (it takes your one spare mast)
 //            norc  no rescuing your own wreck
 //   strict   the sheet's wording: a captured ship has no special, one boarding a turn and never that wreck too, and a raised hull's holder gets the coin
+//   plugN    ...the computer repairs a ship with N fittings or fewer left, and keeps the piece otherwise (1)
+//   same     ...but a ship can only plug a piece it lost itself back in, never keep it
+//   noself   ...but a ship can't pick up a piece it lost itself
+//   salN     every computer player goes after salvage N times as hard
+//   any      any floating piece works for anyone: a prize or a repair, whoever lost it (without it, your own piece only repairs)
+//   out      a player whose ships are all wrecks can't win
 //   scN      from the round after, its owner may sink it for N coins (shscN: the Shadow Fleet's price)
 //   brdN     a ship that ends its turn touching an enemy ship may take a fitting as a prize for N coins (brcN: the Corsairs' price)
 //   turl     the turret comes off last (turl2: it can't be the first thing shot off)
@@ -207,6 +213,7 @@ export function v9(str = '') {
       }
 
       // ── Salvage ──
+      X.__noself = has('noself');
       if (has('salv')) {
         X.returnPrize = () => null;
         wrap(X, 'takePrize', o => (by, ship, kind) => {
@@ -234,15 +241,24 @@ export function v9(str = '') {
           const S = Object.assign({ h: s.h }, mv.plan.start), got = swept(X, s, S, s, g.flot || []);
           for (const z of got) {
             g.flot.splice(g.flot.indexOf(z), 1);
-            const p = s.owner, own = z.from === p;
+            const p = s.owner, own = z.from === p; let kept = false;
             g.pick[p] = (g.pick[p] || 0) + 1;
             const need = s.fit < s.maxFit && z.kind !== 'hull';
             const sc = need && !own ? X.scoreBreakdown() : null;
             const last = sc && sc[p].total + 1 >= X.VICTORY_POINTS;
-            if (own) { if (need) X.gainFitting(s, X.nextToRestore(s)); }
+            if (has('any')) {
+              // Repair at this many fittings or fewer (do:plug=N; the computer: its last one), otherwise keep it as a prize.
+              const v = X.scoreBreakdown()[p].total + 1 >= X.VICTORY_POINTS;
+              const self = z.ship === s.id;
+              if (self) g.selfPick = (g.selfPick || 0) + 1;
+              if (self && has('same')) { if (need) X.gainFitting(s, X.nextToRestore(s)); }
+              else if (need && !v && s.fit <= styleOf(X, p, 'plug', F.plug ?? 1)) X.gainFitting(s, X.nextToRestore(s));
+              else { kept = true; (g.prizes ||= []).push({ p, ship: z.ship, kind: z.kind, own }); if (has('mix2')) X.plunder(p, s); }
+            } else if (own) { if (need) X.gainFitting(s, X.nextToRestore(s)); }
             else if (!has('noplug') && need && s.fit <= 1 && !last) X.gainFitting(s, X.nextToRestore(s));
             else { (g.prizes ||= []).push({ p, ship: z.ship, kind: z.kind }); if (has('mix2')) X.plunder(p, s); if (has('trprize') && X.passiveOf(p) === 'harvest') X.drawCoin(p); }
-            X.ev({ e: 'pickup', p, own, kind: z.kind });
+            const t = ((g.sal ||= {})[p] ||= { own: 0, ownKept: 0, other: 0, kept: 0, self: 0 }); if (z.ship === s.id) t.self++; t[own ? 'own' : 'other']++; if (kept) t[own ? 'ownKept' : 'kept']++;
+            X.ev({ e: 'pickup', p, own, kept, kind: z.kind });
           }
           return r;
         });
@@ -295,7 +311,9 @@ export function v9(str = '') {
       const roundEnd = () => {
         const g = G(); g.v9round++;
         if (has('rv')) {
-          const sc = X.scoreBreakdown(), top = Math.max(...g.order.map(p => sc[p].total)), who = g.order.filter(p => sc[p].total === top);
+          const sc = X.scoreBreakdown(), best = Math.max(...g.order.map(p => sc[p].total)), live = has('out') ? g.order.filter(p => X.inGame(p)) : g.order;
+          const top = Math.max(0, ...live.map(p => sc[p].total)), who = live.filter(p => sc[p].total === top);
+          if (best >= X.VICTORY_POINTS && best > top) g.outAhead = 1;
           if (top >= X.VICTORY_POINTS && who.length === 1) { g.phase = 'over'; g.winner = who[0]; g.endReason = 'declared victory at the end of the round'; return; }
         }
         respawn();
@@ -374,15 +392,18 @@ function wild(X, F, n, p) {
 function swept(X, s, a, b, flot) {
   if (!flot.length) return flot;
   const f = X.fwdVec(b.h), L = s.len / 2;
-  return flot.filter(z => !(z.ship === s.id && (z.x - a.x) * f.x + (z.y - a.y) * f.y < 0) && X.ptSegDist(z.x, z.y, a.x - f.x * L, a.y - f.y * L, b.x + f.x * L, b.y + f.y * L) <= s.wid / 2 + 2);
+  return flot.filter(z => !(X.__noself && z.ship === s.id) && !(z.ship === s.id && (z.x - a.x) * f.x + (z.y - a.y) * f.y < 0) && X.ptSegDist(z.x, z.y, a.x - f.x * L, a.y - f.y * L, b.x + f.x * L, b.y + f.y * L) <= s.wid / 2 + 2);
 }
 /** What floating pieces add to a move: those it sweeps up, plus a pull toward the best of the rest. */
 function pickScore(X, F, s, a, b) {
   const flot = X.G.flot || []; let extra = 0;
   if (X.__contactPull) extra = X.__contactPull(s, a, b);
+  // do:group=N: sail close together, so a sister ship is always near to scoop up what's lost.
+  const grp = styleOf(X, s.owner, 'group', 0);
+  if (grp) { const m = X.G.players[s.owner].ships.filter(o => o !== s && !X.isDead(o)); if (m.length) extra -= grp * Math.max(0, Math.min(...m.map(o => X.dist(o.x, o.y, b.x, b.y))) - 16); }
   if (!flot.length) return extra;
-  const st = X.G.simStyle && X.G.simStyle[s.owner], w = st === 'stand' ? 0 : st === 'scavenger' ? 2 : 1;
-  const val = z => (z === s.chase ? 1.8 : 1) * (z.from === s.owner ? (z.kind !== 'hull' && s.fit < s.maxFit ? 16 : 7) : z.kind === 'hull' ? 28 * X.VP_PRIZE_HULL : 28);
+  const st = X.G.simStyle && X.G.simStyle[s.owner], w = (st === 'stand' ? 0 : st === 'scavenger' ? 2 : 1) * styleOf(X, s.owner, 'sal', F.sal ?? 1), mine = styleOf(X, s.owner, 'own');
+  const val = z => (z === s.chase ? 1.8 : 1) * (F.any && z.kind !== 'hull' ? 28 * (z.from === s.owner ? mine : 1) : z.from === s.owner ? (z.kind !== 'hull' && s.fit < s.maxFit ? 16 : 7) : z.kind === 'hull' ? 28 * X.VP_PRIZE_HULL : 28);
   const got = swept(X, s, a, b, flot); let v = 0, pull = 0;
   for (const z of got) v += val(z);
   const reach = s.moveCount * X.CLICK_LEN;
@@ -403,7 +424,7 @@ export function wakeSpot(X, s) {
   return spots[Math.max(0, k)];
 }
 
-const styleOf = (X, p, k) => { const m = String((X.G.simStyle || {})[p] || '').match(new RegExp(`${k}=([\\d.]+)`)); return m ? +m[1] : 1; };
+const styleOf = (X, p, k, d = 1) => { const m = String((X.G.simStyle || {})[p] || '').match(new RegExp(`${k}=([\\d.]+)`)); return m ? +m[1] : d; };
 const lamOf = F => (F.lam ?? 25) / 100;
 const liveShips = (X, p) => X.G.players[p].ships.filter(s => !X.isDead(s));
 const heldFit = (X, p) => (X.G.prizes || []).findIndex(z => z.p === p && z.kind !== 'hull');

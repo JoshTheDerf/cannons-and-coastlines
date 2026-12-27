@@ -87,8 +87,9 @@ export const STYLES = {
 export function styleSpec(name) {
   // buy:<worth of a coin>[:<action>=<times its usual value>...], a shopper for shop.mjs.
   if (String(name).startsWith('buy')) return { brain: 'tactical', label: name };
-  // do:cap=2:brd=0:scut=1, times the usual worth of capturing, boarding and scuttling.
-  if (String(name).startsWith('do:')) return { brain: 'tactical', label: name };
+  // do:cap=2:brd=0:scut=1, times the usual worth of capturing, boarding and scuttling. For salvage: sal= (all of it),
+  // own= (pieces its own ships lost), plug= (repair at this many fittings or fewer), group= (sail close together), brain=turtle.
+  if (String(name).startsWith('do:')) return { brain: (String(name).match(/brain=(\w+)/) || [])[1] || 'tactical', label: name };
   const s = STYLES[name];
   if (!s) throw new Error(`unknown style "${name}" (have: ${Object.keys(STYLES).join(', ')})`);
   return s;

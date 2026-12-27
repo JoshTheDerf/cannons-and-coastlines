@@ -17,7 +17,7 @@ Every number here is either from the simulator #sim or from OrcaSlicer #slc. The
 - *Confusing:* Dead in the Water, giving prizes back, collecting from a distance, waiting a turn to raise a flag, and six kinds of coin. A dead ship is no fun either. You wait your turn to maybe shoot, then sink.
 
 #hd[What to change]
-*Salvage* is the big one. A fitting you shoot off floats right behind the ship that lost it, and the first ship to touch it takes it. The gunfight now leaves points scattered over the table and everyone has to sail for them, including people who weren't in the fight. It needs no new parts. The rest of v0.9 is mostly removal.
+*Salvage* is the big one. A fitting you shoot off floats right behind the ship that lost it, and the first ship to sail into it takes it, whoever it belonged to. The gunfight now leaves points scattered over the table and everyone has to sail for them, including people who weren't in the fight. It needs no new parts. The rest of v0.9 is mostly removal.
 #tb((auto, 1fr, 1.5fr), ..th([Rule], [Why], [With it taken out of v0.9 #text(weight: "regular")[(2 players / 4 players)]]),
   [Salvage], [Reason to sail, and hits aren't safe points], [Ships sail 39″ / 29″ instead of 58″ / 39″. Islands change hands a third as often],
   [One ship at a time], [Less waiting], [Wait between goes is 91 s / 280 s instead of 37 s / 104 s],
@@ -25,39 +25,40 @@ Every number here is either from the simulator #sim or from OrcaSlicer #slc. The
   [Wrecks, no dead ships], [Something to race for, and nobody waits in one], [Same sailing. 4-player games run 11 minutes longer],
   [No island guns, no staying put], [Fewer rules, simpler island], [Islands change hands 1.0 / 1.8 times instead of 1.5 / 3.3],
 )
-#text(size: 8.8pt)[Tested before the coin prices and wrecks went in, 105 to 126 games per line. The fleets are also 1 or 2 clicks faster, which helps a bit.]
+#text(size: 8.8pt)[Tested before the coin prices, the wrecks and the new salvage rule went in, 105 to 126 games per line. The fleets are also 1 or 2 clicks faster, which helps a bit.]
 
-#hd(x: [#sim #text(size: 9pt)[70 to 252 games per line for each version]])[v0.8 against v0.9]
+#hd(x: [#sim #text(size: 9pt)[63 to 252 games per line for each version]])[v0.8 against v0.9]
 #tb((1.5fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr), ..th([Table], [Inches sailed per ship], [Ships that got 3 ft out], [Island takeovers per game], [Wait between goes], [Minutes (rough)], [Halfway leader wins]),
-  [2, 6 ft round], [35 → 56], [20 → 49%], [0.1 → 1.6], [97 → 37 s], [37 → 43], [83 → 57%],
-  [2, 6 ft folding], [28 → 44], [9 → 22%], [0.1 → 1.7], [96 → 37 s], [35 → 41], [79 → 62%],
-  [3, 6 ft round], [34 → 46], [20 → 47%], [0.5 → 2.8], [186 → 70 s], [55 → 53], [61 → 33%],
-  [3, 6 ft folding], [16 → 30], [1 → 6%], [0.5 → 2.2], [206 → 75 s], [42 → 46], [65 → 45%],
-  [4, 6 ft round], [27 → 42], [10 → 37%], [0.4 → 3.7], [292 → 106 s], [65 → 65], [44 → 32%],
-  [4, 8 ft folding], [16 → 30], [1 → 7%], [0.5 → 3.2], [310 → 107 s], [53 → 63], [52 → 40%],
-  [6, 6 ft round], [20 → 35], [3 → 19%], [0.4 → 5.2], [526 → 186 s], [82 → 88], [33 → 18%],
+  [2, 6 ft round], [35 → 50], [20 → 43%], [0.1 → 1.1], [97 → 36 s], [37 → 35], [83 → 61%],
+  [2, 6 ft folding], [28 → 39], [9 → 18%], [0.1 → 1.5], [96 → 36 s], [35 → 35], [79 → 56%],
+  [3, 6 ft round], [34 → 45], [20 → 43%], [0.5 → 2.7], [186 → 69 s], [55 → 50], [61 → 23%],
+  [3, 6 ft folding], [16 → 27], [1 → 5%], [0.5 → 1.5], [206 → 76 s], [42 → 41], [65 → 44%],
+  [4, 6 ft round], [27 → 40], [10 → 32%], [0.4 → 3.5], [292 → 106 s], [65 → 58], [44 → 17%],
+  [4, 8 ft folding], [16 → 27], [1 → 6%], [0.5 → 2.3], [310 → 106 s], [53 → 56], [52 → 48%],
+  [6, 6 ft round], [20 → 33], [3 → 16%], [0.4 → 4.0], [526 → 188 s], [82 → 77], [33 → 14%],
 )
-- *Seats.* With four players each seat wins 20 to 29% on both tables (v0.8 was 18 to 36%). With six it's 10 to 29% (v0.8 was 6 to 29%). Last time I said the first player won 57% on a 6 ft folding table. That was luck. Over 504 games it's 49 and 48%, so it needs no rule.
-- *First game.* Full fleets, first to 5, takes about 33 minutes with two players and 48 with four. With two ships each, 11 of 80 two-player games weren't done after 40 rounds, against 2 of 80.
+- *Seats.* With four players each seat wins 20 to 31% on both tables (v0.8 was 18 to 36%). With six it's 10 to 25% (v0.8 was 6 to 29%). On a 6 ft folding table the first and second players win 49 and 48%, so going first needs no rule.
+- *First game.* Full fleets, first to 5, takes about 28 minutes with two players and 41 with four. With two ships each, 11 of 80 two-player games weren't done after 40 rounds, against 1 of 80.
 - *Three on a folding table.* The two on the long sides start a foot nearer the player at the end. Without that, the end player won half the games.
-- *Fleets.* With two to four players nearly all of them win 0.8 to 1.25 times their share (the Shadow Fleet wins 1.4 with three). The Treasure Fleet with four players went from 1.6 to 1.1 (faster ships, but 3 coins a flag instead of 4). The Industry is up from 0.4 to 0.7 with three players and about 0.8 with two (one more Move, two more coins). It's still the weakest, and a turret that never reloads or comes off last made it far too strong with two.
-- *It isn't easy to break.* Ignoring salvage wins 0.4 to 0.6 of a fair share. With clumsy players, or balls that bounce and roll a lot farther, the numbers hardly move.
+- *Fleets.* With two players they all win 0.8 to 1.2 times their share. With three or four most win 0.8 to 1.3. The Queen's Fleet is the strongest with four (1.3), and the Industry is the weakest (0.8 with two or three).
+- *Any piece works for anyone.* Games are about 7 minutes shorter than when your own pieces could only go back on your ships. Farming your own lost pieces wins 0.9 to 1.0 times a fair share once everyone chases salvage hard (0.8 to 0.9 for the Corsairs, even with their coin). The Queen's Fleet gains most, since its ships can turn round and score what they just lost.
+- *It isn't easy to break.* Ignoring salvage wins 0.2 to 0.5 of a fair share. With clumsy players, or balls that bounce and roll a lot farther, the numbers hardly move.
 
 #hd(x: [#sim #text(size: 9pt)[times per game]])[Boarding, capturing and scuttling]
 #tb((1fr, 1fr, 1fr, 1fr, 1.2fr, 2fr), ..th([Players], [Board], [Capture], [Scuttle], [Games with any], [Capturer goes on to win, if ahead / behind then]),
-  [2], [0.3], [0.7], [0.3], [75%], [78 / 63% #text(size: 8.5pt)[(halfway leader wins 59%)]],
-  [3], [0.3], [1.2], [0.5], [86%], [42 / 42%],
-  [4], [0.4], [1.3], [0.5], [88%], [37 / 36%],
-  [6], [0.4], [1.6], [0.5], [92%], [20 / 22%],
+  [2], [0.3], [0.4], [0.2], [61%], [71 / 69% #text(size: 8.5pt)[(halfway leader wins 55%)]],
+  [3], [0.3], [0.7], [0.3], [70%], [42 / 52%],
+  [4], [0.4], [0.8], [0.4], [75%], [50 / 38%],
+  [6], [0.3], [0.8], [0.5], [75%], [25 / 25%],
 )
-- *Capturing is a point or a ship.* If capturing is the only thing you can do with a wreck, a player who's already ahead and captures wins 90% of two-player games, and four-player games run about 12 minutes longer. If it costs coins, nobody has them when it matters. When the ship costs you the point it's a real choice, game length doesn't change, and capturing doesn't help the leader with three or more. (A captured ship gets no special. That changes nothing here.)
+- *Capturing is a point or a ship.* If capturing is the only thing you can do with a wreck, a player who's already ahead and captures wins 90% of two-player games, and four-player games run about 12 minutes longer. If it costs coins, nobody has them when it matters. When the ship costs you the point it's a real choice, game length doesn't change, and with three or more a leader who captures still loses at least half the time. A captured ship gets no special.
 - *Boarding costs 2 coins and counts as a hit.* When the piece went straight to your pile, saving every coin for boarding was the best way to play with four. At 3 coins it happened once in 12 games.
 - *Scuttling costs 2 coins, from the next round on,* so the others get a chance to reach the wreck first.
-- *Wrecks don't fire.* It made games 1 to 6 minutes longer and didn't make any of the three happen more. This way nobody spends a turn in one.
-- *Behind the stern* works about as well as where the ball stopped. About a quarter of the pieces have to go somewhere else because something's in the way, so that line on the sheet matters.
+- *Wrecks don't fire.* It made games 1 to 6 minutes longer and didn't make any of the three happen more.
+- *Behind the stern* works about as well as where the ball stopped. For about a quarter of the pieces something's in the way.
 
 #hd(x: [#sim #text(size: 9pt)[168 games per line, 2 players / 4 players]])[One coin with different prices]
-#text(size: 8.8pt)[Tested before boarding and scuttling had prices.]
+#text(size: 8.8pt)[Tested before boarding and scuttling had prices, and before the new salvage rule.]
 #tb((2.2fr, 1fr, 1fr, 1fr, 1.9fr), ..th([], [Island takeovers], [Lead changes], [Worst and best fleet, 4 players], [What gets bought most]),
   [Six kinds of coin, as now], [1.6 / 2.9], [0.9 / 1.3], [0.7 to 1.5], [Whatever you drew],
   [One coin, everything costs 1], [1.3 / 2.7], [0.5 / 1.1], [0.6 to 1.2], [Brace, half of everything],
