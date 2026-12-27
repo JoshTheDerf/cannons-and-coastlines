@@ -8,7 +8,7 @@ HEADS is the filaments by head, like brown,gold,black,white. The cards are the 3
 build/kitcards/<rules>/. slice.sh turns a plate into something you can open or print.
 """
 import json, re, sys, uuid, zipfile
-import numpy as np, shapely, trimesh, yaml
+import numpy as np, trimesh, yaml
 from pathlib import Path
 from shapely import affinity
 from shapely.geometry import Polygon, box
@@ -95,30 +95,17 @@ def full_sheet(card):
     return unary_union([Polygon(p.exterior, [h for h in p.interiors if Polygon(h).area > 12]) for p in getattr(g, 'geoms', [g])]).simplify(0.02)
 
 
-def dots(card):
-    """Same plastic, no interface: small dots in a one layer gap, where the bottom of one level is right over the top of the next."""
-    k = CFG['dots']; half = k['size'] / 2
-    solid = [m for n, _, m in card['parts'] if not n.endswith('ies')]
-    foot, top = unary_union([slab(m, L / 2) for m in solid]), unary_union([slab(m, (card['layers'] - 0.5) * L) for m in solid])
+def single(card):
+    """Only the first piece on a card, without its ties."""
     out = []
-    for p in getattr(foot, 'geoms', [foot]):
-        both = p.intersection(top)
-        room = both.buffer(-half * 0.8)
-        if room.area < 0.5:
-            room = both.buffer(-0.2)
-        x0, y0, x1, y1 = p.bounds
-        g = np.stack(np.meshgrid(np.arange(x0, x1, 0.35), np.arange(y0, y1, 0.35)), -1).reshape(-1, 2)
-        can, need = g[shapely.contains_xy(room, *g.T)], g[shapely.contains_xy(p, *g.T)]
-        if not len(can):
-            sys.exit(f"{card['name']}: nothing for the dots to stand on")
-        got = [can[np.argmin(can.sum(1))]]
-        while True:                                            # always where it's furthest from the dots so far
-            d = np.min([np.hypot(*(can - q).T) for q in got], 0)
-            if d.max() < k['apart']:
-                break
-            got.append(can[d.argmax()])
-        out += [box(x - half, y - half, x + half, y + half) for x, y in got]
-    return unary_union(out)
+    for n, f, m in card['parts']:
+        if not n.endswith('ies'):
+            keep = [b for b in m.split(only_watertight=False) if b.bounds.mean(0)[0] < card['size'][0] / 2]
+            out.append((n, f, trimesh.util.concatenate(keep)))
+    lo, hi = np.min([m.bounds[0] for *_, m in out], 0), np.max([m.bounds[1] for *_, m in out], 0)
+    for *_, m in out:
+        m.apply_translation((-lo[0], -lo[1], 0))
+    return dict(card, parts=out, size=hi - lo)
 
 
 def extrude(g, h):
@@ -186,7 +173,7 @@ def write(path, heads, objects):
 
 def tower(cards, levels, heads, slats=0):
     """One stack at the origin as [(part, head, mesh, settings)], and the volume of what's between the levels by filament.
-    cards is one card, or several that repeat bottom to top. slats is a number, or 'dots' for the same plastic with a gap."""
+    cards is one card, or several that repeat bottom to top."""
     walls, parts, between_, z, n = CFG['walls'], [], {}, 0, 0
     made = {}
     for i in range(levels):
@@ -194,14 +181,14 @@ def tower(cards, levels, heads, slats=0):
             n += 1; below = cards[(n - 2) % len(cards)]
             own = {f: walls.get(a, walls['default']) for a, f, _ in reversed(card['parts']) if not a.endswith('ies')}      # a tie only joins a part with the same settings
             key = card['name'], below['name']
-            if n > 1 and (material(card) == material(below) or slats == 'dots'):
+            if n > 1 and material(card) == material(below):
                 if key not in made:
-                    fil = card['parts'][0][1] if slats == 'dots' else between(card['name'])
-                    g = dots(card) if slats == 'dots' else full_sheet(card) if 'press' in card['name'] else interface(card, slats)
+                    press = 'press' in card['name']
+                    g = full_sheet(card) if press else interface(card, slats)
                     rim = g.difference(g.buffer(-3 * 0.42)).area
-                    how = dict(SLOW) if slats == 'dots' else dict(ONE_SHEET, sparse_infill_density=CFG['sheet']['fill']) if 'press' in card['name'] else ONE_SHEET
-                    full = 1 if slats == 'dots' or 'press' not in card['name'] else int(CFG['sheet']['fill'][:-1]) / 100
-                    made[key] = fil, extrude(g, L), (rim + (g.area - rim) * full) * L, how
+                    how = dict(ONE_SHEET, sparse_infill_density=CFG['sheet']['fill']) if press else ONE_SHEET
+                    full = int(CFG['sheet']['fill'][:-1]) / 100 if press else 1
+                    made[key] = between(card['name']), extrude(g, L), (rim + (g.area - rim) * full) * L, how
                 fil, sheet, vol, how = made[key]
                 s = sheet.copy(); s.apply_translation((0, 0, z))
                 parts.append((f'Interface {n - 1}', heads.index(fil) + 1, s, how))
@@ -225,7 +212,7 @@ def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None, 
     cards, objects, sizes, sheets = {}, [], [], {}
     slats = CFG['slats'] if slats is None else slats
     for s in stacks:
-        c, levels, copies, gaps = [*s, *[None] * (4 - len(s))]
+        c, levels, copies, gaps, paint = [*s, *[None] * (5 - len(s))]
         row = CFG['towers'].get(c, [c])
         for q in row:
             if q in cards:
@@ -237,9 +224,14 @@ def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None, 
             if recolor:
                 cards[q]['parts'] = [(p, recolor.get(f, f), m) for p, f, m in cards[q]['parts']]
         plain = c.split('/')[-1]
-        t, vol = tower([cards[q] for q in row], levels, heads, slats if gaps is None else gaps)
+        deck = [cards[q] for q in row]
+        if gaps == 'single':
+            deck, gaps = [single(q) for q in deck], 0
+        if paint:
+            deck = [dict(q, parts=[(p, paint, m) for p, _, m in q['parts']]) for q in deck]
+        t, vol = tower(deck, levels, heads, slats if gaps is None else gaps)
         for k in range(copies or 1):
-            objects.append((f'{plain} x{levels}' + (f' ({k + 1})' if (copies or 1) > 1 else ''), t)); sizes.append(np.max([cards[q]['size'] for q in row], 0))
+            objects.append((f'{plain} x{levels}' + (f' ({k + 1})' if (copies or 1) > 1 else ''), t)); sizes.append(np.max([q['size'] for q in deck], 0))
         for f, v in vol.items():
             w = sheets.setdefault(plain, {}); w[f] = w.get(f, 0) + v * (copies or 1)
     out = []
@@ -264,7 +256,7 @@ if __name__ == '__main__':
         for f in sorted((OUT / CFG['rules']).glob('card-*.3mf')):
             trimesh.util.concatenate([m for *_, m in load(f.stem)['parts']]).export(out / f'{f.stem}.stl')
     elif a[0] == '--try':
-        num = lambda s: [v if i == 0 or v == 'dots' else float(v) if i == 3 else int(v) for i, v in enumerate(s.split(':'))]
+        num = lambda s: [v if i == 0 else float(v) if i == 3 else int(v) for i, v in enumerate(s.split(':'))]
         build(a[1], a[2].split(','), [num(s) for s in a[3:]])
     else:
         for n in a:

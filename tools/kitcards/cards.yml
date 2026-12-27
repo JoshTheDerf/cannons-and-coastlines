@@ -97,22 +97,24 @@ sails: {layers: 2, gap: 0.8}
 walls: {default: 2, Masts: 4, Wood: 4, Black parts: 4}
 interface: {sails: brown, default: white}        # sails is any card with sails in its name
 sheet: {close: 1.6, fill: 60%}   # the sheet under a press-out card runs across gaps up to twice `close` wide, and is lines this dense inside a solid rim
-# Same plastic instead of an interface: write `dots` where a stack's slats go. Levels are one empty layer apart, held by dots
-# this size and no further than `apart` from any spot they could go.
-dots: {size: 0.7, apart: 3.6}
 # Different cards on top of each other, bottom to top. PETG and PLA cards need nothing between them
 towers:
   set-queens: [card-press-rig, card-press-sails, card-press-sails, card-press-sails]
   set-corsairs: [card-press-rig, card-press-sails-torn, card-press-sails-torn, card-press-sails-torn]
 slats: 0                      # over 0: the interface is strips this far apart (mm) instead of solid, to save material
 
-# Plates for the U1. Head 1 to 4 left to right. Each stack is [card, levels, copies, slats]
+# Plates for the U1. Head 1 to 4 left to right. Each stack is [card, levels, copies, slats, filament].
+# `single` for the slats prints one piece without ties, and a filament puts that stack in one color
 plates:
-  fit-test:                   # the first one for the U1: two levels of everything, PETG or PLA between
+  fit-test:                   # the first one for the U1: two levels of everything, to see how the PETG and PLA peel
     heads: [brown, gold, black, white]
-    stacks: [[card-press-rig, 2, 1], [card-press-sails, 2, 1], [card-press-sails-torn, 2, 1], [card-fit-crates, 2, 1], [card-fit-barrels, 2, 1]]
-  # The test for the Centauri Carbon. One filament, nothing to swap. The solid parts are small stacks held by dots, to try peeling
-  fit-test-centauri: {printer: centauri, heads: [pla], stacks: [[card-press-fit, 1, 1], [card-fit-crates, 3, 1, dots], [card-fit-wheels, 2, 1, dots], [card-fit-barrels, 2, 1, dots], [card-fit-cannon, 1, 1]]}
+    stacks: [[card-press-rig, 2, 1], [card-press-sails, 2, 1], [card-press-sails-torn, 2, 1], [card-fit-crates, 2, 1], [card-fit-barrels, 2, 1],
+             [card-fit-wheels, 2, 1, 0, brown], [card-fit-cannon, 2, 1, 0, brown]]     # brown here only to save tool changes
+  # The test for the Centauri Carbon. One filament, no stacks, for the press-out, the fit and the flick
+  fit-test-centauri:
+    printer: centauri
+    heads: [pla]
+    stacks: [[card-press-fit, 1, 1], [card-fit-cannon, 1, 1], [card-fit-wheels, 1, 1, single], [card-fit-crates, 1, 1, single], [card-fit-barrels, 1, 1, single]]
   fit-test-centauri-sails: {printer: centauri, heads: [petg], stacks: [[card-fit-sails, 1, 1], [card-fit-sails-torn, 1, 1]]}
   queens-fleet-5:
     heads: [brown, gold, black, white]
@@ -145,8 +147,3 @@ plates:
   guns-10:
     heads: [black, white]
     stacks: [[card-cannons, 5, 2], [card-wheels-4, 4, 2]]
-  # The same solid parts for five players with nothing between the levels but dots, so any printer can do it
-  solids-one-filament-5:
-    printer: centauri
-    heads: [pla]
-    stacks: [[card-block-crates-4, 4, 1, dots], [card-wheels-4, 4, 1, dots]]
