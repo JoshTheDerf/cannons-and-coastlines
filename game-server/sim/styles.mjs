@@ -58,6 +58,9 @@ export const STYLES = {
   turtle: { brain: 'turtle', label: 'Parks a ship on every island it can and collects' },
   raider: { brain: 'raider', label: 'Hunts ships; takes islands only on the way' },
   banker: { brain: 'banker', label: 'Holds islands and banks coins' },
+  // For the salvage rule: one that never goes out of its way for floating pieces, and one that wants them twice as much.
+  stand: { brain: 'tactical', label: 'Shoots and takes islands, never sails for salvage' },
+  scavenger: { brain: 'tactical', label: 'Goes after salvage twice as hard' },
   // The computer, after gaming the deployment (see gameDeploy). For testing
   // whether a setup rule can be abused: it should win about its share.
   deployer: { brain: 'tactical', label: 'Deploys last, at the best spots the setup rule allows', deploy: (X, p) => gameDeploy(X, p, false) },

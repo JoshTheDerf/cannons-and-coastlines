@@ -14,6 +14,7 @@ const ROUND_CAP = 40;
 /** Seats apart round the table (1 = neighbours). */
 const seatGap = (order, p, q) => { const n = order.length, d = Math.abs(order.indexOf(p) - order.indexOf(q)); return Math.min(d, n - d); };
 
+const mean = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 export function playGame(X, spec, job) {
   X.setRand(X.seededRandom(job.seed));
   X.setAiEffort(job.effort === 'full' ? 'full' : 'lite');
@@ -28,11 +29,13 @@ export function playGame(X, spec, job) {
   // Styles that game the setup go first (they deploy last, seeing everyone), then the variant's own setup.
   G.order.forEach((p, i) => { const st = styleSpec(job.styles[i]); if (st.deploy) st.deploy(X, p); });
   if (spec.afterSetup) spec.afterSetup(X);
+  G.altOn = /[:.]alt\b/.test(`:${spec.rule}`) && /^v0?9/.test(spec.key);
+  const st0 = {}; for (const s of X.allShips()) st0[s.id] = { x: s.x, y: s.y, m: 0 }; const flagged = {}, pos = {}, hitAt = []; let sailed = 0;
   const startTouch = X.allShips().filter(s => X.touchingIslands(s).length).length;
 
-  const n = G.order.length, rd = () => (G.turn - 1) / n + 1;
-  const R = { firstContact: null, firstShot: null, firstHit: null, firstFlip: null, shots: 0, hits: 0, sinks: 0, captures: 0, flips: 0, raises: 0, storm: 0, leadChanges: 0, hitRounds: [], secs: 0, secsFirstHit: null, firstHitPair: null };
-  const pairHits = {};
+  const n = G.order.length, rd = () => (G.altOn ? G.v9round + 0.5 : (G.turn - 1) / n + 1);
+  const R = { firstContact: null, firstShot: null, firstHit: null, firstFlip: null, shots: 0, hits: 0, sinks: 0, captures: 0, flips: 0, raises: 0, storm: 0, leadChanges: 0, hitRounds: [], picks: 0, ownPicks: 0, secs: 0, secsFirstHit: null, firstHitPair: null };
+  const pairHits = {}, W = { t: 0, now: {}, gaps: [], out: 0, shipTurns: 0, deadTurns: 0, acts: 0 }, trail = [];
   // The opening: hits in round 1, hits on a fleet before its first turn, and
   // hits dealt and taken by each seat in the first two rounds.
   const O = { r1Hits: 0, preTurnHits: 0, earlyFlags: 0, dealt: G.order.map(() => 0), taken: G.order.map(() => 0) }, played = new Set();
@@ -47,27 +50,36 @@ export function playGame(X, spec, job) {
   let leader = null, lastRound = 0, steps = 0;
   const range = X.RANGE_MAX;
 
-  while (G.phase === 'play' && steps++ < 30000 && G.turn <= ROUND_CAP * n) {
+  while (G.phase === 'play' && steps++ < 30000 && rd() <= ROUND_CAP + 1) {
     const p = G.active;
     // Once a round: has the leader changed? (Only a clear leader counts; ties don't.)
     if (Math.floor(rd()) !== lastRound) {
       lastRound = Math.floor(rd());
-      const sc = X.scoreBreakdown(), top = Math.max(...G.order.map(q => sc[q].total)), lead = G.order.filter(q => sc[q].total === top);
+      const sc = X.scoreBreakdown(), top = Math.max(...G.order.map(q => sc[q].total)), lead = G.order.filter(q => sc[q].total === top); trail.push(lead.length === 1 ? lead[0] : 0);
       if (lead.length === 1 && top > 0) { if (leader != null && lead[0] !== leader) R.leadChanges++; leader = lead[0]; }
     }
     played.add(p);
     const owners = X.islands().map(t => t.owner);
     const a = X.aiNextAction(p);
-    if (a.t === 'endTurn') sec('turn');
+    if (a.t === 'endTurn') { R.secs += G.altOn ? 5 : 15; for (const q of G.order) if (q !== p) W.now[q] = W.now[q] || 0; }
+    const secs0 = R.secs, fleets0 = G.order.filter(q => G.players[q].ships.length || G.players[q].sunk.length && /resp/.test(spec.rule));
+    if (a.t !== 'endTurn' && a.t !== 'pass') { W.acts++; }
     const r = X.act(p, a);
     if (!r.ok) { X.act(p, { t: 'endTurn' }); continue; }
     sec(a.t);
+    if (a.t === 'move') R.secs += (r.events.find(e => e.e === 'move')?.plan.moved || 0) / 4.5 * 1.2;
+    for (const e of r.events) if (e.e === 'pickup') { R.picks++; R.secs += 5; if (e.own) R.ownPicks++; } else if (e.e === 'flag' && a.t !== 'raise') R.secs += 6;
+    { const d = R.secs - W.t; W.t = R.secs; for (const q of G.order) { if (!G.players[q].ships.length) { W.out += d; continue; } if (q === p) { if (W.now[q] > 0) W.gaps.push(W.now[q]); W.now[q] = 0; } else W.now[q] = (W.now[q] || 0) + d; } }
+    if (a.t === 'endTurn') { const L = G.players[p].ships; W.shipTurns += L.length; W.deadTurns += L.filter(s => X.isDead(s)).length; }
+    for (const s of X.allShips()) { const q = pos[s.id]; if (q) { const d = X.dist(s.x, s.y, q.x, q.y); if (d < 60) sailed += d; } pos[s.id] = { x: s.x, y: s.y }; }
+    for (const s of X.allShips()) if (st0[s.id]) st0[s.id].m = Math.max(st0[s.id].m, X.dist(s.x, s.y, st0[s.id].x, st0[s.id].y));
+    if (a.t === 'raise') (flagged[p] = flagged[p] || {})[a.island] = 1;
     for (const e of r.events) {
       if (e.e === 'shot') {
         R.shots++;
         if (R.firstShot == null) R.firstShot = rd();
         if (HIT.includes(e.res)) {
-          R.hits++; R.hitRounds.push(rd());
+          R.hits++; R.hitRounds.push(rd()); hitAt.push([e.x, e.y]);
           if (e.res === 'sunk') R.sinks++;
           if (R.firstHit == null) { R.firstHit = rd(); R.secsFirstHit = R.secs; }
           landed(p, +String(e.target).match(/^p(\d+)/)[1]);
@@ -91,7 +103,7 @@ export function playGame(X, spec, job) {
 
   const capped = G.phase === 'play';
   const sc = X.scoreBreakdown(), totals = G.order.map(q => sc[q].total).sort((a, b) => b - a);
-  const rounds = G.turn / n;
+  const rounds = G.altOn ? G.v9round : G.turn / n;
   // Rounds with no hit at all, and the longest run of them.
   const hitR = new Set(R.hitRounds.map(Math.floor));
   let quiet = 0, run = 0, drought = 0;
@@ -106,6 +118,9 @@ export function playGame(X, spec, job) {
   const reason = capped ? 'cap' : /declared/.test(G.endReason) ? 'declare' : /Last fleet/.test(G.endReason) ? 'last' : /Round \d+ is over/.test(G.endReason) ? 'clock' : /Stalemate/.test(G.endReason) ? 'stalemate' : 'other';
   return {
     scenario: job.scenario, variant: job.variant, g: job.g, seed: job.seed, factions: job.factions, styles: job.styles,
+    reach: Object.values(st0).reduce((q, w) => q + w.m, 0) / Object.keys(st0).length / 2.54, half: Object.values(st0).filter(w => w.m >= 91).length / Object.keys(st0).length, isl: G.order.reduce((q, w) => q + Object.keys(flagged[w] || {}).length, 0) / n,
+    sailed: sailed / Object.keys(st0).length / 2.54, spread: hitAt.length > 1 ? (() => { let t = 0, k = 0; hitAt.forEach((a, i) => hitAt.slice(i + 1).forEach(b => { t += Math.hypot(a[0] - b[0], a[1] - b[1]); k++; })); return t / k / 2.54; })() : null,
+    cross: Object.values(G.cross || {}).reduce((q, w) => q + w, 0) / n,
     winner: capped ? 0 : G.winner || 0, capped, reason, rounds,
     firstContact: R.firstContact, firstShot: R.firstShot, firstHit: R.firstHit, firstFlip: R.firstFlip,
     shots: R.shots, hits: R.hits, sinks: R.sinks, captures: R.captures, flips: R.flips, raises: R.raises, storm: R.storm,
@@ -113,6 +128,9 @@ export function playGame(X, spec, job) {
     quietRounds: quiet, drought, leadChanges: R.leadChanges,
     minutes: R.secs / 60, minutesFirstHit: R.secsFirstHit == null ? null : R.secsFirstHit / 60,
     margin: totals[0] - (totals[1] ?? 0),
+    wait: mean(W.gaps), waitMax: W.gaps.length ? Math.max(...W.gaps) : 0, outShare: W.out / Math.max(1, R.secs) / n, deadShare: W.deadTurns / Math.max(1, W.shipTurns),
+    picks: R.picks, ownPicks: R.ownPicks, halfLeaderWon: trail.length > 3 && trail[Math.floor(trail.length / 2)] ? +(trail[Math.floor(trail.length / 2)] === G.winner) : null,
+    islPts: mean(G.order.map(q => sc[q].islands)), flagsPer: R.raises / n,
     farPairs: far.length, farPairsMet: far.filter(x => x.hits).length,
     hitsFar: far.reduce((a, x) => a + x.hits, 0), hitsAll: pairs.reduce((a, x) => a + x.hits, 0),
     startTouch, r1Hits: O.r1Hits, preTurnHits: O.preTurnHits, earlyFlags: O.earlyFlags, earlyNet: O.dealt.map((d, i) => d - O.taken[i]),

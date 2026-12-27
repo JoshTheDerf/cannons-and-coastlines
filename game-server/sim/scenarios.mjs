@@ -12,6 +12,9 @@ export const SCENARIOS = {
   'duel-fold8': { label: '2p 8ft folding, diagonal', n: 2, table: 'fold8', seating: 'diagonal' },
   ffa3: { label: '3p 6ft round', n: 3, table: 'round6' },
   ffa4: { label: '4p 6ft round', n: 4, table: 'round6' },
+  'ffa3-fold6': { label: '3p 6ft folding', n: 3, table: 'fold6' },
+  'ffa4-fold8': { label: '4p 8ft folding', n: 4, table: 'fold8' },
+  'ffa6-fold8': { label: '6p 8ft folding', n: 6, table: 'fold8' },
   ffa6: { label: '6p 6ft round', n: 6, table: 'round6' },
 };
 
