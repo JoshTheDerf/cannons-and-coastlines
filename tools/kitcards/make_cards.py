@@ -1,0 +1,478 @@
+"""Builds the kit card scenes for CubbyCAD out of the parts already there.
+
+  python3 make_cards.py [CARD ...]      writes build/kitcards/cad/card-*.cubby (all of them, or the ones named)
+                                        and part-sail-torn.cubby, the one part that's new
+
+Every card is made of copies of the original nodes. All this adds is the layout, the small ties that hold a card
+together, and the trims that make a part a whole number of 0.28 mm layers with a flat top. Counts come from cards.yml
+(RULES=v0.8 in front of the command overrides the `rules` line).
+Coins, masts, cargo, barrels and wheels are CubbyCAD arrays driven by part parameters, so the counts can be changed
+in the editor too. Fetch the originals first with `cubby.py get`.
+"""
+import copy, json, math, os, sys, uuid
+from pathlib import Path
+import numpy as np, trimesh, yaml
+from shapely import affinity
+from shapely.geometry import Point, box as rect
+from shapely.geometry.polygon import orient
+from shapely.ops import nearest_points
+from cubby import WORKSPACE
+from geo import section
+from torn_sail import outline as torn_outline
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+CAD, STL = ROOT / 'build/kitcards/cad', ROOT / 'assets/stls/base-set'
+CFG = yaml.safe_load((HERE / 'cards.yml').read_text())
+RULES = os.environ.get('RULES', CFG['rules'])
+L = CFG['layer']
+TIE, TIE_LAYERS = 0.8, 2                       # width, and how many layers thick
+COLOR = {n: f['rgb'] for n, f in CFG['filaments'].items()}
+PAINT = CFG['colors']
+C = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.0]])      # print frame (z up) to CubbyCAD (y up)
+
+
+# --- CubbyCAD nodes ---------------------------------------------------------------------------------------------
+def quat(R):
+    w = math.sqrt(max(0, 1 + R[0, 0] + R[1, 1] + R[2, 2])) / 2
+    x = math.sqrt(max(0, 1 + R[0, 0] - R[1, 1] - R[2, 2])) / 2
+    y = math.sqrt(max(0, 1 - R[0, 0] + R[1, 1] - R[2, 2])) / 2
+    z = math.sqrt(max(0, 1 - R[0, 0] - R[1, 1] + R[2, 2])) / 2
+    if w > 1e-6:
+        return [math.copysign(x, R[2, 1] - R[1, 2]), math.copysign(y, R[0, 2] - R[2, 0]), math.copysign(z, R[1, 0] - R[0, 1]), w]
+    if x > 1e-6:
+        return [x, math.copysign(y, R[0, 1]), math.copysign(z, R[0, 2]), 0]
+    return [0, y, math.copysign(z, R[1, 2]), 0] if y > 1e-6 else [0, 0, 1, 0]
+
+
+def transform(P):
+    M = C @ P @ np.linalg.inv(C)
+    up = np.linalg.norm(M[:3, 1])                              # only ever stretched in height
+    R = M[:3, :3] / [1, up, 1]
+    return dict(position=M[:3, 3].tolist(), rotation=quat(R), scale=[1, up, 1])
+
+
+def fresh(n):
+    n = copy.deepcopy(n)
+    n['id'] = str(uuid.uuid4())
+    n.pop('exportConfig', None)
+    if 'children' in n:
+        n['children'] = [fresh(c) for c in n['children']]
+    return n
+
+
+def group(name, children, P=np.eye(4), color=None, **k):
+    g = dict(id=str(uuid.uuid4()), type='group', name=name, transform=transform(P), children=children, **k)
+    if color:
+        g['material'] = dict(color=COLOR[color])
+        for c in children:
+            paint(c, COLOR[color])
+    return g
+
+
+def paint(n, color):
+    n['material'] = dict(n.get('material') or {}, color=color)
+    for c in n.get('children', []):
+        paint(c, color)
+
+
+def block(name, x, y, z, cut=False, angle=0):
+    """A box from its x, y and z ranges in the print frame, turned `angle` degrees about its own middle."""
+    P = move((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, z[0]) @ turn(angle)
+    n = dict(id=str(uuid.uuid4()), type='primitive', name=name, transform=transform(P),
+             geometry=dict(type='box', params=dict(width=x[1] - x[0], height=z[1] - z[0], depth=y[1] - y[0], bevel=0, bevelSegments=1)))
+    if cut:
+        n['contribution'] = 'subtract'
+    return n
+
+
+def array(n, nx=1, ny=1, nz=1, dx=0, dy=0, dz=0, ex=None, ey=None):
+    """Repeats a node nx by ny. ex and ey are expressions over the part's parameters that drive the counts."""
+    mid = 'mod_' + uuid.uuid4().hex[:8]
+    n.setdefault('modifiers', []).append(dict(id=mid, kind='array-grid', enabled=True, countX=nx, countY=nz, countZ=ny,
+                                              offsetX=dx, offsetY=dz, offsetZ=-dy))
+    e = n.setdefault('expressions', {})
+    if ex: e[f'modifiers.{mid}.countX'] = ex
+    if ey: e[f'modifiers.{mid}.countZ'] = ey
+    return n
+
+
+def move(x=0, y=0, z=0):
+    M = np.eye(4); M[:3, 3] = x, y, z
+    return M
+
+
+def turn(deg):
+    a = math.radians(deg); M = np.eye(4)
+    M[:2, :2] = [[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]
+    return M
+
+
+def frame(*rows):
+    M = np.eye(4); M[:3, :3] = rows
+    return M
+
+
+ON_BACK = frame([1, 0, 0], [0, 0, 1], [0, -1, 0])            # the part's height runs along the bed, its +y side goes down
+ON_SIDE = frame([1, 0, 0], [0, 0, -1], [0, 1, 0])            # the part's -y side goes down
+
+
+def original(part, name):
+    return next(n for n in json.loads((CAD / f'{part}.cubby').read_text())['children'] if n.get('name') == name)
+
+
+def linked(part):
+    """A linked instance of a whole part, for one whose bevels don't survive being copied. It follows the original."""
+    ids = json.loads((CAD / f'{part}.cubby').read_text())['id']
+    return dict(id=str(uuid.uuid4()), type='primitive', name=part, transform=transform(np.eye(4)),
+                geometry=dict(type='part-ref', partModelId=f'{WORKSPACE}::{part}.cubby', partId=ids))
+
+
+def param(name, value, label, lo=1, hi=40):
+    return dict(name=name, value=value, label=label, min=lo, max=hi, step=1)
+
+
+def save(name, nodes, params=(), note=''):
+    s = dict(version=1, unit='mm', name=name, id=str(uuid.uuid4()), description=note, children=nodes)
+    if params:
+        s['parameters'] = list(params)
+    (CAD / f'{name}.cubby').write_text(json.dumps(s))
+    print(name, f'{len(json.dumps(s)) // 1024} KB')
+
+
+def ties(n, z0):
+    return (z0 * L, (z0 + n) * L)
+
+
+# --- the cards --------------------------------------------------------------------------------------------------
+def torn_sail():
+    """part-sail-torn: the torn sail as a flat extrude. The sculpted original stays in part-sails."""
+    g = orient(torn_outline()[1])                              # holes run the other way round, which is how CubbyCAD knows them
+    line = lambda r: [dict(type='line', start=[round(v, 3) for v in a], end=[round(v, 3) for v in b]) for a, b in zip(r.coords, r.coords[1:])]
+    sketch = dict(id=str(uuid.uuid4()), name='torn sail', version=1, canvas=dict(width=200, height=200, origin=[0, 0]),
+                  contours=[dict(id=str(uuid.uuid4()), closed=True, winding='cw' if i else 'ccw', segments=line(r)) for i, r in enumerate((g.exterior, *g.interiors))])
+    n = dict(id=str(uuid.uuid4()), type='primitive', name='torn sail', transform=dict(position=[0, 0, 0], rotation=[0, 0, 0, 1], scale=[1, 1, 1]),
+             geometry=dict(type='sketchExtrude', params=dict(depth=CFG['sails']['layers'] * L, axis='z'), sketch=sketch))
+    h = group('sail-torn', [n], color=PAINT['sail'])
+    save('part-sail-torn', [h], (), 'The torn sail as an extrude, with the same tears and stronger strands. The sculpted one is in part-sails.')
+
+
+def coin(design, at, colors, layers=None):
+    """(gold nodes, black nodes) for one coin with its bottom at z = 0 and valleys, not lobes, facing its neighbours."""
+    top = (layers or CFG['coins']['layers']) * L
+    grow = max(1, top / 3)                                     # a card thicker than the 3 mm coin gets a thicker coin
+    src = original('part-coins', f'coin-{design}')
+    c = trimesh.load(STL / f'coin-{design}.stl').bounds.mean(axis=0)
+    P = move(*at) @ turn(11.25) @ np.diag([1, 1, grow, 1]) @ move(-c[0], -c[1], 2.25)
+    if top < 3:
+        P = move(0, 0, top - 3) @ P                            # trimmed from underneath, the face stays
+    X, Y = (at[0] - 9, at[0] + 9), (at[1] - 9, at[1] + 9)
+    trim = block('Trim to whole layers', X, Y, (-1, 0), cut=True)
+    body = fresh(src)
+    if colors == 1:
+        return [group(design, [group('coin', [body], P), trim])], []
+    # the art goes one layer deep and black fills it level with the face. The artwork itself isn't changed
+    art = body['children'][-1]
+    lift = (3 - L / grow) - 2.5                                       # the recess floor is 2.5 above the coin's bottom now
+    art['transform']['position'][2] += lift
+    inlay = fresh(art); inlay.pop('contribution', None)
+    holder = group('art', [group('art', [inlay], np.eye(4))]); holder['transform'] = copy.deepcopy(src['transform'])
+    black = group(design, [group('art', [holder], P), block('Trim to the face', X, Y, (top, top + 20), cut=True)])
+    return [group(design, [group('coin', [body], P), trim])], [black]
+
+
+def coins(name, counts, colors):
+    k = CFG['coins']; p, cols = k['pitch'], counts['columns']
+    counts = {d: n for d, n in counts.items() if d != 'columns'}
+    total = sum(counts.values()); rows = -(-total // cols)      # a single design fills whole rows
+    z = ties(TIE_LAYERS, k['layers'] // 2 - 1)
+    a, b = (7.0, p - 7.0), (-TIE / 2, TIE / 2)
+    params, gold, black = (), [], []
+    if len(counts) == 1:                                       # one design: arrays, so the count is two numbers in the editor
+        params = [param('columns', cols, 'Coins across', 2, 12), param('rows', rows, 'Rows', 2, 12)]
+        g, bl = coin(next(iter(counts)), (0, 0), colors)
+        gold = [array(n, cols, rows, dx=p, dy=p, ex='columns', ey='rows') for n in g]
+        black = [array(n, cols, rows, dx=p, dy=p, ex='columns', ey='rows') for n in bl]
+        tie = [array(block('Tie across', a, b, z), cols - 1, rows, dx=p, dy=p, ex='columns - 1', ey='rows'),
+               array(block('Tie up', b, a, z), cols, rows - 1, dx=p, dy=p, ex='columns', ey='rows - 1')]
+    else:
+        spots = [(i % cols * p, i // cols * p) for i in range(total)]
+        for at, d in zip(spots, [d for d, n in counts.items() for _ in range(n)]):
+            g, bl = coin(d, at, colors); gold += g; black += bl
+        tie = [block('Tie', (x + a[0], x + a[1]), (y + b[0], y + b[1]), z) for x, y in spots if (x + p, y) in spots]
+        tie += [block('Tie', (x + b[0], x + b[1]), (y + a[0], y + a[1]), z) for x, y in spots if (x, y + p) in spots]
+    nodes = [group('Coins', gold, color=PAINT['coin']), group('Ties', tie, color=PAINT['coin'])]
+    if black:
+        nodes.append(group('Recesses', black, color=PAINT['coin recess']))
+    save(name, nodes, params, f'{total} coins from part-coins, held by small ties. Press them out by bending the card.')
+
+
+def mast_nodes(k, layers):
+    """(mast nodes, tie nodes). Tall masts run right from x = 0 and short ones left, so tall ones are next to the coins."""
+    m = CFG['masts']; p, top = m['pitch'], layers * L
+    spots, z = (16, 38, 60), ties(TIE_LAYERS, layers // 2 - 1)
+
+    def one(src):
+        P = move(0, 0, 2.016) @ ON_BACK
+        if src == 'Mast Short':
+            P = P @ move(-10, 0, 0)
+        notch = [array(block('Notch, so no nub sticks out', (2.45, 4) if s > 0 else (-4, -2.45), (spots[0] - .8, spots[0] + .8), (-1, 9), cut=True),
+                       1, len(spots), dy=spots[1] - spots[0]) for s in (-1, 1)]
+        return group(src, [group('mast', [fresh(original('part-mast', src))], P),
+                           block('Flat top', (-5, 5), (-5, 100), (top, 9), cut=True), *notch])
+
+    masts, tie = [], []
+    if k['tall']:
+        masts.append(array(one('Mast Tall'), k['tall'], dx=p, ex='tall'))
+    if k['short']:
+        masts.append(array(group('Mast Short', [one('Mast Short')], move(-p if k['tall'] else 0)), k['short'], dx=-p, ex='short'))
+    gap = lambda n, x, dx, e: array(block('Tie', (x + 2.4, x + p - 2.4), (spots[0] - TIE / 2, spots[0] + TIE / 2), z), n, len(spots), dx=dx, dy=spots[1] - spots[0], ex=e)
+    if k['tall'] > 1:
+        tie.append(gap(k['tall'] - 1, 0, p, 'tall - 1'))
+    n = k['short'] - (0 if k['tall'] else 1)
+    if n > 0:
+        tie.append(gap(n, -p, -p, 'short' if k['tall'] else 'short - 1'))
+    return masts, tie
+
+
+def mast_params(k):
+    return [param(n, k[n], label) for n, label in (('tall', 'Tall masts'), ('short', 'Short masts')) if k[n]]
+
+
+def masts(name, k):
+    m, t = mast_nodes(k, CFG['masts']['layers'])
+    save(name, [group('Masts', m, color=PAINT['mast']), group('Ties', t, color=PAINT['mast'])], mast_params(k),
+         'Masts from part-mast, lying side by side with a second flat on top so they stack.')
+
+
+def rigging(name, k):
+    """Masts and a column of coins on one card, all the same thickness."""
+    n = CFG['rigging']['layers']; p, q = CFG['masts']['pitch'], CFG['coins']['pitch']
+    m, t = mast_nodes(k, n)
+    x, y = (k['tall'] - 1) * p + 2.75 + 0.6 + 7.36, 7.4
+    z = ties(TIE_LAYERS, n // 2 - 1)
+    g, bl = coin(k['design'], (0, 0), 2 if PAINT['coin recess'] else 1, n)
+    along = lambda node, e='coins', count=k['coins']: array(node, 1, count, dy=q, ey=e)
+    place = lambda nodes: group('Coin column', nodes, move(x, y))
+    if k['tall'] > 0:                                          # the column follows the masts when their number changes
+        shift = lambda c: (c.setdefault('expressions', {}).update({'position.x': f'tall * {p} + {round(x - k["tall"] * p, 4)}'}), c)[1]
+    else:
+        shift = lambda c: c
+    gold = shift(place([along(c) for c in g]))
+    tie = shift(place([along(block('Tie to mast', (2.4 - (x - (k['tall'] - 1) * p), -7.0), (-TIE / 2, TIE / 2), z)),
+                       along(block('Tie up', (-TIE / 2, TIE / 2), (7.0, q - 7.0), z), 'coins - 1', k['coins'] - 1)]))
+    nodes = [group('Masts', m, color=PAINT['mast']), group('Ties', t + [tie], color=PAINT['mast']), group('Coins', [gold], color=PAINT['coin'])]
+    if bl:
+        nodes.append(group('Recesses', [shift(place([along(c) for c in bl]))], color=PAINT['coin recess']))
+    save(name, nodes, mast_params(k) + [param('coins', k['coins'], 'Coins', 2, 6)], 'Masts from part-mast and coins from part-coins on one card, all 3.64 mm thick.')
+
+
+def straps(make, bands, height, size, body, strap):
+    """A part split into its own colour and whole layers of a second one, as {colour: [node]}. No strap colour leaves it whole."""
+    if not strap or strap == body:
+        return {body: [make()]}
+    cuts = [block('Straps go here', (-size, size), (-size, size), (a * L, b * L), cut=True) for a, b in bands]
+    edges = [0, *[v for b in bands for v in b], None]
+    rest = [block('Between the straps', (-size, size), (-size, size), (-1 if i == 0 else edges[i] * L, 99 if edges[i + 1] is None else edges[i + 1] * L), cut=True)
+            for i in range(0, len(edges), 2)]
+    return {body: [group('body', [make(), *cuts])], strap: [group('straps', [make(), *rest])]}
+
+
+def crate(P):
+    """One crate on its end. The straps are the two raised bands round its middle."""
+    make = lambda: group('crate', [linked('part-cargo')], move(0, 5.75, 7.375) @ ON_SIDE)
+    return {c: [group('Crate', n, P)] for c, n in straps(make, [(16, 19), (34, 37)], 53, 12, PAINT['crate'], PAINT['crate straps']).items()}
+
+
+def layered(parts, extra=()):
+    """Top level nodes for a card, one per colour, from [{colour: nodes}, ...]."""
+    out = {}
+    for p in parts:
+        for c, n in p.items():
+            out.setdefault(c, []).extend(n)
+    return [group(f'{c.capitalize()} parts', n, color=c) for c, n in out.items()] + list(extra)
+
+
+def cargo(name, k):
+    g = CFG['cargo']; p, top = g['pitch'], g['layers'] * L
+    z1, z2 = ties(TIE_LAYERS, 12), ties(TIE_LAYERS, 40)
+    parts, tie, gap = [], [], 0.8
+    for row in range(k['rows']):
+        # rows sit bottom to bottom, so those ties and the side ones are in the part of the crate that's down in the ship
+        up = row % 2
+        base = row // 2 * (2 * 11.5 + 2 * gap) + (gap if up else 0)
+        one = crate(move(0, base + 5.75) @ turn(180) if up else move(0, base - 5.75))
+        parts.append({c: [array(q, k['columns'], dx=p, ex='columns') for q in n] for c, n in one.items()})
+        y = base + (2.2 if up else -2.2)
+        for z in (z1, z2):
+            if k['columns'] > 1:
+                tie.append(array(block('Tie across', (3.5, p - 3.5), (y - TIE / 2, y + TIE / 2), z), k['columns'] - 1, dx=p, ex='columns - 1'))
+            if up:
+                tie.append(array(block('Tie between bottoms', (-TIE / 2, TIE / 2), (base - gap - .3, base + .3), z), k['columns'], dx=p, ex='columns'))
+    save(name, layered(parts, [group('Ties', tie, color=PAINT['crate'])]), [param('columns', k['columns'], 'Crates across', 2, 12)],
+         'Crates from part-cargo, standing on their ends.')
+
+
+def barrel(P):
+    make = lambda: group('barrel', [fresh(original('part-barrel', 'Barrel')), block('Flat top', (-6, 6), (-6, 6), (CFG['barrels']['layers'] * L, 15), cut=True)])
+    return {c: [group('Barrel', n, P)] for c, n in straps(make, [(13, 17), (30, 34)], 46, 9, PAINT['barrel'], PAINT['barrel hoops']).items()}
+
+
+def barrels(name, k):
+    p = CFG['barrels']['pitch']
+    parts = {c: [array(q, k['columns'], k['rows'], dx=p, dy=p, ex='columns', ey='rows') for q in n] for c, n in barrel(np.eye(4)).items()}
+    tie = []
+    for zz in (14, 31):
+        z = ties(TIE_LAYERS, zz)
+        tie += [array(block('Tie across', (4.2, p - 4.2), (-TIE / 2, TIE / 2), z), k['columns'] - 1, k['rows'], dx=p, dy=p, ex='columns - 1', ey='rows'),
+                array(block('Tie up', (-TIE / 2, TIE / 2), (4.2, p - 4.2), z), k['columns'], k['rows'] - 1, dx=p, dy=p, ex='columns', ey='rows - 1')]
+    save(name, layered([parts], [group('Ties', tie, color=PAINT['barrel hoops'] or PAINT['barrel'])]),
+         [param('columns', k['columns'], 'Barrels across', 2, 12), param('rows', k['rows'], 'Rows', 2, 12)], 'Barrels from part-barrel, standing up.')
+
+
+def wheel(P):
+    src = json.loads((CAD / 'part-movement-wheel.cubby').read_text())['children'][0]
+    return {PAINT['wheel']: [group('Wheel', [fresh(src)], P @ move(0, 6.5, 5) @ ON_SIDE)]}
+
+
+def wheels(name, k):
+    p = CFG['wheels']['pitch']
+    tie = array(block('Tie', (7.1, p - 7.1), (1 - TIE / 2, 1 + TIE / 2), ties(TIE_LAYERS, 17)), k['columns'] - 1, dx=p, ex='columns - 1')
+    save(name, layered([{c: [array(q, k['columns'], dx=p, ex='columns') for q in n] for c, n in wheel(np.eye(4)).items()}], [group('Ties', [tie], color=PAINT['wheel'])]),
+         [param('columns', k['columns'], 'Wheels', 2, 16)], 'Wheels from part-movement-wheel, on their sides as they print now.')
+
+
+def tie_between(a, b, z, n, apart, where=None, width=TIE, bite=0.35, reach=0.6):
+    """Up to n ties across the narrow gap between two outlines, at least `apart` from each other."""
+    line, found = a.exterior, []
+    spots = sorted(((b.distance(line.interpolate(s)), s) for s in np.arange(0, line.length, 0.25)))
+    for d, s in spots:
+        q = line.interpolate(s)
+        if d > spots[0][0] + reach or len(found) == n:
+            break
+        if (where and not where.contains(q)) or any(q.distance(f) < apart for f in found):
+            continue
+        found.append(q)
+    out = []
+    for q in found:
+        r = nearest_points(q, b.exterior)[1]
+        d, ang = q.distance(r), math.degrees(math.atan2(r.y - q.y, r.x - q.x))
+        m = ((q.x + r.x) / 2, (q.y + r.y) / 2)
+        out.append(block('Tie', (m[0] - d / 2 - bite, m[0] + d / 2 + bite), (m[1] - width / 2, m[1] + width / 2), z, angle=ang))
+    return out
+
+
+def slide(a, b, direction, gap, far=80):
+    """How far along `direction` b has to go to clear a by `gap`."""
+    lo, hi, grown = 0, far, a.buffer(gap)
+    while hi - lo > 0.02:
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if grown.intersects(affinity.translate(b, direction[0] * mid, direction[1] * mid)) else (lo, mid)
+    return hi
+
+
+def cannon_nest(count):
+    """(cannon nodes, outlines, the part of each outline a tie may touch, ties between them)"""
+    src = original('part-cannon-v2', 'Cannon')
+    shape = section(trimesh.load(STL / 'cannon.stl'), 'y', 0.5)                 # in x and z
+    flat = affinity.scale(shape, 1, -1, origin=(0, 0))                          # as it lies on the bed
+    c = flat.envelope.centroid
+    flat = affinity.translate(flat, -c.x, -c.y)
+    body = affinity.translate(rect(-11.7, -18, 3, 1), -c.x, -c.y)                # never the arm that flexes, past x = 3
+    place, shapes, hold, tie = [], [], [], []
+    for i in range(count):
+        a = 180 * (i % 2)
+        s = affinity.rotate(flat, a, origin=(0, 0))
+        dy = max([slide(o, s, (0, 1), 0.7) for o in shapes] or [0])
+        place.append(move(0, dy) @ turn(a) @ move(-c.x, -c.y, 4) @ ON_SIDE)
+        shapes.append(affinity.translate(s, 0, dy)); hold.append(affinity.translate(affinity.rotate(body, a, origin=(0, 0)), 0, dy))
+    for i in range(count - 1):
+        for z0 in (8, 19):
+            tie += tie_between(shapes[i], shapes[i + 1], ties(TIE_LAYERS, z0), 2, 6, hold[i])
+    return [group('Cannon', [fresh(src)], P) for P in place], shapes, hold, tie
+
+
+def cannons(name, k):
+    nodes, _, _, tie = cannon_nest(k['count'])
+    save(name, [group('Cannons', nodes, color=PAINT['cannon']), group('Ties', tie, color=PAINT['cannon'])], (),
+         'Cannons from part-cannon-v2, on their sides as they print now. The shape is unchanged.')
+
+
+def deck(name, k):
+    """Everything thick for one player tied into one block, printed a single level high, so nothing needs a flat top."""
+    nodes, outlines, hold, tie = cannon_nest(k['cannons'])
+    parts, x0 = [{PAINT['cannon']: nodes}], min([o.bounds[0] for o in outlines] or [0])
+    y = min([o.bounds[1] for o in outlines] or [0]); gap = 0.8
+    mids = dict(crate=(12, 40), wheel=(10, 17), barrel=(14, 31))
+    disc = rect(-7.25, -6.5, 7.25, 6.5).intersection(Point(0, 1).buffer(7.25))
+    kinds = [('wheel', wheel, 90, disc, 15.0, 13.0), ('crate', crate, -90, rect(-3.7, -5.75, 3.7, 5.75), 8.06, 11.5), ('barrel', barrel, 0, Point(0, 0).buffer(4.49), 9.0, 9.0)]
+    column = []
+    for kind, make, a, plan, long, deep in kinds:
+        for _ in range(k.get(kind + 's', 0)):
+            at = move(x0 - gap - deep / 2, y + long / 2) @ turn(a)
+            parts.append(make(at))
+            column.append((kind, affinity.translate(affinity.rotate(plan, a, origin=(0, 0)), at[0, 3], at[1, 3])))
+            y += long + 0.65
+    tied = 0
+    for (ka, a), (kb, b) in zip(column, column[1:]):
+        for z0 in (mids[ka] if ka == kb else (12,)):
+            cx = a.centroid.x                                  # crates: near the bottom, where the sides are straight
+            tie += tie_between(a, b, ties(TIE_LAYERS, z0), 1, 5, rect(cx + 2, -99, cx + 5, 199) if 'crate' in (ka, kb) else None, reach=0.6 if 'crate' in (ka, kb) else 0.3)
+    for kind, a in column:                                     # and each one to the back of a cannon, if one is close enough
+        for o, h in zip(outlines, hold):
+            if a.distance(o) < 2.5:
+                for z0 in (6, 21):
+                    t = tie_between(a, o, ties(TIE_LAYERS, z0), 1, 5, h.buffer(3), reach=2.5)
+                    tie += t; tied += len(t)
+    print(f'  {len(column)} pieces in the column, {tied} ties to the cannons')
+    save(name, layered(parts, [group('Ties', tie, color=PAINT['cannon'])]), (), 'Crates, wheels and cannons for one player, tied together. Prints one level high with no interface.')
+
+
+def sails(name, k):
+    s = CFG['sails']; depth = s['layers'] * L
+    src = original(k['part'], k['sail'])
+    if k['part'] == 'part-sail-torn':
+        g, c, stretch = torn_outline()[1], Point(0, 0), 1
+    else:
+        mesh = trimesh.load(STL / 'sail.stl')
+        g = section(mesh, 'z', 0.13); c = g.envelope.centroid
+        g, stretch = affinity.translate(g, -c.x, -c.y), depth / mesh.extents[2]     # 0.4 mm up to two whole layers
+    solid = g.buffer(0.01).simplify(0.05)
+    nodes, shapes, tie = [], [], []
+    at = lambda row, col: affinity.rotate(solid, 180 * ((row + col) % 2), origin=(0, 0))
+    xs = {}
+    for row in range(k['rows']):                               # a wide-end pair and a narrow-end pair nest differently
+        x = [0]
+        for col in range(1, k['columns']):
+            x.append(x[-1] + slide(at(row, col - 1), at(row, col), (1, 0), s['gap']))
+        xs[row] = [v - x[-1] / 2 for v in x]
+    dy = max(slide(affinity.translate(at(0, c), xs[0][c]), affinity.translate(at(1, d), xs[1 % k['rows']][d]), (0, 1), s['gap'], 90)
+             for c in range(k['columns']) for d in range(k['columns'])) if k['rows'] > 1 else 0
+    grid = {}
+    for row in range(k['rows']):
+        for col in range(k['columns']):
+            a = 180 * ((row + col) % 2)
+            x, y = xs[row][col], row * dy
+            grid[row, col] = affinity.translate(affinity.rotate(solid, a, origin=(0, 0)), x, y)
+            n = group('Sail', [fresh(src)], move(x, y) @ turn(a) @ move(-c.x, -c.y, 0))
+            n['transform']['scale'] = [1, stretch, 1]
+            nodes.append(n)
+    for (r, q), a in grid.items():
+        for o, n, apart in (((r, q + 1), 2, 24), ((r + 1, q), 2, 14)):
+            if o in grid:
+                tie += tie_between(a, grid[o], ties(1, 0), n, apart, width=0.6, bite=0.4, reach=2)
+    save(name, [group('Sails', nodes, color=PAINT['sail']), group('Ties', tie, color=PAINT['sail'])], (),
+         f'Sails from part-sails, {s["layers"]} layers of 0.28 mm.')
+
+
+if __name__ == '__main__':
+    want = sys.argv[1:]
+    todo = [('part-sail-torn', torn_sail)]
+    counts = CFG['counts'][RULES]
+    for n, c in counts['coins'].items():
+        todo += [(n, lambda n=n, c=c: coins(n, c, 1)), (n + '-black', lambda n=n, c=c: coins(n + '-black', c, 2))]
+    for kind, make in dict(rigging=rigging, deck=deck, masts=masts, cargo=cargo, barrels=barrels, wheels=wheels, cannons=cannons, sails=sails).items():
+        todo += [(n, lambda n=n, c=c, make=make: make(n, c)) for n, c in counts.get(kind, {}).items()]
+    for n, make in todo:
+        if not want or n in want:
+            make()
