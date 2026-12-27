@@ -132,12 +132,21 @@ def param(name, value, label, lo=1, hi=40):
     return dict(name=name, value=value, label=label, min=lo, max=hi, step=1)
 
 
-def save(name, nodes, params=(), note=''):
+def save(name, nodes, params=(), note='', lift=None):
     s = dict(version=1, unit='mm', name=name, id=str(uuid.uuid4()), description=note, children=nodes)
     if params:
         s['parameters'] = list(params)
     (CAD / f'{name}.cubby').write_text(json.dumps(s))
+    # CubbyCAD's 3MF export drops each top level group to the bed, so stack.py needs to know where they belong
+    lift = {k: round(v, 4) for k, v in {**{n['name']: lowest(n) for n in nodes if n['name'].endswith('ies')}, **(lift or {})}.items()}
+    (CAD / f'{name}.lift.json').write_text(json.dumps(lift))
     print(name, f'{len(json.dumps(s)) // 1024} KB')
+
+
+def lowest(n):
+    """Bottom of a group of ties. A block sits on its own position."""
+    y = n['transform']['position'][1]
+    return y + min(lowest(c) for c in n['children']) if n.get('children') else y
 
 
 def ties(n, z0):
@@ -204,7 +213,8 @@ def coins(name, counts, colors):
     nodes = [group('Coins', gold, color=PAINT['coin']), group('Ties', tie, color=PAINT['coin'])]
     if black:
         nodes.append(group('Recesses', black, color=PAINT['coin recess']))
-    save(name, nodes, params, f'{total} coins from part-coins, held by small ties. Press them out by bending the card.')
+    save(name, nodes, params, f'{total} coins from part-coins, held by small ties. Press them out by bending the card.',
+         dict(Recesses=(k['layers'] - 1) * L))
 
 
 def mast_nodes(k, layers):
@@ -226,7 +236,7 @@ def mast_nodes(k, layers):
         masts.append(array(one('Mast Tall'), k['tall'], dx=p, ex='tall'))
     if k['short']:
         masts.append(array(group('Mast Short', [one('Mast Short')], move(-p if k['tall'] else 0)), k['short'], dx=-p, ex='short'))
-    gap = lambda n, x, dx, e: array(block('Tie', (x + 2.4, x + p - 2.4), (spots[0] - TIE / 2, spots[0] + TIE / 2), z), n, len(spots), dx=dx, dy=spots[1] - spots[0], ex=e)
+    gap = lambda n, x, dx, e: array(block('Tie', (x + 2.1, x + p - 2.1), (spots[0] - TIE / 2, spots[0] + TIE / 2), z), n, len(spots), dx=dx, dy=spots[1] - spots[0], ex=e)
     if k['tall'] > 1:
         tie.append(gap(k['tall'] - 1, 0, p, 'tall - 1'))
     n = k['short'] - (0 if k['tall'] else 1)
@@ -259,12 +269,17 @@ def rigging(name, k):
     else:
         shift = lambda c: c
     gold = shift(place([along(c) for c in g]))
-    tie = shift(place([along(block('Tie to mast', (2.4 - (x - (k['tall'] - 1) * p), -7.0), (-TIE / 2, TIE / 2), z)),
-                       along(block('Tie up', (-TIE / 2, TIE / 2), (7.0, q - 7.0), z), 'coins - 1', k['coins'] - 1)]))
-    nodes = [group('Masts', m, color=PAINT['mast']), group('Ties', t + [tie], color=PAINT['mast']), group('Coins', [gold], color=PAINT['coin'])]
+    tie = shift(place([along(block('Tie to mast', (2.1 - (x - (k['tall'] - 1) * p), -7.0), (-TIE / 2, TIE / 2), z))]))
+    up = shift(place([along(block('Tie up', (-TIE / 2, TIE / 2), (7.0, q - 7.0), z), 'coins - 1', k['coins'] - 1)]))
+    nodes = [group('Masts', m, color=PAINT['mast']), group('Ties', t + [tie], color=PAINT['mast']),
+             group('Coins', [gold], color=PAINT['coin']), group('Coin ties', [up], color=PAINT['coin'])]
     if bl:
         nodes.append(group('Recesses', [shift(place([along(c) for c in bl]))], color=PAINT['coin recess']))
-    save(name, nodes, mast_params(k) + [param('coins', k['coins'], 'Coins', 2, 6)], 'Masts from part-mast and coins from part-coins on one card, all 3.64 mm thick.')
+    save(name, nodes, mast_params(k) + [param('coins', k['coins'], 'Coins', 2, 6)], 'Masts from part-mast and coins from part-coins on one card, all 3.64 mm thick.',
+         dict(Recesses=(n - 1) * L))
+
+
+STRAPS = dict(crate=[(16, 19), (34, 37)], barrel=[(13, 17), (30, 34)])         # in layers
 
 
 def straps(make, bands, height, size, body, strap):
@@ -281,7 +296,7 @@ def straps(make, bands, height, size, body, strap):
 def crate(P):
     """One crate on its end. The straps are the two raised bands round its middle."""
     make = lambda: group('crate', [linked('part-cargo')], move(0, 5.75, 7.375) @ ON_SIDE)
-    return {c: [group('Crate', n, P)] for c, n in straps(make, [(16, 19), (34, 37)], 53, 12, PAINT['crate'], PAINT['crate straps']).items()}
+    return {c: [group('Crate', n, P)] for c, n in straps(make, STRAPS['crate'], 53, 12, PAINT['crate'], PAINT['crate straps']).items()}
 
 
 def layered(parts, extra=()):
@@ -310,12 +325,12 @@ def cargo(name, k):
             if up:
                 tie.append(array(block('Tie between bottoms', (-TIE / 2, TIE / 2), (base - gap - .3, base + .3), z), k['columns'], dx=p, ex='columns'))
     save(name, layered(parts, [group('Ties', tie, color=PAINT['crate'])]), [param('columns', k['columns'], 'Crates across', 2, 12)],
-         'Crates from part-cargo, standing on their ends.')
+         'Crates from part-cargo, standing on their ends.', {f"{(PAINT['crate straps'] or '').capitalize()} parts": STRAPS['crate'][0][0] * L})
 
 
 def barrel(P):
     make = lambda: group('barrel', [fresh(original('part-barrel', 'Barrel')), block('Flat top', (-6, 6), (-6, 6), (CFG['barrels']['layers'] * L, 15), cut=True)])
-    return {c: [group('Barrel', n, P)] for c, n in straps(make, [(13, 17), (30, 34)], 46, 9, PAINT['barrel'], PAINT['barrel hoops']).items()}
+    return {c: [group('Barrel', n, P)] for c, n in straps(make, STRAPS['barrel'], 46, 9, PAINT['barrel'], PAINT['barrel hoops']).items()}
 
 
 def barrels(name, k):
@@ -327,7 +342,7 @@ def barrels(name, k):
         tie += [array(block('Tie across', (4.2, p - 4.2), (-TIE / 2, TIE / 2), z), k['columns'] - 1, k['rows'], dx=p, dy=p, ex='columns - 1', ey='rows'),
                 array(block('Tie up', (-TIE / 2, TIE / 2), (4.2, p - 4.2), z), k['columns'], k['rows'] - 1, dx=p, dy=p, ex='columns', ey='rows - 1')]
     save(name, layered([parts], [group('Ties', tie, color=PAINT['barrel hoops'] or PAINT['barrel'])]),
-         [param('columns', k['columns'], 'Barrels across', 2, 12), param('rows', k['rows'], 'Rows', 2, 12)], 'Barrels from part-barrel, standing up.')
+         [param('columns', k['columns'], 'Barrels across', 2, 12), param('rows', k['rows'], 'Rows', 2, 12)], 'Barrels from part-barrel, standing up.', {f"{(PAINT['barrel hoops'] or '').capitalize()} parts": STRAPS['barrel'][0][0] * L})
 
 
 def wheel(P):

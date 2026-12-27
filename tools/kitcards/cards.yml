@@ -22,7 +22,7 @@ colors:
   cannon: black
   sail: white
 
-# Which set of counts below to use: v0.9 or v0.8. (v0.9 is a recommendation, Joshua hasn't approved it yet.)
+# Which set of counts below to use: v0.9 or v0.8. (v0.9 is a recommendation and could still change.)
 rules: v0.9
 
 # What's on each card, for one player (Queen's Fleet and Corsairs, 3 ships).
@@ -32,11 +32,14 @@ counts:
     # again with black in the recesses (-black)
     coins: {card-coins-single: {columns: 3, full-sail: 6}}
     # The two that cover a player, beside the sails. The cards after them are the same parts by kind
-    rigging: {card-masts-coins: {tall: 6, short: 1, coins: 6, design: full-sail}}
+    rigging:
+      card-masts-coins: {tall: 7, short: 1, coins: 6, design: full-sail}
+      card-fit-masts: {tall: 2, short: 1, coins: 3, design: full-sail}
     deck:
       card-deck: {crates: 3, wheels: 3, cannons: 4}
+      card-fit-deck: {crates: 1, barrels: 1, wheels: 1, cannons: 1}
       card-deck-stone: {barrels: 6, wheels: 3, cannons: 4}
-    masts: {card-masts: {tall: 6, short: 1}}           # the short one is the island's flagpole
+    masts: {card-masts: {tall: 7, short: 1}}           # one is a spare for a captured ship, the short one is the island's flagpole
     cargo: {card-cargo: {columns: 3, rows: 1}}
     barrels: {card-barrels: {columns: 3, rows: 2}}     # Stone Fleet
     wheels: {card-wheels: {columns: 3}}
@@ -44,6 +47,8 @@ counts:
     sails: &sails
       card-sails: {part: part-sails, sail: sail-normal, columns: 3, rows: 2}
       card-sails-torn: {part: part-sail-torn, sail: sail-torn, columns: 3, rows: 2}
+      card-fit-sails: {part: part-sails, sail: sail-normal, columns: 2, rows: 1}
+      card-fit-sails-torn: {part: part-sail-torn, sail: sail-torn, columns: 2, rows: 1}
   v0.8:
     deck:
       card-deck: {crates: 6, wheels: 3, cannons: 4}
@@ -67,3 +72,26 @@ barrels: {layers: 46, pitch: 9.6}
 wheels: {layers: 36, pitch: 15.6}     # 10.08 mm
 cannons: {layers: 29}                 # on its side, the way it prints now
 sails: {layers: 2, gap: 0.8}
+
+# How the stacks print. `walls` goes by the part names in a card's 3MF, `interface` is the filament between levels.
+walls: {default: 2, Masts: 4, Black parts: 4}
+interface: {sails: brown, default: white}        # sails is any card with sails in its name
+slats: 0                      # over 0: the interface is strips this far apart (mm) instead of solid, to save material
+
+# Plates for the U1. Head 1 to 4 left to right. Each stack is [card, levels, copies, slats]
+plates:
+  fit-test:                   # print this one first
+    heads: [brown, gold, black, white]
+    stacks: [[card-fit-sails, 3, 1], [card-fit-sails-torn, 2, 1, 0.9], [card-fit-masts, 2, 1], [card-fit-deck, 1, 1]]
+  queens-fleet-5:
+    heads: [brown, gold, black, white]
+    stacks: [[card-sails, 5, 1], [card-masts-coins, 5, 1], [card-deck, 1, 5]]
+  corsairs-5:
+    heads: [brown, gold, black, white]
+    stacks: [[card-sails-torn, 5, 1], [card-masts-coins, 5, 1], [card-deck, 1, 5]]
+  queens-fleet-1:
+    heads: [brown, gold, black, white]
+    stacks: [[card-sails, 1, 1], [card-masts-coins, 1, 1], [card-deck, 1, 1]]
+  stone-parts-5:              # the Stone Fleet's own sails aren't here, they're in the paid set
+    heads: [brown, gold, black, white]
+    stacks: [[card-masts-coins, 5, 1], [card-deck-stone, 1, 5]]
