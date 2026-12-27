@@ -52,7 +52,13 @@ counts:
     # The flat parts in press-out frames, all one size
     press_rig:
       card-press-rig: {tall: 7, short: 1, coins: 6, design: full-sail}
-      card-press-fit: {tall: 1, short: 1, coins: 2, design: full-sail}
+      card-press-fit: {tall: 1, short: 1, coins: 2, design: full-sail, flags: paper}     # the old mast, as in fit-test-centauri
+    press_flags:                # 12 on a card, 6 for each player: an island each for 4, one for a captured ship, one spare
+      card-press-flags-queens: {queens: 12}
+      card-press-flags-corsairs: {corsairs: 12}
+      card-press-flags-both: {queens: 6, corsairs: 6}
+    flag_test:
+      card-fit-flags: {loose: [0.05, 0.1, 0.2], flags: [queens, corsairs, queens], mast: 45}
     press_sails:
       card-press-sails: {part: part-sails, sail: sail-normal}
       card-press-sails-torn: {part: part-sail-torn, sail: sail-torn}
@@ -80,6 +86,26 @@ counts:
 # The press-out cards. `size` is the outside of the frame (the masts run along the long side), `rail` its width, `gap` what's
 # left empty round a piece and `tie` how wide the ties are. They're one layer thick.
 press: {size: [76.2, 97.6], layers: 13, rail: 1.7, gap: 0.6, tie: 0.8}
+# The flags. They're flat pieces that cross the top of a mast in a half-lap. `lap` is how deep each slot goes, `deeper` is
+# extra depth over the two, `loose` how much wider a slot is than what goes in it, `strip` what's left beside the flag's slot
+# and `mouth` the bevel that helps you find it. An emblem goes all the way through (full) or is one layer on each face (faces).
+flags:
+  layers: 4
+  size: [30.6, 17.45]
+  lap: 5
+  deeper: 0.25
+  loose: 0.1
+  strip: 3
+  mouth: 0.25
+  fleets:
+    queens: {field: gold, color: black, depth: faces, shape: clipped, emblem: lion, tall: 0.84, at: 0.4}
+    corsairs: {field: black, color: gold, depth: full, shape: square, emblem: skull, tall: 0.8, at: 0.5}
+    # Drafts. These fleets don't have flag art yet
+    treasure: {field: gold, color: brown, depth: faces, shape: swallow, emblem: coin, tall: 0.7, at: 0.4}
+    shadow: {field: black, color: gold, depth: full, shape: swallow, emblem: moon, tall: 0.75, at: 0.42}
+    stone: {field: brown, color: gold, depth: full, shape: square, emblem: tower, tall: 0.72, at: 0.5}
+    industry: {field: brown, color: black, depth: faces, shape: slant, emblem: gear, tall: 0.75, at: 0.42}
+    islanders: {field: gold, color: brown, depth: faces, shape: point, emblem: sun, tall: 0.85, at: 0.4}
 # Solid parts that stack, in layers. (Barrels, wheels and cannons are the same as on their own cards below.)
 blocks: {cargo: 28}                   # on its back, 7.84 mm
 
@@ -109,13 +135,15 @@ plates:
   fit-test:                   # the first one for the U1: two levels of everything, to see how the PETG and PLA peel
     heads: [brown, gold, black, white]
     stacks: [[card-press-rig, 2, 1], [card-press-sails, 2, 1], [card-press-sails-torn, 2, 1], [card-fit-crates, 2, 1], [card-fit-barrels, 2, 1],
-             [card-fit-wheels, 2, 1, 0, brown], [card-fit-cannon, 2, 1, 0, brown]]     # brown here only to save tool changes
+             [card-press-flags-both, 2, 1], [card-fit-wheels, 2, 1, 0, brown], [card-fit-cannon, 2, 1, 0, brown]]     # brown here only to save tool changes
   # The test for the Centauri Carbon. One filament, no stacks, for the press-out, the fit and the flick
   fit-test-centauri:
     printer: centauri
     heads: [pla]
     stacks: [[card-press-fit, 1, 1], [card-fit-cannon, 1, 1], [card-fit-wheels, 1, 1, single], [card-fit-crates, 1, 1, single], [card-fit-barrels, 1, 1, single]]
   fit-test-centauri-sails: {printer: centauri, heads: [petg], stacks: [[card-fit-sails, 1, 1], [card-fit-sails-torn, 1, 1]]}
+  # The flag joint by itself with three clearances, loose, to pick one
+  fit-test-centauri-flags: {printer: centauri, heads: [pla], stacks: [[card-fit-flags, 1, 1]]}
   queens-fleet-5:
     heads: [brown, gold, black, white]
     stacks: [[card-sails, 5, 1], [card-masts-coins, 5, 1], [card-deck, 1, 5]]
@@ -128,16 +156,16 @@ plates:
   stone-parts-5:              # the Stone Fleet's own sails aren't here, they're in the paid set
     heads: [brown, gold, black, white]
     stacks: [[card-masts-coins, 5, 1], [card-deck-stone, 1, 5]]
-  # Press-out cards and solid blocks. Crates ride with the masts, because that plate has brown and the wipe tower already
+  # Press-out cards and solid blocks. A flag card does two sets, so 5 sets take 3 of them with 6 flags over. Crates ride with the masts, because that plate has brown and the wipe tower already
   press-queens-5:
     heads: [brown, gold, black, white]
-    stacks: [[card-press-rig, 5, 1], [card-press-sails, 5, 3], [card-block-crates-4, 2, 2]]
+    stacks: [[card-press-rig, 5, 1], [card-press-sails, 5, 3], [card-press-flags-queens, 3, 1], [card-block-crates-4, 2, 2]]
   press-queens-10:
     heads: [brown, gold, black, white]
-    stacks: [[card-press-rig, 10, 1], [card-press-sails, 10, 3], [card-block-crates-6, 5, 1]]
+    stacks: [[card-press-rig, 10, 1], [card-press-sails, 10, 3], [card-press-flags-queens, 5, 1], [card-block-crates-6, 5, 1]]
   press-corsairs-5:
     heads: [brown, gold, black, white]
-    stacks: [[card-press-rig, 5, 1], [card-press-sails-torn, 5, 3], [card-block-crates-4, 2, 2]]
+    stacks: [[card-press-rig, 5, 1], [card-press-sails-torn, 5, 3], [card-press-flags-corsairs, 3, 1], [card-block-crates-4, 2, 2]]
   press-stone-5:              # no sails, they're in the paid set
     heads: [brown, gold, black, white]
     stacks: [[card-press-rig, 5, 1], [card-block-barrels-6, 2, 2], [card-block-barrels-6, 1, 1]]
