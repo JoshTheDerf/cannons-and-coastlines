@@ -49,6 +49,15 @@ counts:
       card-sails-torn: {part: part-sail-torn, sail: sail-torn, columns: 3, rows: 2}
       card-fit-sails: {part: part-sails, sail: sail-normal, columns: 2, rows: 1}
       card-fit-sails-torn: {part: part-sail-torn, sail: sail-torn, columns: 2, rows: 1}
+    # Press-out cards: a frame, one thickness, any of them goes on any other
+    press_rig:
+      card-press-rig: {tall: 7, short: 1, coins: 6, design: full-sail, chests: 3}
+      card-press-rig-stone: {tall: 7, short: 1, coins: 6, design: full-sail}
+      card-press-fit: {tall: 1, short: 1, coins: 2, design: full-sail, loose: [0, 0.1, 0.2], barrels: 1}
+    press_casks: {card-press-barrels: {barrels: 6, columns: 3}}
+    press_sails:
+      card-press-sails: {part: part-sails, sail: sail-normal, bar: true}
+      card-press-sails-torn: {part: part-sail-torn, sail: sail-torn, bar: true}
   v0.8:
     deck:
       card-deck: {crates: 6, wheels: 3, cannons: 4}
@@ -62,6 +71,11 @@ counts:
     wheels: {card-wheels: {columns: 3}}
     cannons: {card-cannons: {count: 4}}
     sails: *sails
+
+# The press-out cards. `size` is the outside of the frame (the masts run along the long side), `rail` its width, `gap` what's
+# left empty round a piece and `tie` how wide the ties are. They're one layer thick. Half-lap slots are `loose` wider than
+# the piece that goes in and `deeper` than they need to be, over the two.
+press: {size: [82.9, 97.6], layers: 13, rail: 1.7, gap: 0.6, tie: 0.8, loose: 0.1, deeper: 0.25}
 
 # How each part prints
 coins: {layers: 10, pitch: 15.1}      # 2.8 mm. The coin slot on the ships is 4 mm wide. pitch: from one to the next
