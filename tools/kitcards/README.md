@@ -2,9 +2,11 @@
 
 Turns the existing CubbyCAD parts into cards you press out, and stacks them for the Snapmaker U1. Colors, counts and plates are all in `cards.yml`.
 
-Coins, masts and sails are press-out cards in frames, all one size (`card-press-*`). Crates, barrels, wheels and cannons keep their shapes and stack in tied blocks (`card-block-*`, `card-cannons`, `card-wheels*`). The older cards without frames are still here too.
+Coins, masts, sails and flags are press-out cards in frames, all one size (`card-press-*`). Crates, barrels, wheels and cannons keep their shapes and stack in tied blocks (`card-block-*`, `card-cannons`, `card-wheels*`). The older cards without frames are still here too.
 
-Print `kit-cards/plates/fit-test-centauri.3mf` first. It's for the Centauri Carbon in any PLA, 10 g and 21 minutes, to check the press-out, the fit and the flick. `fit-test-centauri-sails.3mf` is the sails in PETG. `fit-test.3mf` is for the U1, two levels of everything to check that they peel apart.
+The flags are flat pieces that cross the top of a mast in a half-lap, with a slot in each. They're 12 to a card, 6 for each player. `flags` in `cards.yml` has the joint sizes and each fleet's colors, shape and emblem. Only the Queen's Fleet and Corsairs have finished art (from the paper flags), the other five are drafts.
+
+Print `kit-cards/plates/fit-test-centauri.3mf` first. It's for the Centauri Carbon in any PLA, 10 g and 21 minutes, to check the press-out, the fit and the flick. `fit-test-centauri-sails.3mf` is the sails in PETG. It still has the mast for a paper flag. `fit-test-centauri-flags.3mf` is just the flag joint with three clearances (one hole is 0.05 mm, two is 0.1, three is 0.2). Put the one you like in `loose`. `fit-test.3mf` is for the U1, two levels of everything to check that they peel apart.
 
 Five Queen's Fleet sets are `press-queens-5.3mf` and `guns-5.3mf`.
 
@@ -27,6 +29,6 @@ You can also change the counts of the cards without frames right in CubbyCAD wit
 - `measure.py` - grams, hours, waste and tool changes from a sliced plate
 - `layers.py` - anything printed over air
 - `layers.py --joined` - every card is held together in one piece
-- `fit.py` - masts and coins against the loose parts and every hull
+- `fit.py` - masts and coins against the loose parts and every hull, and the flags in the masts
 
-`make_cards.py` and `fit.py` read the coin, sail and cannon STLs and the hulls, so the paid sets have to be in the main checkout for `fit.py`.
+`flags.py --trace` reads the lion and skull out of the paper flags' SVGs into `flag-art.json`. `make_cards.py` and `fit.py` read the coin, sail and cannon STLs and the hulls, so the paid sets have to be in the main checkout for `fit.py`.
