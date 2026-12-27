@@ -170,7 +170,7 @@ def between(card):
     return CFG['interface']['sails' if 'sails' in card else 'default']
 
 
-def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None):
+def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None, printer='u1'):
     cards, objects, sizes = {}, [], []
     slats = CFG['slats'] if slats is None else slats
     for s in stacks:
@@ -178,6 +178,8 @@ def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None):
         if c not in cards:
             rules, _, n = c.rpartition('/')                    # v0.8/card-deck for another version's export
             cards[c] = load(n, rules)
+            if printer != 'u1':                                # one filament, so the coins keep an open recess
+                cards[c]['parts'] = [(p, heads[0], m) for p, _, m in cards[c]['parts'] if p != 'Recesses']
             if recolor:
                 cards[c]['parts'] = [(p, recolor.get(f, f), m) for p, f, m in cards[c]['parts']]
         plain = c.split('/')[-1]
@@ -185,11 +187,15 @@ def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None):
         for k in range(copies or 1):
             objects.append((f'{plain} x{levels}' + (f' ({k + 1})' if (copies or 1) > 1 else ''), t)); sizes.append(cards[c]['size'])
     out = []
-    for (n, t), (x, y) in zip(objects, place(sizes)):
+    spots, mid = place(sizes), (0, 0)
+    if printer != 'u1':                                        # no wipe tower, so it goes in the middle of the bed
+        mid = [128 - (min(p[i] for p in spots) + max(p[i] + s[i] for p, s in zip(spots, sizes))) / 2 for i in (0, 1)]
+    for (n, t), (x, y) in zip(objects, [(x + mid[0], y + mid[1]) for x, y in spots]):
         out.append((n, [(a, h, m.copy().apply_translation((x, y, 0)), e) for a, h, m, e in t]))
     folder.mkdir(parents=True, exist_ok=True)
     write(folder / f'{name}.3mf', heads, out)
-    (folder / f'{name}.heads').write_text(' '.join(CFG['filaments'][h]['profile'] for h in heads))
+    (folder / f'{name}.heads').write_text(' '.join(CFG['filaments'][h]['profile'] if h in CFG['filaments'] else h for h in heads))
+    (folder / f'{name}.printer').write_text(printer)
     tall = max(m.bounds[1][2] for _, t in out for _, _, m, _ in t)
     print(f'{name}: {len(out)} stacks, {tall:.1f} mm tall')
 
@@ -205,4 +211,4 @@ if __name__ == '__main__':
         build(a[1], a[2].split(','), [num(s) for s in a[3:]])
     else:
         for n in a:
-            build(n, CFG['plates'][n]['heads'], CFG['plates'][n]['stacks'], OUT / 'plates', CFG['plates'][n].get('slats'), CFG['plates'][n].get('recolor'))
+            build(n, CFG['plates'][n]['heads'], CFG['plates'][n]['stacks'], OUT / 'plates', CFG['plates'][n].get('slats'), CFG['plates'][n].get('recolor'), CFG['plates'][n].get('printer', 'u1'))

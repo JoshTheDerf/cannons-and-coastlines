@@ -393,7 +393,7 @@ def cannon_nest(count):
     flat = affinity.scale(shape, 1, -1, origin=(0, 0))                          # as it lies on the bed
     c = flat.envelope.centroid
     flat = affinity.translate(flat, -c.x, -c.y)
-    body = affinity.translate(rect(-11.7, -18, 3, 1), -c.x, -c.y)                # never the arm that flexes, past x = 3
+    body = affinity.translate(rect(-11.7, -18, 8.1, 1), -c.x, -c.y)              # the peg and the ridge on the back, never the arms past x = 8.1
     place, shapes, hold, tie = [], [], [], []
     for i in range(count):
         a = 180 * (i % 2)
@@ -435,9 +435,9 @@ def deck(name, k):
             tie += tie_between(a, b, ties(TIE_LAYERS, z0), 1, 5, rect(cx + 2, -99, cx + 5, 199) if 'crate' in (ka, kb) else None, reach=0.6 if 'crate' in (ka, kb) else 0.3)
     for kind, a in column:                                     # and each one to the back of a cannon, if one is close enough
         for o, h in zip(outlines, hold):
-            if a.distance(o) < 2.5:
+            if a.distance(o) < 4.5:
                 for z0 in (6, 21):
-                    t = tie_between(a, o, ties(TIE_LAYERS, z0), 1, 5, h.buffer(3), reach=2.5)
+                    t = tie_between(a, o, ties(TIE_LAYERS, z0), 1, 5, h, reach=3.5)
                     tie += t; tied += len(t)
     print(f'  {len(column)} pieces in the column, {tied} ties to the cannons')
     save(name, layered(parts, [group('Ties', tie, color=PAINT['cannon'])]), (), 'Crates, wheels and cannons for one player, tied together. Prints one level high with no interface.')

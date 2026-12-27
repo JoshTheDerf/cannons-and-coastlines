@@ -18,7 +18,7 @@ def measure(path):
     used = {int(i) - 1: float(g) for i, g in re.findall(r'<filament id="(\d+)"[^>]*used_g="([\d.]+)"', info)}
     per = {int(i) - 1: float(g) / float(m) / 1000 for i, m, g in re.findall(r'<filament id="(\d+)"[^>]*used_m="([\d.]+)" used_g="([\d.]+)"', info) if float(m)}
     heads = path.with_name(path.name.replace('.gcode.3mf', '.heads')).read_text().split()
-    names = [PROFILE[h] for h in heads]
+    names = [PROFILE.get(h, h) for h in heads]
     tool, kind, obj, e, changes = 0, '', '', Counter(), 0
     for line in z.read('Metadata/plate_1.gcode').decode().splitlines():
         if line[:2] in ('G1', 'G0', 'G2', 'G3'):

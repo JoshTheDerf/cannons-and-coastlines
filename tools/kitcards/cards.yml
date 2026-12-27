@@ -83,6 +83,9 @@ plates:
   fit-test:                   # print this one first
     heads: [brown, gold, black, white]
     stacks: [[card-fit-sails, 3, 1], [card-fit-sails-torn, 2, 1, 0.9], [card-fit-masts, 2, 1], [card-fit-deck, 1, 1]]
+  # The same test for the Centauri Carbon. One filament, one level, nothing to swap
+  fit-test-centauri: {printer: centauri, heads: [pla], stacks: [[card-fit-masts, 1, 1], [card-fit-deck, 1, 1]]}
+  fit-test-centauri-sails: {printer: centauri, heads: [petg], stacks: [[card-fit-sails, 1, 1], [card-fit-sails-torn, 1, 1]]}
   queens-fleet-5:
     heads: [brown, gold, black, white]
     stacks: [[card-sails, 5, 1], [card-masts-coins, 5, 1], [card-deck, 1, 5]]
