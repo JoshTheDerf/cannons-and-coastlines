@@ -36,3 +36,7 @@
 - Boarding price: 2 coins straight to your prizes -> never-buy-anything-but-board wins 1.02-1.43. 3 coins -> .06-.1 per game. 2 coins as a hit = chosen.
 - First player on 6ft fold: 504 games 50/47 with rotating start, 49/48 without. The 57% was noise. Industry: turret never reloads 1.45-1.65 2p, turret last 1.6 2p -> imc6 + 4 coins: .82/.66/.99/.81. Treasure move 5, 3 a flag: .95/.83/1.09/1.26. Far balls (skid 130, keep .95): no change (hits 2.7 v 3.0/pl at 4p). 27% of pieces can't go straight behind the stern. Coins 95%: one player 8, table 5.5/pl.
 - Spare mast peg 5.5x4.75 same as mast-short; Industry smokestack hole is ~10 mm round, no mast socket.
+
+- Fixes from the outside rules review. Slots checked on all 7 hull meshes: 5 fleets have curved grooves down both sides (15 degree end facets), Islanders one arc at the stern, Industry a bow slot and the turret. The engine has every one right, so only the sheet's "fires where the ship points" was wrong.
+- Switch strict (captured ship has no special, one boarding a turn and never that wreck too, 1 coin to whoever holds a raised hull): 240 games each way on all tables, minutes within 2, any-of-three rate the same, fleets the same within noise.
+- First game, 80 games per line: full fleets to 5 = 31-35 min 2p, 44-51 min 4p, 2/80 2p unfinished after 40 rounds. Two ships each to 5 = 31-32 / 39-40 min, 11/80 unfinished. Full fleets it is.

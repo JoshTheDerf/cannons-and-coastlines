@@ -13,6 +13,7 @@
 //   nohull   ...capturing is the only thing to do with a wreck
 //            cwN: how much the computer likes a captured ship, in tenths     cpt3: coins only     cpt4: free, but the ship scores nothing, so it's a point or a ship     one  one captured ship at a time (it takes your one spare mast)
 //            norc  no rescuing your own wreck
+//   strict   the sheet's wording: a captured ship has no special, one boarding a turn and never that wreck too, and a raised hull's holder gets the coin
 //   scN      from the round after, its owner may sink it for N coins (shscN: the Shadow Fleet's price)
 //   brdN     a ship that ends its turn touching an enemy ship may take a fitting as a prize for N coins (brcN: the Corsairs' price)
 //   turl     the turret comes off last (turl2: it can't be the first thing shot off)
@@ -127,9 +128,10 @@ export function v9(str = '') {
         for (const i of X.touchingIslands(s)) {
           const t = g.terrain[i];
           if (t.owner === p || X.opponents(p).some(q => X.defendersAt(t, q).length)) continue;
+          const plain = has('strict') && X.originOf(s) !== p;
           X.setFlag(t, p);
           X.ev({ e: 'flag', island: t.id, p, ship: s.id, msg: 'flag' });
-          if (F.trl && X.passiveOf(p) === 'harvest') { for (let k = 0; k < F.trl; k++) X.drawCoin(p); } else if (has('land')) for (let k = 0; k < (F.land === true ? 1 : F.land) * (!has('harv') && !has('trprize') && X.passiveOf(p) === 'harvest' ? 2 : 1); k++) X.drawCoin(p);
+          if (F.trl && X.passiveOf(p) === 'harvest' && !plain) { for (let k = 0; k < F.trl; k++) X.drawCoin(p); } else if (has('land')) for (let k = 0; k < (F.land === true ? 1 : F.land) * (!has('harv') && !has('trprize') && X.passiveOf(p) === 'harvest' ? 2 : 1); k++) X.drawCoin(p);
           if (!has('mix2')) X.plunder(p, s);
         }
       };
@@ -153,12 +155,13 @@ export function v9(str = '') {
       });
 
       if (has('rev')) {
-        wrap(X.ACTIONS, 'revive', o => (p, a) => { const c = G().players[p].coins, w = c.wild; o(p, a); c.wild = w - F.rev; });
+        wrap(X.ACTIONS, 'revive', o => (p, a) => { const c = G().players[p].coins, w = c.wild; const z = has('strict') && (G().prizes || []).find(q => q.kind === 'hull' && q.ship === G().players[p].sunk[0].id); const keep = has('strict') && (G().prizes || []).filter(q => q.kind !== 'hull'); o(p, a); if (keep) G().prizes = (G().prizes || []).filter(q => q.kind === 'hull').concat(keep); c.wild = w - F.rev; if (z && z.p !== p) G().players[z.p].coins.wild += F.rev; });
+        if (has('strict')) { wrap(X, 'pivotFor', o => s => (X.originOf(s) !== s.owner ? 90 : o(s))); wrap(X, 'beginTurn', o => () => { for (const s of X.allShips()) s.brdT = null; o(); }); }
         X.reviveAllowed = p => X.coinWindowOpen(p) && X.passiveOf(p) === 'deep' && G().players[p].sunk.length > 0 && X.coinTotal(p) >= F.rev && X.islandsHeld(p) > 0;
       }
 
       // ── Reload ──
-      const reloadStart = s => { s.reload = !!s.firedLast && !(has('relt') && X.hasTurret(s)) && !(has('reli') && s.guns === 'industry') && !(has('ilnr') && s.guns === 'stern'); s.firedLast = false; };
+      const reloadStart = s => { s.reload = !!s.firedLast && !(has('relt') && X.hasTurret(s)) && !(has('reli') && s.guns === 'industry') && !(has('ilnr') && s.guns === 'stern' && !(has('strict') && X.originOf(s) !== s.owner)); s.firedLast = false; };
       if (has('rel') || has('reli')) {
         wrap(X.ACTIONS, 'fire', o => (p, a) => { const s = X.shipById(a.ship); const v = o(p, a); if (s) s.firedLast = true; return v; });
         wrap(X, 'aiBestShot', o => (s, k) => (s.reload ? null : o(s, k)));
@@ -436,12 +439,12 @@ function contact(X, F, has, s) {
   const g = X.G, p = s.owner; if (!s.placed || s.fit <= 0 || g.phase !== 'play') return;
   const all = X.allShips().filter(e => e !== s && X.shipsTouching(s, e));
   let best = null;
-  if (has('wk')) for (const w of all) if (X.isDead(w) && (w.owner !== p || (!F.norc && X.originOf(w) === p))) { const q = wreckPlan(X, F, p, w); if (q.how && q.v > 0 && (!best || q.v > best.v)) best = { ...q, w }; }
+  if (has('wk')) for (const w of all) if (X.isDead(w) && !(has('strict') && s.brdT === w.id) && (w.owner !== p || (!F.norc && X.originOf(w) === p))) { const q = wreckPlan(X, F, p, w); if (q.how && q.v > 0 && (!best || q.v > best.v)) best = { ...q, w }; }
   if (best) return takeWreck(X, p, s, best);
-  if (!F.brd) return;
+  if (!F.brd || (has('strict') && s.brdT)) return;
   const e = all.filter(q => q.owner !== p && !X.isDead(q)).map(q => [boardWorth(X, F, p, q), q]).sort((a, b) => b[0] - a[0])[0];
   if (!e || e[0] <= 0) return;
-  g.players[p].coins.wild -= boardPrice(X, F, p);
+  g.players[p].coins.wild -= boardPrice(X, F, p); s.brdT = e[1].id;
   const was = X.takePrize; if (!F.brh) X.takePrize = (by, ship, kind) => { (g.prizes ||= []).push({ p: by, ship: ship.id, kind }); if (has('mix2')) X.plunder(p, s); };
   let res; try { res = X.applyHit(e[1], p); } finally { X.takePrize = was; }
   X.ev({ e: 'board', p, ship: e[1].id, res });

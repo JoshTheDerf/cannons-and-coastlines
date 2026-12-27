@@ -1,7 +1,7 @@
-#set page(paper: "us-letter", margin: (x: 0.55in, top: 0.45in, bottom: 0.4in))
+#set page(paper: "us-letter", margin: (x: 0.55in, top: 0.4in, bottom: 0.32in))
 #set text(font: "Crimson Text", size: 10pt, fill: rgb("#1a1209"))
 #set par(leading: 0.46em, spacing: 0.6em)
-#set list(body-indent: 4pt, spacing: 0.5em)
+#set list(body-indent: 4pt, spacing: 0.45em)
 #let hd(t, x: none) = block(above: 0.85em, below: 0.45em, [#text(size: 12.5pt, weight: "bold", fill: rgb("#8b1a1a"), t) #x])
 #let tag(t, c) = box(fill: c, inset: (x: 3pt, y: 0pt), outset: (y: 2pt), radius: 2pt, text(size: 7.5pt, fill: white, weight: "bold", t))
 #let sim = tag("SIMULATED", rgb("#2b5d8a")); #let slc = tag("SLICED", rgb("#3b7a3b")); #let op = tag("OPINION", rgb("#8a6f45"))
@@ -38,7 +38,8 @@ Every number here is either from the simulator #sim or from OrcaSlicer #slc. The
   [6, 6 ft round], [20 → 35], [3 → 19%], [0.4 → 5.2], [526 → 186 s], [82 → 88], [33 → 18%],
 )
 - *Seats.* With four players each seat wins 20 to 29% on both tables (v0.8 was 18 to 36%). With six it's 10 to 29% (v0.8 was 6 to 29%). Last time I said the first player won 57% on a 6 ft folding table. That was luck. Over 504 games it's 49 and 48%, so it needs no rule.
-- *Three on a folding table.* The two facing each other start a foot nearer the player at the end. Without that, the end player won half the games.
+- *First game.* Full fleets, first to 5, takes about 33 minutes with two players and 48 with four. With two ships each, 11 of 80 two-player games weren't done after 40 rounds, against 2 of 80.
+- *Three on a folding table.* The two on the long sides start a foot nearer the player at the end. Without that, the end player won half the games.
 - *Fleets.* With two to four players nearly all of them win 0.8 to 1.25 times their share (the Shadow Fleet wins 1.4 with three). The Treasure Fleet with four players went from 1.6 to 1.1 (faster ships, but 3 coins a flag instead of 4). The Industry is up from 0.4 to 0.7 with three players and about 0.8 with two (one more Move, two more coins). It's still the weakest, and a turret that never reloads or comes off last made it far too strong with two.
 - *It isn't easy to break.* Ignoring salvage wins 0.4 to 0.6 of a fair share. With clumsy players, or balls that bounce and roll a lot farther, the numbers hardly move.
 
@@ -49,7 +50,7 @@ Every number here is either from the simulator #sim or from OrcaSlicer #slc. The
   [4], [0.4], [1.3], [0.5], [88%], [37 / 36%],
   [6], [0.4], [1.6], [0.5], [92%], [20 / 22%],
 )
-- *Capturing is a point or a ship.* If capturing is the only thing you can do with a wreck, a player who's already ahead and captures wins 90% of two-player games, and four-player games run about 12 minutes longer. If it costs coins, nobody has them when it matters. When the ship costs you the point it's a real choice, game length doesn't change, and capturing doesn't help the leader with three or more.
+- *Capturing is a point or a ship.* If capturing is the only thing you can do with a wreck, a player who's already ahead and captures wins 90% of two-player games, and four-player games run about 12 minutes longer. If it costs coins, nobody has them when it matters. When the ship costs you the point it's a real choice, game length doesn't change, and capturing doesn't help the leader with three or more. (A captured ship gets no special. That changes nothing here.)
 - *Boarding costs 2 coins and counts as a hit.* When the piece went straight to your pile, saving every coin for boarding was the best way to play with four. At 3 coins it happened once in 12 games.
 - *Scuttling costs 2 coins, from the next round on,* so the others get a chance to reach the wreck first.
 - *Wrecks don't fire.* It made games 1 to 6 minutes longer and didn't make any of the three happen more. This way nobody spends a turn in one.
@@ -90,7 +91,7 @@ Every number here is either from the simulator #sim or from OrcaSlicer #slc. The
 )
 "Light" means 2 walls and 5% infill. It doesn't depend on any rule, so you could do it now (print one hull first and check that it's strong enough).
 ], image("cards.png", width: 100%))
-*What a v0.9 player set needs:* 3 hulls, 3 wheels with bands, 7 masts (one is the spare that marks a captured ship, with your paper flag in the top), 6 sails, 3 cargo, 3 cannons plus a spare, 5 cannonballs, 6 plain coins, 1 island with its flag mast, and 2 rocks if you want them. No reefs, coin bag or wind dial. The Queen's Fleet drops from 6 cargo to 3. The Stone Fleet needs 2 masts and 2 barrels a ship, and the Islanders need 5 hulls with 1 short mast and 1 cargo each. Every fleet gets the spare mast too. The Industry's hulls have a round smokestack hole and no mast socket, so on those it lies on deck.
+*What a v0.9 player set needs:* 3 hulls, 3 wheels with bands, 7 masts (one is the spare that marks a captured ship, with one of your plastic flags in the top), 6 sails, 3 cargo, 3 cannons plus a spare, 5 cannonballs, 6 plain coins, 1 island with its flag mast, and 2 rocks if you want them. No reefs, coin bag or wind dial. The Queen's Fleet drops from 6 cargo to 3. The Stone Fleet needs 2 masts and 2 barrels a ship, and the Islanders need 5 hulls with 1 short mast and 1 cargo each. Every fleet gets the spare mast too. The Industry's hulls have a round smokestack hole and no mast socket, so on those it lies on deck.
 
 #hd[Two alternatives]
 - *v0.9 with no coins.* Before prices went in, it played the same in the simulator, and there's nothing to print or explain. But boarding and scuttling would need another cost. I'd test with coins first.
