@@ -27,4 +27,4 @@ def _cut(mesh, k, at):
 def section(mesh, axis, at):
     """The solid region of `mesh` cut at `at` along `axis` ('x', 'y' or 'z'), in the other two axes."""
     cuts = [_cut(mesh, 'xyz'.index(axis), at + d) for d in (1.3e-4, 1.7e-3, -2.1e-3, 7.7e-3, -9.1e-3)]
-    return max(cuts, key=lambda g: g.area)
+    return sorted(cuts, key=lambda g: g.area)[2]                # the middle one, since a bad cut can come out too big or too small

@@ -42,22 +42,27 @@ counts:
     masts: {card-masts: {tall: 7, short: 1}}           # one is a spare for a captured ship, the short one is the island's flagpole
     cargo: {card-cargo: {columns: 3, rows: 1}}
     barrels: {card-barrels: {columns: 3, rows: 2}}     # Stone Fleet
-    wheels: {card-wheels: {columns: 3}}
-    cannons: {card-cannons: {count: 4}}
+    wheels: {card-wheels: {columns: 3}, card-wheels-4: {columns: 4}, card-fit-wheels: {columns: 2}}
+    cannons: {card-cannons: {count: 4}, card-fit-cannon: {count: 1}}
     sails: &sails
       card-sails: {part: part-sails, sail: sail-normal, columns: 3, rows: 2}
       card-sails-torn: {part: part-sail-torn, sail: sail-torn, columns: 3, rows: 2}
       card-fit-sails: {part: part-sails, sail: sail-normal, columns: 2, rows: 1}
       card-fit-sails-torn: {part: part-sail-torn, sail: sail-torn, columns: 2, rows: 1}
-    # Press-out cards: a frame, one thickness, any of them goes on any other
+    # The flat parts in press-out frames, all one size
     press_rig:
-      card-press-rig: {tall: 7, short: 1, coins: 6, design: full-sail, chests: 3}
-      card-press-rig-stone: {tall: 7, short: 1, coins: 6, design: full-sail}
-      card-press-fit: {tall: 1, short: 1, coins: 2, design: full-sail, loose: [0, 0.1, 0.2], barrels: 1}
-    press_casks: {card-press-barrels: {barrels: 6, columns: 3}}
+      card-press-rig: {tall: 7, short: 1, coins: 6, design: full-sail}
+      card-press-fit: {tall: 1, short: 1, coins: 2, design: full-sail}
     press_sails:
-      card-press-sails: {part: part-sails, sail: sail-normal, bar: true}
-      card-press-sails-torn: {part: part-sail-torn, sail: sail-torn, bar: true}
+      card-press-sails: {part: part-sails, sail: sail-normal}
+      card-press-sails-torn: {part: part-sail-torn, sail: sail-torn}
+    # The solid parts in tied blocks, one color each. card-cannons and card-wheels are blocks already
+    blocks:
+      card-block-crates-6: {of: crates, columns: 3, rows: 2}
+      card-block-crates-4: {of: crates, columns: 2, rows: 2}
+      card-block-barrels-6: {of: barrels, columns: 3, rows: 2}
+      card-fit-crates: {of: crates, columns: 2, rows: 1}
+      card-fit-barrels: {of: barrels, columns: 2, rows: 1}
   v0.8:
     deck:
       card-deck: {crates: 6, wheels: 3, cannons: 4}
@@ -73,9 +78,10 @@ counts:
     sails: *sails
 
 # The press-out cards. `size` is the outside of the frame (the masts run along the long side), `rail` its width, `gap` what's
-# left empty round a piece and `tie` how wide the ties are. They're one layer thick. Half-lap slots are `loose` wider than
-# the piece that goes in and `deeper` than they need to be, over the two.
-press: {size: [82.9, 97.6], layers: 13, rail: 1.7, gap: 0.6, tie: 0.8, loose: 0.1, deeper: 0.25}
+# left empty round a piece and `tie` how wide the ties are. They're one layer thick.
+press: {size: [76.2, 97.6], layers: 13, rail: 1.7, gap: 0.6, tie: 0.8}
+# Solid parts that stack, in layers. (Barrels, wheels and cannons are the same as on their own cards below.)
+blocks: {cargo: 28}                   # on its back, 7.84 mm
 
 # How each part prints
 coins: {layers: 10, pitch: 15.1}      # 2.8 mm. The coin slot on the ships is 4 mm wide. pitch: from one to the next
@@ -88,17 +94,25 @@ cannons: {layers: 29}                 # on its side, the way it prints now
 sails: {layers: 2, gap: 0.8}
 
 # How the stacks print. `walls` goes by the part names in a card's 3MF, `interface` is the filament between levels.
-walls: {default: 2, Masts: 4, Black parts: 4}
+walls: {default: 2, Masts: 4, Wood: 4, Black parts: 4}
 interface: {sails: brown, default: white}        # sails is any card with sails in its name
+sheet: {close: 1.6, fill: 60%}   # the sheet under a press-out card runs across gaps up to twice `close` wide, and is lines this dense inside a solid rim
+# Same plastic instead of an interface: write `dots` where a stack's slats go. Levels are one empty layer apart, held by dots
+# this size and no further than `apart` from any spot they could go.
+dots: {size: 0.7, apart: 3.6}
+# Different cards on top of each other, bottom to top. PETG and PLA cards need nothing between them
+towers:
+  set-queens: [card-press-rig, card-press-sails, card-press-sails, card-press-sails]
+  set-corsairs: [card-press-rig, card-press-sails-torn, card-press-sails-torn, card-press-sails-torn]
 slats: 0                      # over 0: the interface is strips this far apart (mm) instead of solid, to save material
 
 # Plates for the U1. Head 1 to 4 left to right. Each stack is [card, levels, copies, slats]
 plates:
-  fit-test:                   # print this one first
+  fit-test:                   # the first one for the U1: two levels of everything, PETG or PLA between
     heads: [brown, gold, black, white]
-    stacks: [[card-fit-sails, 3, 1], [card-fit-sails-torn, 2, 1, 0.9], [card-fit-masts, 2, 1], [card-fit-deck, 1, 1]]
-  # The same test for the Centauri Carbon. One filament, one level, nothing to swap
-  fit-test-centauri: {printer: centauri, heads: [pla], stacks: [[card-fit-masts, 1, 1], [card-fit-deck, 1, 1]]}
+    stacks: [[card-press-rig, 2, 1], [card-press-sails, 2, 1], [card-press-sails-torn, 2, 1], [card-fit-crates, 2, 1], [card-fit-barrels, 2, 1]]
+  # The test for the Centauri Carbon. One filament, nothing to swap. The solid parts are small stacks held by dots, to try peeling
+  fit-test-centauri: {printer: centauri, heads: [pla], stacks: [[card-press-fit, 1, 1], [card-fit-crates, 3, 1, dots], [card-fit-wheels, 2, 1, dots], [card-fit-barrels, 2, 1, dots], [card-fit-cannon, 1, 1]]}
   fit-test-centauri-sails: {printer: centauri, heads: [petg], stacks: [[card-fit-sails, 1, 1], [card-fit-sails-torn, 1, 1]]}
   queens-fleet-5:
     heads: [brown, gold, black, white]
@@ -112,3 +126,27 @@ plates:
   stone-parts-5:              # the Stone Fleet's own sails aren't here, they're in the paid set
     heads: [brown, gold, black, white]
     stacks: [[card-masts-coins, 5, 1], [card-deck-stone, 1, 5]]
+  # Press-out cards and solid blocks. Crates ride with the masts, because that plate has brown and the wipe tower already
+  press-queens-5:
+    heads: [brown, gold, black, white]
+    stacks: [[card-press-rig, 5, 1], [card-press-sails, 5, 3], [card-block-crates-4, 2, 2]]
+  press-queens-10:
+    heads: [brown, gold, black, white]
+    stacks: [[card-press-rig, 10, 1], [card-press-sails, 10, 3], [card-block-crates-6, 5, 1]]
+  press-corsairs-5:
+    heads: [brown, gold, black, white]
+    stacks: [[card-press-rig, 5, 1], [card-press-sails-torn, 5, 3], [card-block-crates-4, 2, 2]]
+  press-stone-5:              # no sails, they're in the paid set
+    heads: [brown, gold, black, white]
+    stacks: [[card-press-rig, 5, 1], [card-block-barrels-6, 2, 2], [card-block-barrels-6, 1, 1]]
+  guns-5:                     # cannons and wheels, black
+    heads: [black, white]
+    stacks: [[card-cannons, 5, 1], [card-wheels-4, 4, 1]]
+  guns-10:
+    heads: [black, white]
+    stacks: [[card-cannons, 5, 2], [card-wheels-4, 4, 2]]
+  # The same solid parts for five players with nothing between the levels but dots, so any printer can do it
+  solids-one-filament-5:
+    printer: centauri
+    heads: [pla]
+    stacks: [[card-block-crates-4, 4, 1, dots], [card-wheels-4, 4, 1, dots]]

@@ -3,7 +3,7 @@
   python3 measure.py PLATE.gcode.3mf [...]          grams by filament, split into cards, interface and wipe tower
   python3 measure.py --sets 5 PLATE.gcode.3mf       the same per player set
 """
-import re, sys, zipfile
+import json, re, sys, zipfile
 import yaml
 from collections import Counter
 from pathlib import Path
@@ -44,6 +44,14 @@ def measure(path):
         grams[what, names[t]] += v * per.get(t, 0)
         if o:
             objects[card, what] += v * per.get(t, 0)
+    side = path.with_name(path.name.replace('.gcode.3mf', '.sheets'))
+    if side.exists():                                          # what stack.py put between the levels, by volume
+        dens = {n: float(json.loads((Path(__file__).parent / 'u1' / f"filament_{f['profile']}.json").read_text()).get('filament_density', ['1.27'])[0]) for n, f in CFG['filaments'].items()}
+        for (w, n) in [k for k in grams if k[0] == 'interface']:
+            grams['cards', n] += grams.pop((w, n))
+        for f in json.loads(side.read_text()).values():
+            for n, v in f.items():
+                g = v * dens.get(n, 1.31) / 1000; grams['interface', n] += g; grams['cards', n] -= g
     return dict(name=path.name.replace('.gcode.3mf', ''), grams=grams, total=sum(used.values()), used={names[i]: g for i, g in used.items()},
                 hours=int(re.search(r'prediction" value="(\d+)"', info)[1]) / 3600, changes=changes, objects=objects)
 

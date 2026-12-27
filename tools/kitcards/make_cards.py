@@ -483,13 +483,7 @@ def sails(name, k):
 # --- press-out cards --------------------------------------------------------------------------------------------
 # One size and one thickness for every card in the stack: a frame, with the pieces tied to it and to each other by one layer
 # along the bottom, so nothing is higher or lower than the frame.
-UPRIGHT = frame([0, 1, 0], [0, 0, 1], [1, 0, 0])               # a part's long side, seen from its side: y runs across, height up the card
-ENDWAYS = frame([0, 0, 1], [1, 0, 0], [0, 1, 0])               # seen from its end: height runs across the card
 SIDEWAYS = turn(-90)                                           # cards are laid out upright and then turned, to fit six on the bed
-
-
-def box_nodes(name, polys, z):
-    return [block(name, (p.bounds[0], p.bounds[2]), (p.bounds[1], p.bounds[3]), z) for p in polys]
 
 
 class Press:
@@ -498,18 +492,12 @@ class Press:
         k = CFG['press']
         self.w, self.h = k['size']; self.rail, self.gap, self.tie_w = k['rail'], k['gap'], k['tie']
         self.n, self.top, self.color = layers, layers * L, color
+        self.shapes, self.nodes, self.ties = [], {}, {}
+        self.resize()
+
+    def resize(self):
         r = self.rail
         self.bars = [rect(0, 0, self.w, r), rect(0, self.h - r, self.w, self.h), rect(0, r, r, self.h - r), rect(self.w - r, r, self.w, self.h - r)]
-        self.shapes, self.nodes, self.ties = [], {}, {}
-
-    def bar(self, x0, y0, x1, y1):
-        self.bars.append(rect(x0, y0, x1, y1)); return self.bars[-1]
-
-    def add(self, shape, nodes, tag=''):
-        self.shapes.append((tag, shape))
-        for c, n in nodes.items():
-            self.nodes.setdefault(c, []).extend(n)
-        return shape
 
     def tie(self, a, b, n=1, apart=6, where=None, reach=0.3, color=None):
         got = tie_between(a, b, (0, L), n, apart, where, width=self.tie_w, bite=0.4, reach=reach)
@@ -520,7 +508,8 @@ class Press:
     def save(self, name, names, note):
         """names: what each color's group is called in the 3MF."""
         out, lift = [], {}
-        frame_ = box_nodes('Frame', self.bars, (0, self.top))
+        r = self.rail
+        frame_ = [group('Frame', [block('Frame', (0, self.w), (0, self.h), (0, self.top)), block('Inside', (r, self.w - r), (r, self.h - r), (-1, self.top + 1), cut=True)])]
         for c in [self.color, *[c for c in self.nodes if c != self.color]]:
             out.append(group(names[c], self.nodes.get(c, []) + (frame_ if c == self.color else []), SIDEWAYS, color=c))
         for c, t in self.ties.items():
@@ -530,62 +519,16 @@ class Press:
         save(name, out, (), note, lift)
 
 
-def slotted(make, lay, at, slot, inlay, top):
-    """A slab of a part, lying down, with a half-lap slot and black lines one layer deep in its face."""
-    cut = [block('Slab, under', (-20, 20), (-20, 20), (-20, 0), cut=True), block('Slab, over', (-20, 20), (-20, 20), (top, top + 20), cut=True),
-           block('Half-lap slot', *slot, (-1, top + 1), cut=True)]
-    lines = [block('Line', *b, (top - L, top + 1), cut=True) for b in inlay] if PAINT['crate straps'] else []
-    body = group('Piece', [group('part', [make()], lay), *cut, *lines], at)
-    black = [group('Lines', [block('Line', *b, (top - L, top)) for b in inlay], at)] if lines else []
-    return body, black
-
-
-def slot_sizes(top, half, loose):
-    """(half the slot's width, how far each slot goes past the middle)"""
-    return top / 2 + loose / 2, CFG['press']['deeper'] / 2
-
-
-def chest(top, loose, marks=0):
-    """The two pieces of a cargo chest, as [(outline, color nodes from a position)]. Both are slices of part-cargo.
-    The long one has its slot in the top and the other drops onto it from above."""
-    mesh = trimesh.load(STL / 'cargo.stl'); s, d = slot_sizes(top, 5.75, loose); mid = 5.75
-    side = affinity.translate(section(mesh, 'x', 0.06), 0, 0)
-    end = affinity.translate(section(mesh, 'y', 0.02), -0.06, 0); end = affinity.affine_transform(end, [0, 1, 1, 0, 0, 0])
-    line, w = (6.55, 7.4), 2.95
-    dots = [((-5.6 + 1.6 * i, -4.8 + 1.6 * i), (2.2, 3.0)) for i in range(marks)]
-    dots2 = [((7.9 + 1.2 * i, 8.6 + 1.2 * i), (-.4, .4)) for i in range(marks)]
-    long = (side.difference(rect(-s, mid - d, s, 20)), UPRIGHT @ move(-0.06), ((-s, s), (mid - d, 20)),
-            [((-7.15, -s), line), ((s, 7.15), line), ((-w, -s), (0.5, 10.7)), ((s, w), (0.5, 10.7)), *dots], (0, 0))
-    short = (end.difference(rect(-1, -s, mid + d, s)), ENDWAYS @ move(-0.06), ((-1, mid + d), (-s, s)), [(line, (-3.65, 3.65)), *dots2], (0, 0))
-    return [_piece(lambda: linked('part-cargo'), top, *p) for p in (long, short)]
-
-
-def cask(top, loose):
-    """The two pieces of a barrel, slices of part-barrel that cross in the middle."""
-    mesh = trimesh.load(STL / 'barrel.stl'); s, d = slot_sizes(top, 6.55, loose); mid = 6.55
-    prof = section(mesh, 'x', 0.02); prof = max(getattr(prof, 'geoms', [prof]), key=lambda g: g.area)
-    turned = affinity.affine_transform(prof, [0, 1, 1, 0, 0, 0])                 # height runs across
-    hoop = [(3.75, 4.6), (8.45, 9.3)]
-    a = (turned.difference(rect(mid - d, -s, 20, s)), ENDWAYS, ((mid - d, 20), (-s, s)), [(hoop[0], (-4.2, 4.2)), (hoop[1], (-4.2, -s)), (hoop[1], (s, 4.2))], (0, 0))
-    b = (turned.difference(rect(-1, -s, mid + d, s)), ENDWAYS @ turn(90), ((-1, mid + d), (-s, s)), [(hoop[1], (-4.2, 4.2)), (hoop[0], (-4.2, -s)), (hoop[0], (s, 4.2))], (0, 0))
-    return [_piece(lambda: fresh(original('part-barrel', 'Barrel')), top, *p) for p in (a, b)]
-
-
-def _piece(make, top, shape, lay, slot, inlay, _):
-    x, y = shape.bounds[:2]
-    def put(px, py):                                           # by its lower left corner
-        body, black = slotted(make, move(0, 0, top / 2) @ lay, move(px - x, py - y), slot, inlay, top)
-        return affinity.translate(shape, px - x, py - y), {PAINT['crate']: [body], **({PAINT['crate straps']: black} if black else {})}
-    put.size = (shape.bounds[2] - x, shape.bounds[3] - y)
-    return put
-
-
 def press_rig(name, k):
     """Masts, coins and cargo for one player."""
     n = CFG['press']['layers']; top, wood = n * L, PAINT['mast']
     c = Press(n, wood); r, g = c.rail, c.gap
     p, q = CFG['masts']['pitch'], CFG['coins']['pitch']
-    y0 = r + g; x = r + g + 2.75
+    y0 = r + g
+    wide = (k['tall'] + k.get('short', 0) - 1) * p + 5.5 + (0.6 + 14.8 if k.get('coins') else 0)
+    c.w = c.w if c.w - wide < 25 else wide + 2 * (r + g)      # a card with less on it is narrower
+    c.resize()
+    x = (c.w - wide) / 2 + 2.75                                # in the middle, so the gaps beside it are small enough to print over
     spots = (16, 38, 60)
     lines = []
     count = k.get('short', 0) + k['tall']
@@ -613,51 +556,49 @@ def press_rig(name, k):
         c.ties[PAINT['coin']] = [block('Tie up', (cx - c.tie_w / 2, cx + c.tie_w / 2), v, z) for v in up]
         t += [block('Tie to frame', (cx - c.tie_w / 2, cx + c.tie_w / 2), v, z) for v in ((r - .3, cy - 7.0), (cy + (k['coins'] - 1) * q + 7.0, c.h - r + .3))]
         x = cx + 7.4
-    # the column of cargo, against the frame on the right
-    right, y, prev = c.w - r, r + g, c.bars[0]
-    pieces = []
-    tests = k.get('loose') or [CFG['press']['loose']] * k.get('chests', 0)
-    chests = [chest(top, v, i + 1 if k.get('loose') else 0) for i, v in enumerate(tests)]
-    pieces += [('long', a) for a, _ in chests] + [('short', b) for _, b in chests]
-    for _ in range(k.get('barrels', 0)):
-        pieces += [('cask', q_) for q_ in cask(top, CFG['press']['loose'])]
-    for tag, put in pieces:
-        w, h = put.size
-        s = c.add(*put(right - g - w, y), tag)
-        c.tie(s, c.bars[3], 2, 5, reach=1.2)
-        c.tie(s, prev, 1 if tag == 'cask' else 2, 5, reach=1.2)
-        prev = s; y = s.bounds[3] + g
-    left = x + 0.6
-    if y < c.h - r - 8:                                        # what's left over gets bars, so any card can go on top
-        room = c.h - r - y; bars = math.ceil((room - 7) / (7 + r)) + (1 if room > 7 else 0)
-        first = c.bar(left, y, right + .1, y + r)
-        c.tie(prev, first, 2, 5, reach=1.2)
-        step = (room - r) / max(1, bars)
-        for i in range(1, bars):
-            c.bar(left, y + i * step, right + .1, y + i * step + r)
-        c.bar(left, y, left + r, c.h - r + .1)
-    else:
-        c.tie(prev, c.bars[1], 2, 5, reach=1.2)
-    print(f'  {name}: inside {left:.1f} to {right:.1f}, column ends at {y:.1f} of {c.h - r:.1f}')
-    c.save(name, {wood: 'Wood', PAINT['coin']: 'Coins', PAINT['coin recess']: 'Recesses'}, 'Press-out card: masts from part-mast, coins from part-coins and cargo made of slices of part-cargo or part-barrel.')
+    for v in (cy - 7.4 + 3 * q / 2, c.h - cy + 7.4 - 3 * q / 2):   # steadies the coins from the other side
+        i = round((v - cy) / q); v = cy + i * q
+        t.append(block('Tie to frame', (cx + 7.0, c.w - r + .3), (v - c.tie_w / 2, v + c.tie_w / 2), z))
+    c.save(name, {wood: 'Wood', PAINT['coin']: 'Coins', PAINT['coin recess']: 'Recesses'}, 'Press-out card: masts from part-mast and coins from part-coins in a frame, all 3.64 mm thick.')
 
 
-def press_casks(name, k):
-    """Barrels on their own small card, for the Stone Fleet."""
-    n = CFG['press']['layers']; c = Press(n, PAINT['barrel']); r, g = c.rail, c.gap
-    pieces = [q for _ in range(k['barrels']) for q in cask(n * L, CFG['press']['loose'])]
-    w, h = pieces[0].size; cols = k['columns']; rows = -(-len(pieces) // cols)
-    c.w, c.h = 2 * r + cols * w + (cols + 1) * g, 2 * r + rows * h + (rows + 1) * g
-    c.bars = [rect(0, 0, c.w, r), rect(0, c.h - r, c.w, c.h), rect(0, r, r, c.h - r), rect(c.w - r, r, c.w, c.h - r)]
-    grid = {}
-    for i, put in enumerate(pieces):
-        a, b = i % cols, i // cols
-        s = grid[a, b] = c.add(*put(r + g + a * (w + g), r + g + b * (h + g)))
-        c.tie(s, grid[a - 1, b] if a else c.bars[2], 1, 5, reach=1.5)
-        c.tie(s, grid[a, b - 1] if b else c.bars[0], 1, 5, reach=1.5)
-        if a == cols - 1: c.tie(s, c.bars[3], 1, 5, reach=1.5)
-        if b == rows - 1: c.tie(s, c.bars[1], 1, 5, reach=1.5)
-    c.save(name, {PAINT['barrel']: 'Wood', PAINT['barrel hoops']: 'Recesses'}, 'Press-out card: barrels made of two slices of part-barrel.')
+# --- solid parts in blocks that stack ----------------------------------------------------------------------------
+def chest_block(k):
+    """Cargo on its back with the lock up, rows bottom to bottom, tied low on the ends and across the bottoms where the ship hides it."""
+    n = CFG['blocks']['cargo']; top, gap = n * L, 0.8
+    lay = move(0, 0, 3.94) @ frame([0, 1, 0], [0, 0, 1], [1, 0, 0])                  # length runs across, height up the card, lock up
+    dx = 14.75 + gap; nodes, tie = [], []
+    for row in range(k['rows']):
+        up = row % 2; base = row // 2 * (2 * 11.5 + 2 * gap) + (gap if up else 0)
+        P = move(0, base) if up else move(0, base) @ turn(180)
+        one = group('Crate', [group('crate', [linked('part-cargo')], P @ lay), block('Lock level with the edge', (-9, 9), (base - 13, base + 13), (top, top + 2), cut=True)])
+        nodes.append(array(one, k['columns'], dx=dx))
+        y = base + (2.2 if up else -2.2)
+        for z in (ties(TIE_LAYERS, 4), ties(TIE_LAYERS, 21)):
+            if k['columns'] > 1:
+                tie.append(array(block('Tie across', (7.375 - .5, dx - 7.375 + .5), (y - TIE / 2, y + TIE / 2), z), k['columns'] - 1, dx=dx))
+            if up:
+                tie.append(array(block('Tie between bottoms', (-5.4, -5.4 + TIE), (base - gap - .4, base + .4), z), k['columns'], dx=dx))
+                tie.append(array(block('Tie between bottoms', (5.4 - TIE, 5.4), (base - gap - .4, base + .4), z), k['columns'], dx=dx))
+    return PAINT['crate'], 'Crates', nodes, tie, 'Crates from part-cargo, whole, lying on their backs.'
+
+
+def barrel_block(k):
+    p = CFG['barrels']['pitch']; tie = []
+    one = group('Barrel', [fresh(original('part-barrel', 'Barrel')), block('Flat top', (-6, 6), (-6, 6), (CFG['barrels']['layers'] * L, 15), cut=True)])
+    for zz in (14, 31):
+        z = ties(TIE_LAYERS, zz)
+        if k['columns'] > 1:
+            tie.append(array(block('Tie across', (4.2, p - 4.2), (-TIE / 2, TIE / 2), z), k['columns'] - 1, k['rows'], dx=p, dy=p))
+        if k['rows'] > 1:
+            tie.append(array(block('Tie up', (-TIE / 2, TIE / 2), (4.2, p - 4.2), z), k['columns'], k['rows'] - 1, dx=p, dy=p))
+    return PAINT['barrel'], 'Barrels', [array(one, k['columns'], k['rows'], dx=p, dy=p)], tie, 'Barrels from part-barrel, whole, standing up.'
+
+
+def block_card(name, k):
+    """One color, whole parts, level on top and underneath."""
+    color, what, nodes, tie, note = dict(crates=chest_block, barrels=barrel_block)[k['of']](k)
+    save(name, [group(what, nodes, color=color), group('Ties', tie, color=color)], (), note)
 
 
 def press_sails(name, k):
@@ -665,9 +606,6 @@ def press_sails(name, k):
     s = CFG['sails']; c = Press(s['layers'], PAINT['sail']); r = c.rail
     nodes, shapes, w, h = sail_pair(k)
     x, y = (c.w - h) / 2, (c.h - w) / 2                        # the pair lies across the card
-    if k.get('bar'):                                           # so there's no opening too wide to print over
-        x = r + c.gap
-        c.bar((x + h + c.w - r - r) / 2, r, (x + h + c.w - r - r) / 2 + r, c.h - r)
     P = move(x + h / 2, y + w / 2) @ turn(90)
     c.nodes[PAINT['sail']] = [group('Pair', nodes, P)]
     out = [affinity.translate(affinity.rotate(q, 90, origin=(0, 0)), x + h / 2, y + w / 2) for q in shapes]
@@ -707,7 +645,7 @@ if __name__ == '__main__':
     for n, c in counts['coins'].items():
         todo += [(n, lambda n=n, c=c: coins(n, c, 1)), (n + '-black', lambda n=n, c=c: coins(n + '-black', c, 2))]
     for kind, make in dict(rigging=rigging, deck=deck, masts=masts, cargo=cargo, barrels=barrels, wheels=wheels, cannons=cannons, sails=sails,
-                           press_rig=press_rig, press_casks=press_casks, press_sails=press_sails).items():
+                           press_rig=press_rig, blocks=block_card, press_sails=press_sails).items():
         todo += [(n, lambda n=n, c=c, make=make: make(n, c)) for n, c in counts.get(kind, {}).items()]
     for n, make in todo:
         if not want or n in want:

@@ -16,13 +16,13 @@ warnings.filterwarnings('ignore')
 L = stack.L
 
 
-def scan(name, levels=2):
-    card = stack.load(name)
-    parts = stack.tower(card, levels, list(stack.CFG['filaments']), stack.between(name))
-    n = levels * (card['layers'] + 1) - 1
+def scan(name, levels=2, mode=0):
+    cards = [stack.load(c) for c in stack.CFG['towers'].get(name, [name])]
+    parts, _ = stack.tower(cards, levels, list(stack.CFG['filaments']), mode)
+    n = round(max(m.bounds[1][2] for _, _, m, _ in parts) / L)
     below, found = None, []
     for i in range(n):
-        z = (i + 0.5) * L
+        z = (i + 0.53) * L                                     # off the middle, where some parts have a seam
         here = unary_union([section(m, 'z', z) for _, _, m, _ in parts if m.bounds[0][2] < z < m.bounds[1][2]]).buffer(0.01)
         if below is not None:
             air = here.difference(below.buffer(0.3))           # a line can hang over by most of its width
