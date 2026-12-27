@@ -3,10 +3,21 @@
 //
 //   alt      ships take turns one at a time round the table
 //   mcN      every Move Count +N        minN  sail at least Move Count - N (min0 = always the full count)
-//   rel/reli reload every other turn (reli: The Industry never has to)
+//   rel/reli reload every other turn (reli: The Industry never has to; relt: not while the turret is on)
 //   tf       every turn: steer, sail, then fire (no choosing between steering and firing)
 //   salv     fittings shot off float where the ball stopped; the first ship to touch one takes it
 //   wake     ...a ship's length behind the ship that was hit instead
+//            (wake is the rule: against the stern, or the nearest open spot along the hull; a second piece goes behind the first)
+//   wk       a wreck stays where it is, solid, until an enemy ship sails into it: that player takes the hull (a point), or
+//            cptN: plugs in a held prize and it sails for them (2 = or pays N of cpc coins); wf: a wreck keeps its go and may fire
+//   nohull   ...capturing is the only thing to do with a wreck
+//            cwN: how much the computer likes a captured ship, in tenths     cpt3: coins only     cpt4: free, but the ship scores nothing, so it's a point or a ship     one  one captured ship at a time (it takes your one spare mast)
+//            norc  no rescuing your own wreck
+//   scN      from the round after, its owner may sink it for N coins (shscN: the Shadow Fleet's price)
+//   brdN     a ship that ends its turn touching an enemy ship may take a fitting as a prize for N coins (brcN: the Corsairs' price)
+//   turl     the turret comes off last (turl2: it can't be the first thing shot off)
+//   brh      boarding is simply a hit: the fitting floats like any other
+//   trlN     the Treasure Fleet draws N coins for a flag     far  balls bounce and roll much farther
 //   wreck    no Dead in the Water: a ship that loses its last fitting is a wreck
 //   auto     a ship that ends its turn touching an island plants its flag, if no enemy ship touches it
 //   land     planting a flag draws a coin (and nothing collects)     inc  a coin per island each round
@@ -118,13 +129,13 @@ export function v9(str = '') {
           if (t.owner === p || X.opponents(p).some(q => X.defendersAt(t, q).length)) continue;
           X.setFlag(t, p);
           X.ev({ e: 'flag', island: t.id, p, ship: s.id, msg: 'flag' });
-          if (has('land')) for (let k = 0; k < (F.land === true ? 1 : F.land) * (!has('harv') && !has('trprize') && X.passiveOf(p) === 'harvest' ? 2 : 1); k++) X.drawCoin(p);
+          if (F.trl && X.passiveOf(p) === 'harvest') { for (let k = 0; k < F.trl; k++) X.drawCoin(p); } else if (has('land')) for (let k = 0; k < (F.land === true ? 1 : F.land) * (!has('harv') && !has('trprize') && X.passiveOf(p) === 'harvest' ? 2 : 1); k++) X.drawCoin(p);
           if (!has('mix2')) X.plunder(p, s);
         }
       };
       if (has('auto')) {
         X.raiseFlagProblem = () => 'Flags go up at the end of a turn.';
-        wrap(X, 'finishTurn', o => s => { o(s); if (s.owner === G().active) plant(s); });
+        wrap(X, 'finishTurn', o => s => { o(s); if (s.owner === G().active) { if (has('wk') || F.brd) contact(X, F, has, s); plant(s); } });
       }
       // Holding station at an island you own (a keeper with enemies close).
       X.ACTIONS.hold = (p, a) => {
@@ -147,7 +158,7 @@ export function v9(str = '') {
       }
 
       // ── Reload ──
-      const reloadStart = s => { s.reload = !!s.firedLast && !(has('reli') && s.guns === 'industry') && !(has('ilnr') && s.guns === 'stern'); s.firedLast = false; };
+      const reloadStart = s => { s.reload = !!s.firedLast && !(has('relt') && X.hasTurret(s)) && !(has('reli') && s.guns === 'industry') && !(has('ilnr') && s.guns === 'stern'); s.firedLast = false; };
       if (has('rel') || has('reli')) {
         wrap(X.ACTIONS, 'fire', o => (p, a) => { const s = X.shipById(a.ship); const v = o(p, a); if (s) s.firedLast = true; return v; });
         wrap(X, 'aiBestShot', o => (s, k) => (s.reload ? null : o(s, k)));
@@ -181,8 +192,10 @@ export function v9(str = '') {
       // ── Wrecks, not dead ships ──
       if (has('wreck')) {
         wrap(X, 'applyHit', o => (s, by) => {
+          if (has('wk') && s.fit <= 0) return 'stone';   // nothing left to knock off
           const r = o(s, by);
           if (r !== 'dead') return r;
+          if (has('wk')) { s.wreckAt = G().v9round; s.firedLast = false; X.ev({ e: 'wreck', ship: s.id, p: s.owner }); if (!has('wf')) s.acted = true; return r; }
           X.sinkShip(s);
           if (typeof by === 'number' && by !== s.owner) X.takePrize(by, s, 'hull');
           return 'sunk';
@@ -197,7 +210,7 @@ export function v9(str = '') {
           const g = G(); let x = ship.x, y = ship.y;
           if (kind !== 'hull') {
             const f = X.fwdVec(ship.h);
-            if (has('wake')) { x -= f.x * (ship.len / 2 + 8); y -= f.y * (ship.len / 2 + 8); }
+            if (has('wake')) { ({ x, y } = wakeSpot(X, ship)); g.flot.push({ x, y, from: F.one ? ship.owner : X.originOf(ship), kind, ship: ship.id }); return; }
             else {
               // The ball bounces back off the hull or glances past it, and stops a hand's width or so away.
               const sh = g.players[by].ships.slice().sort((a, b) => X.dist(a.x, a.y, x, y) - X.dist(b.x, b.y, x, y))[0];
@@ -233,6 +246,9 @@ export function v9(str = '') {
         const k = has('sk') ? F.sk / 10 : 0.8;
         wrap(X, 'aiHitValue', o => (t, p) => o(t, p) * k);
       }
+      if (has('far')) { X.SKID_DECEL = 130; X.BOUNCE_KEEP = 0.95; }
+      if (has('turl')) X.LOSS_RANK.turret = F.turl === 2 ? 1.5 : 3;
+      if (has('wk')) wrecks(X, F, has);
       if (has('mast')) {
         X.LOSS_RANK.mast = 0; X.LOSS_RANK.stack = 0; X.LOSS_RANK.cargo = 1; X.LOSS_RANK.turret = 0;
         const upd = s => { const lay = X.fittingLayout(s), m = X.fitMaskOf(s); s.moveCount = Math.max(1, D[s.build].moveCount - lay.filter((f, i) => !m[i] && (f.kind === 'mast' || f.kind === 'stack')).length); };
@@ -297,17 +313,17 @@ export function v9(str = '') {
           if (g.v9round) income(g.active);
         });
       } else {
-        const left = p => G().players[p].ships.some(s => !s.rd);
+        const left = p => G().players[p].ships.some(s => !s.rd && !(has('wk') && !has('wf') && X.isDead(s)));
         wrap(X, 'beginTurn', o => () => {
           const g = G(), stone = X.allShips().map(s => [s, s.stoneUsed]);
           o();
           if (g.v9round) for (const [s, u] of stone) s.stoneUsed = u;
-          for (const s of g.players[g.active].ships) if (s.rd) { s.acted = true; s.turnsLeft = 0; s.stage = null; }
+          for (const s of g.players[g.active].ships) if (s.rd || (has('wk') && !has('wf') && X.isDead(s))) { s.acted = true; s.turnsLeft = 0; s.stage = null; }
           g.altShip = null;
         });
         X.endTurnBookkeeping = () => {
           const g = G(), p = g.active, mine = g.players[p].ships;
-          const s = mine.find(q => q.id === g.altShip) || mine.find(q => !q.rd);
+          const s = mine.find(q => q.id === g.altShip) || mine.find(q => !q.rd && !(has('wk') && !has('wf') && X.isDead(q)));
           if (s) { s.rd = true; s.touchPrev = X.touchingIslands(s); s.pending = null; }
           g.turn++;
           const i = g.order.indexOf(p);
@@ -327,6 +343,7 @@ export function v9(str = '') {
         wrap(X, 'aiNextAction', o => p => {
           const g = G();
           if (g.altShip) { const s = X.shipById(g.altShip); if (!s || s.acted) return { t: 'endTurn' }; }
+          const sk = has('wk') && F.sc !== undefined && !g.altShip && scuttleChoice(X, F, p); if (sk) return { t: 'scuttle', ship: sk.id };
           const memo = X.aiMemo(p);
           if (!memo.order) {
             // Whoever has the best shot goes first; then whoever is in the most danger.
@@ -354,16 +371,142 @@ function wild(X, F, n, p) {
 function swept(X, s, a, b, flot) {
   if (!flot.length) return flot;
   const f = X.fwdVec(b.h), L = s.len / 2;
-  return flot.filter(z => X.ptSegDist(z.x, z.y, a.x - f.x * L, a.y - f.y * L, b.x + f.x * L, b.y + f.y * L) <= s.wid / 2 + 2);
+  return flot.filter(z => !(z.ship === s.id && (z.x - a.x) * f.x + (z.y - a.y) * f.y < 0) && X.ptSegDist(z.x, z.y, a.x - f.x * L, a.y - f.y * L, b.x + f.x * L, b.y + f.y * L) <= s.wid / 2 + 2);
 }
 /** What floating pieces add to a move: those it sweeps up, plus a pull toward the best of the rest. */
 function pickScore(X, F, s, a, b) {
-  const flot = X.G.flot; if (!flot || !flot.length) return 0;
+  const flot = X.G.flot || []; let extra = 0;
+  if (X.__contactPull) extra = X.__contactPull(s, a, b);
+  if (!flot.length) return extra;
   const st = X.G.simStyle && X.G.simStyle[s.owner], w = st === 'stand' ? 0 : st === 'scavenger' ? 2 : 1;
   const val = z => (z === s.chase ? 1.8 : 1) * (z.from === s.owner ? (z.kind !== 'hull' && s.fit < s.maxFit ? 16 : 7) : z.kind === 'hull' ? 28 * X.VP_PRIZE_HULL : 28);
   const got = swept(X, s, a, b, flot); let v = 0, pull = 0;
   for (const z of got) v += val(z);
   const reach = s.moveCount * X.CLICK_LEN;
   for (const z of flot) if (!got.includes(z)) pull = Math.max(pull, val(z) * 0.6 * Math.exp(-X.dist(z.x, z.y, b.x, b.y) / (1.5 * reach)));
-  return (v + pull) * w;
+  return (v + pull) * w + extra;
+}
+
+/** Where a fitting shot off a ship floats: against its stern, or the nearest open spot along the hull going forward. */
+export function wakeSpot(X, s) {
+  const f = X.fwdVec(s.h), side = { x: -f.y, y: f.x }, L = s.len / 2 + 2, W = s.wid / 2 + 2, g = X.G;
+  const at = (u, v) => ({ x: s.x + f.x * u + side.x * v, y: s.y + f.y * u + side.y * v });
+  const open = q => X.onTable(q.x, q.y) && X.edgeDist(q.x, q.y) > 1.5 && g.terrain.every(t => X.dist(q.x, q.y, t.x, t.y) > t.r + 1.5)
+    && X.allShips().every(o => o === s || X.ptSegDist(q.x, q.y, ...Object.values((({ ax, ay, bx, by }) => ({ ax, ay, bx, by }))(X.shipSeg(o)))) > o.wid / 2 + 1)
+    && (g.flot || []).every(z => X.dist(q.x, q.y, z.x, z.y) > 3);
+  const spots = [at(-L, 0), at(-L - 4, 0), at(-L - 8, 0)];
+  for (let u = -s.len / 2; u <= s.len / 2; u += 3) spots.push(at(u, W), at(u, -W));
+  const k = spots.findIndex(open); X.G.wakeMiss = (X.G.wakeMiss || 0) + (k !== 0);
+  return spots[Math.max(0, k)];
+}
+
+const styleOf = (X, p, k) => { const m = String((X.G.simStyle || {})[p] || '').match(new RegExp(`${k}=([\\d.]+)`)); return m ? +m[1] : 1; };
+const lamOf = F => (F.lam ?? 25) / 100;
+const liveShips = (X, p) => X.G.players[p].ships.filter(s => !X.isDead(s));
+const heldFit = (X, p) => (X.G.prizes || []).findIndex(z => z.p === p && z.kind !== 'hull');
+
+/** Worth, in points, of one more ship with one fitting for the rest of the game. */
+function shipWorth(X, p) {
+  const sc = X.scoreBreakdown(), top = Math.max(...X.G.order.map(q => sc[q].total));
+  return Math.max(0, X.VICTORY_POINTS - top) * 0.22 * (X.__cw || 1) + (liveShips(X, p).length < 3 ? 0.3 : 0);
+}
+/** What seat p would do with this wreck: { how: 'hull' | 'capture', pay, v } */
+function wreckPlan(X, F, p, w) {
+  const own = X.originOf(w) === p, sc = X.scoreBreakdown(), hull = own ? 0 : 1, near = sc[p].total + 1 >= X.VICTORY_POINTS;
+  const opts = own || F.nohull ? [] : [{ how: 'hull', v: hull }];
+  if (F.cpt && (F.nohull || !(near && !own))) {
+    const worth = shipWorth(X, p) * styleOf(X, p, 'cap');
+    const room = !F.one || !X.G.players[p].ships.some(q => X.originOf(q) !== p && !X.isDead(q));
+    if (F.cpt === 4) { if (room) opts.push({ how: 'capture', pay: null, v: worth }); return opts.sort((a, b) => b.v - a.v)[0] || { how: null, v: 0 }; }
+    if (F.cpt < 3 && heldFit(X, p) >= 0) opts.push({ how: 'capture', pay: 'fit', v: hull - 1 + worth });
+    if (F.cpt > 1 && room && X.coinTotal(p) >= F.cpc) opts.push({ how: 'capture', pay: 'coin', v: hull + worth - F.cpc * Math.max(0.35, lamOf(F)) });
+  }
+  return opts.sort((a, b) => b.v - a.v)[0] || { how: null, v: 0 };
+}
+const scutPrice = (X, F, p) => (F.shsc !== undefined && X.G.factions[p] === 'shadow_fleet' ? F.shsc : F.sc);
+const boardPrice = (X, F, p) => (F.brc && X.G.factions[p] === 'corsairs' ? F.brc : F.brd);
+/** What boarding this ship is worth to p, after paying. */
+function boardWorth(X, F, p, e) {
+  const c = boardPrice(X, F, p); if (!c || X.coinTotal(p) < c) return 0;
+  const v = (F.brh ? (e.braced ? 0.3 : e.fit <= 1 ? 1.3 : 0.85) : e.braced ? 0.35 : e.fit <= 1 ? 1.5 : 1.1) * styleOf(X, p, 'brd');
+  return v - c * lamOf(F);
+}
+/** The end of a ship's turn: it takes a wreck it touches, or boards an enemy ship. One of them, and a fresh wreck waits. */
+function contact(X, F, has, s) {
+  const g = X.G, p = s.owner; if (!s.placed || s.fit <= 0 || g.phase !== 'play') return;
+  const all = X.allShips().filter(e => e !== s && X.shipsTouching(s, e));
+  let best = null;
+  if (has('wk')) for (const w of all) if (X.isDead(w) && (w.owner !== p || (!F.norc && X.originOf(w) === p))) { const q = wreckPlan(X, F, p, w); if (q.how && q.v > 0 && (!best || q.v > best.v)) best = { ...q, w }; }
+  if (best) return takeWreck(X, p, s, best);
+  if (!F.brd) return;
+  const e = all.filter(q => q.owner !== p && !X.isDead(q)).map(q => [boardWorth(X, F, p, q), q]).sort((a, b) => b[0] - a[0])[0];
+  if (!e || e[0] <= 0) return;
+  g.players[p].coins.wild -= boardPrice(X, F, p);
+  const was = X.takePrize; if (!F.brh) X.takePrize = (by, ship, kind) => { (g.prizes ||= []).push({ p: by, ship: ship.id, kind }); if (has('mix2')) X.plunder(p, s); };
+  let res; try { res = X.applyHit(e[1], p); } finally { X.takePrize = was; }
+  X.ev({ e: 'board', p, ship: e[1].id, res });
+}
+function takeWreck(X, p, by, { w, how, pay }) {
+  const g = X.G, was = w.owner, L = g.players[was].ships, sc = X.scoreBreakdown(), top = Math.max(...g.order.filter(q => q !== p).map(q => sc[q].total));
+  L.splice(L.indexOf(w), 1);
+  if (how === 'hull') {
+    w.placed = false; g.players[X.originOf(w)].sunk.push(w); (g.prizes ||= []).push({ p, ship: w.id, kind: 'hull' });
+    if (X.passiveOf(p) === 'plunder' || g.factions[p] === 'corsairs') X.plunder(p, by);
+    X.ev({ e: 'hull', p, ship: w.id });
+  } else {
+    if (pay === 'coin') g.players[p].coins.wild -= X.__cpc; else if (pay) g.prizes.splice(heldFit(X, p), 1);
+    w.owner = p; X.oneFitting(w);
+    Object.assign(w, { acted: true, turnsLeft: 0, stage: null, pending: null, noAction: false, gunner: 0, braced: false, touchPrev: [], rd: true, firedLast: false, reload: false });
+    g.players[p].ships.push(w);
+    if (X.originOf(w) !== p && g.factions[p] === 'corsairs') X.plunder(p, by);
+    X.ev({ e: 'capture', p, was, ship: w.id, own: X.originOf(w) === p, pay, lead: sc[p].total - top });
+  }
+  X.checkLastFleet();
+}
+/** Sink your own wreck? Only when someone else can get to it soon, and the point matters. */
+function scuttleChoice(X, F, p) {
+  const g = X.G, cost = scutPrice(X, F, p); if (!X.coinWindowOpen(p) || X.coinTotal(p) < cost) return null;
+  const sc = X.scoreBreakdown(), n = g.order.filter(q => liveShips(X, q).length).length;
+  for (const w of g.players[p].ships) {
+    if (!X.isDead(w) || w.wreckAt >= g.v9round) continue;
+    let v = 0;
+    for (const e of X.enemyShips(p)) {
+      if (X.isDead(e)) continue;
+      const gap = X.dist(e.x, e.y, w.x, w.y) - (e.len + w.len) / 2, run = e.moveCount * X.CLICK_LEN;
+      const t = gap < run ? 0.65 : gap < 2 * run ? 0.3 : 0;
+      v = Math.max(v, t * ((n === 2 ? 1 : 0.55) + (sc[e.owner].total + 2 >= X.VICTORY_POINTS ? 0.7 : 0)));
+    }
+    if (v * styleOf(X, p, 'scut') > cost * lamOf(F) + 0.08) return w;
+  }
+  return null;
+}
+/** Engine changes for wrecks that stay on the table. */
+function wrecks(X, F, has) {
+  const G = () => X.G; X.__cpc = F.cpc; X.__cw = (F.cw || 10) / 10;
+  X.inGame = p => liveShips(X, p).length > 0;
+  X.prizesOf = p => {
+    const out = { fittings: 0, hulls: 0 };
+    for (const z of G().prizes || []) if (z.p === p) out[z.kind === 'hull' ? 'hulls' : 'fittings']++;
+    for (const s of G().players[p].ships) if (F.cpt !== 4 && X.originOf(s) !== p && !X.isDead(s)) out.hulls++;
+    return out;
+  };
+  wrap(X.ACTIONS, 'scuttle', o => (p, a) => {
+    const w = X.shipById(a.ship); X.need(X.isDead(w) && w.wreckAt < G().v9round && X.coinTotal(p) >= scutPrice(X, F, p), 'Not yet.');
+    o(p, a); G().players[p].coins.wild -= scutPrice(X, F, p); X.ev({ e: 'scuttle', p, ship: w.id });
+    const L = G().players[p].sunk, from = X.originOf(w); if (from !== p) { L.splice(L.indexOf(w), 1); G().players[from].sunk.push(w); }
+  });
+  if (!has('wf')) wrap(X, 'aiLanes', o => (s, k) => (X.isDead(s) ? [] : o(s, k)));
+  wrap(X, 'aiHitValue', o => (t, p) => (X.isDead(t) ? 0 : o(t, p)));
+  X.__contactPull = (s, a, b) => {
+    const p = s.owner, reach = s.moveCount * X.CLICK_LEN, ghost = Object.assign({}, s, { x: b.x, y: b.y, h: b.h }); let got = 0, pull = 0;
+    for (const e of X.allShips()) {
+      if (e === s) continue;
+      const d = X.dist(e.x, e.y, b.x, b.y);
+      if (X.isDead(e) && (e.owner !== p || (!F.norc && X.originOf(e) === p))) {
+        const v = 28 * wreckPlan(X, F, p, e).v; if (v <= 0) continue;
+        if (d < 40 && X.shipsTouching(ghost, e)) got = Math.max(got, v); else pull = Math.max(pull, v * 0.6 * Math.exp(-d / (1.5 * reach)));
+      } else if (F.brd && e.owner !== p && !X.isDead(e) && d < 40) { const v = boardWorth(X, F, p, e); if (v > 0 && X.shipsTouching(ghost, e)) got = Math.max(got, 28 * v); }
+    }
+    return got + pull;
+  };
 }

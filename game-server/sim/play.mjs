@@ -34,7 +34,7 @@ export function playGame(X, spec, job) {
   const startTouch = X.allShips().filter(s => X.touchingIslands(s).length).length;
 
   const n = G.order.length, rd = () => (G.altOn ? G.v9round + 0.5 : (G.turn - 1) / n + 1);
-  const R = { firstContact: null, firstShot: null, firstHit: null, firstFlip: null, shots: 0, hits: 0, sinks: 0, captures: 0, flips: 0, raises: 0, storm: 0, leadChanges: 0, hitRounds: [], picks: 0, ownPicks: 0, secs: 0, secsFirstHit: null, firstHitPair: null };
+  const R = { firstContact: null, firstShot: null, firstHit: null, firstFlip: null, shots: 0, hits: 0, sinks: 0, captures: 0, flips: 0, raises: 0, storm: 0, leadChanges: 0, hitRounds: [], picks: 0, wrecks: 0, hulls: 0, scuttles: 0, boards: 0, rescues: 0, caps: 0, capLog: [], ownPicks: 0, secs: 0, secsFirstHit: null, firstHitPair: null };
   const pairHits = {}, W = { t: 0, now: {}, gaps: [], out: 0, shipTurns: 0, deadTurns: 0, acts: 0, buys: {}, by: {}, heldMax: 0, table: 0, heldSum: 0, heldN: 0 }, trail = [];
   // The opening: hits in round 1, hits on a fleet before its first turn, and
   // hits dealt and taken by each seat in the first two rounds.
@@ -68,6 +68,7 @@ export function playGame(X, spec, job) {
     if (!r.ok) { X.act(p, { t: 'endTurn' }); continue; }
     sec(a.t);
     if (a.t === 'move') R.secs += (r.events.find(e => e.e === 'move')?.plan.moved || 0) / 4.5 * 1.2;
+    for (const e of r.events) { if (e.e === 'wreck') R.wrecks++; else if (e.e === 'hull') R.hulls++; else if (e.e === 'scuttle') R.scuttles++; else if (e.e === 'board') { R.boards++; R.secs += 8; } else if (e.e === 'capture') { if (e.own) R.rescues++; else { R.caps++; R.secs += 10; R.capLog.push([e.p, e.lead]); } } }
     for (const e of r.events) if (e.e === 'pickup') { R.picks++; R.secs += 5; if (e.own) R.ownPicks++; } else if (e.e === 'flag' && a.t !== 'raise') R.secs += 6;
     { const d = R.secs - W.t; W.t = R.secs; for (const q of G.order) { if (!G.players[q].ships.length) { W.out += d; continue; } if (q === p) { if (W.now[q] > 0) W.gaps.push(W.now[q]); W.now[q] = 0; } else W.now[q] = (W.now[q] || 0) + d; } }
     if (a.t === 'endTurn') { const L = G.players[p].ships; W.shipTurns += L.length; W.deadTurns += L.filter(s => X.isDead(s)).length; }
@@ -132,7 +133,7 @@ export function playGame(X, spec, job) {
     margin: totals[0] - (totals[1] ?? 0),
     wait: mean(W.gaps), waitMax: W.gaps.length ? Math.max(...W.gaps) : 0, outShare: W.out / Math.max(1, R.secs) / n, deadShare: W.deadTurns / Math.max(1, W.shipTurns),
     buys: W.buys, heldMax: W.heldMax, tableMax: W.table, held: W.heldSum / Math.max(1, W.heldN) / n, left: mean(G.order.map(q => X.coinTotal(q))),
-    picks: R.picks, ownPicks: R.ownPicks, halfLeaderWon: trail.length > 3 && trail[Math.floor(trail.length / 2)] ? +(trail[Math.floor(trail.length / 2)] === G.winner) : null,
+    wrecks: R.wrecks, hulls: R.hulls, scuttles: R.scuttles, boards: R.boards, rescues: R.rescues, caps: R.caps, capLog: R.capLog, wakeMiss: G.wakeMiss || 0, loose: (G.flot || []).length, minePicks: 0, picks: R.picks, ownPicks: R.ownPicks, halfLeaderWon: trail.length > 3 && trail[Math.floor(trail.length / 2)] ? +(trail[Math.floor(trail.length / 2)] === G.winner) : null,
     islPts: mean(G.order.map(q => sc[q].islands)), flagsPer: R.raises / n,
     farPairs: far.length, farPairsMet: far.filter(x => x.hits).length,
     hitsFar: far.reduce((a, x) => a + x.hits, 0), hitsAll: pairs.reduce((a, x) => a + x.hits, 0),
