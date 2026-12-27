@@ -57,6 +57,8 @@ counts:
       card-press-flags-queens: {queens: 12}
       card-press-flags-corsairs: {corsairs: 12}
       card-press-flags-both: {queens: 6, corsairs: 6}
+    flag_card:
+      card-test-flags: {tall: 2, short: 1, flags: [queens, corsairs, corsairs, queens]}
     flag_test:
       card-fit-flags: {loose: [0.05, 0.1, 0.2], flags: [queens, corsairs, queens], mast: 45}
     press_sails:
@@ -106,6 +108,9 @@ flags:
     stone: {field: brown, color: gold, depth: full, shape: square, emblem: tower, tall: 0.72, at: 0.5}
     industry: {field: brown, color: black, depth: faces, shape: slant, emblem: gear, tall: 0.75, at: 0.42}
     islanders: {field: gold, color: brown, depth: faces, shape: point, emblem: sun, tall: 0.85, at: 0.4}
+# The waving flags on the test card, which prints at its own layer height. `height` is the flag's height at the mast, so its top
+# ends level with the mast's. `flag_slot` is how deep the flag's slot is (the mast's is the rest), `behind` the block behind the mast
+flag_test: {layer: 0.2, layers: 4, mast: 3.6, height: 11, flag_slot: 4, behind: 3.5, loose: 0.1, deeper: 0.25, frame: 1.6, tie_layers: 2}
 # Solid parts that stack, in layers. (Barrels, wheels and cannons are the same as on their own cards below.)
 blocks: {cargo: 28}                   # on its back, 7.84 mm
 
@@ -120,7 +125,7 @@ cannons: {layers: 29}                 # on its side, the way it prints now
 sails: {layers: 2, gap: 0.8}
 
 # How the stacks print. `walls` goes by the part names in a card's 3MF, `interface` is the filament between levels.
-walls: {default: 2, Masts: 4, Wood: 4, Black parts: 4}
+walls: {default: 2, Solid: 7, Masts: 4, Wood: 4, Black parts: 4}
 interface: {sails: brown, default: white}        # sails is any card with sails in its name
 sheet: {close: 1.6, fill: 60%}   # the sheet under a press-out card runs across gaps up to twice `close` wide, and is lines this dense inside a solid rim
 # Different cards on top of each other, bottom to top. PETG and PLA cards need nothing between them
@@ -144,6 +149,8 @@ plates:
   fit-test-centauri-sails: {printer: centauri, heads: [petg], stacks: [[card-fit-sails, 1, 1], [card-fit-sails-torn, 1, 1]]}
   # The flag joint by itself with three clearances, loose, to pick one
   fit-test-centauri-flags: {printer: centauri, heads: [pla], stacks: [[card-fit-flags, 1, 1]]}
+  # One press-out card with waving flags and masts to match, 0.2 mm layers
+  test-flags-masts: {printer: centauri, process: process-0.2.json, heads: [pla], stacks: [[card-test-flags, 1, 1]]}
   queens-fleet-5:
     heads: [brown, gold, black, white]
     stacks: [[card-sails, 5, 1], [card-masts-coins, 5, 1], [card-deck, 1, 5]]

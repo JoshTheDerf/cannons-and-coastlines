@@ -16,7 +16,7 @@ from shapely import affinity
 from shapely.geometry import Point, Polygon, box as rect
 from shapely.geometry.polygon import orient
 from shapely.ops import nearest_points, unary_union
-import flags
+import flag_shape, flags
 from cubby import WORKSPACE
 from geo import section
 from torn_sail import outline as torn_outline
@@ -227,7 +227,7 @@ def coins(name, counts, colors):
          dict(Recesses=(k['layers'] - 1) * L))
 
 
-def slotted(src, loose=None):
+def slotted(src, loose=None, cut=None):
     """A mast from part-mast lying down with the top at high y, with a half-lap slot for a flag. The original's top 13 mm is a
     separate piece with a slit for the paper flag, so the cylinder under it is stretched to the full height here instead."""
     P = move(0, 0, 2.016) @ ON_BACK
@@ -240,6 +240,7 @@ def slotted(src, loose=None):
     pole['scale'][1] = top / 80; pole['position'][1] = end - foot * top / 80
     j = flags.joint(loose); w, m = j['mast_w'] / 2, CFG['flags']['mouth']
     slot = Polygon([(-w, top - j['mast_d']), (w, top - j['mast_d']), (w, top - m), (w + m, top), (w + m, top + 5), (-w - m, top + 5), (-w - m, top), (-w, top - m)])
+    slot = cut(top) if cut else slot
     return [group('mast', [body], P), *extrude('Slot for a flag', slot, (-1, 9), cut=True)]
 
 
@@ -649,6 +650,45 @@ def flag_test(name, k):
     save(name, [group('Masts', out, color=color)], (), 'Three clearances for the joint between a flag and a mast.')
 
 
+def flag_card(name, k):
+    """The test card: masts and waving flags in one frame, one color, at its own layer height. It doesn't stack."""
+    t = CFG['flag_test']; l, color = t['layer'], PAINT['mast']; r, g, tw = CFG['press']['rail'], CFG['press']['gap'], CFG['press']['tie']
+    z, top = (0, t['tie_layers'] * l), flag_shape.THICK; W = CFG['press']['size'][1]; nodes, tie = [], []
+    masts = [('Mast Tall', 93)] * k['tall'] + [('Mast Short', 78)] * k['short']
+    arts = {f: flag_shape.flag(f) for f in set(k['flags'])}; one = next(iter(arts.values()))[0].buffer(.01).simplify(.05)
+    x0, y0, x1, y1 = one.bounds
+    step = slide(one, one, (0, 1), g); side = x1 - x0 + 2.4
+    rows = -(-len(k['flags']) // 2); left = (W - side - (x1 - x0)) / 2; low = r + g - y0
+    shapes = [affinity.translate(one, left - x0 + i % 2 * side, low + i // 2 * step) for i in range(len(k['flags']))]
+    y = low + (rows - 1) * step + y1 + g + 2.75; lines = []
+    for i, (src, long) in enumerate(masts[::-1]):              # the short one goes next to the flags
+        nodes.append(group(src, [*slotted(src, cut=flag_shape.slot_in_mast), block('Flat top', (-5, 5), (-5, 100), (t['mast'], 9), cut=True)],
+                           move(r + g, y) @ turn(-90)))
+        lines.append(rect(r + g, y - 1.9, r + g + long, y + 1.9)); y += 5.5 + g      # as wide as it is on the bed
+    T = y - 2.75 + r; bars = [rect(0, 0, W, r), rect(0, T - r, W, T)]
+    nodes.append(group('Frame', [block('Frame', (0, W), (0, T), (0, t['frame'])), block('Inside', (r, W - r), (r, T - r), (-1, 9), cut=True)]))
+    for i, f in enumerate(k['flags']):
+        body, art = arts[f]; P = move(left - x0 + i % 2 * side, low + i // 2 * step)
+        nodes.append(group(f'{f} flag', [*extrude('flag', body, (0, top)), *extrude('emblem', art, (top - l, 9), cut=True)], P))
+    join = lambda a, b, n, apart, **o: tie.extend(tie_between(a, b, z, n, apart, width=tw, bite=.4, **o))
+    for i, q in enumerate(shapes):
+        x = q.bounds[0]; clear = rect(x + 10, -9, x + 31, 99)  # away from the slot and the thin tail tips
+        if i < 2:
+            join(q, bars[0], 2, 11, reach=6, where=clear)
+        join(q, shapes[i + 2] if i + 2 < len(shapes) else lines[0], 2, 11, reach=6, where=clear.intersection(rect(-9, q.centroid.y, 70, 99)).union(rect(x + 2.6, q.centroid.y, x + 4, 99)) if i + 2 >= len(shapes) else clear)     # and never on a mast's prongs
+        if i % 2:
+            join(q, rect(W - r, 0, W, T), 1, 9, reach=.4)
+            join(shapes[i - 1], q, 1, 9, reach=.6)
+        else:
+            join(q, rect(0, 0, r, T), 1, 9, reach=.4, where=rect(0, -9, x + .3, 99))
+    foot = r + g
+    for a, b in [*zip(lines, lines[1:]), (lines[-1], bars[1])]:
+        for x in (10, 39, 68):
+            tie.append(block('Tie', (foot + x - tw / 2, foot + x + tw / 2), (a.bounds[3] - .4, b.bounds[1] + .4), z))
+    print(f'  {len(tie)} ties, {W} x {T:.1f} mm, flags {step:.1f} apart')
+    save(name, [group('Solid', nodes, color=color), group('Ties', tie, color=color)], (), 'Test card: two tall masts, a short one and four waving flags, 0.2 mm layers, one color.')
+
+
 # --- solid parts in blocks that stack ----------------------------------------------------------------------------
 def chest_block(k):
     """Cargo on its back with the lock up, rows bottom to bottom, tied low on the ends and across the bottoms where the ship hides it."""
@@ -732,7 +772,7 @@ if __name__ == '__main__':
     for n, c in counts['coins'].items():
         todo += [(n, lambda n=n, c=c: coins(n, c, 1)), (n + '-black', lambda n=n, c=c: coins(n + '-black', c, 2))]
     for kind, make in dict(rigging=rigging, deck=deck, masts=masts, cargo=cargo, barrels=barrels, wheels=wheels, cannons=cannons, sails=sails,
-                           press_rig=press_rig, blocks=block_card, press_sails=press_sails, press_flags=press_flags, flag_test=flag_test).items():
+                           press_rig=press_rig, blocks=block_card, press_sails=press_sails, press_flags=press_flags, flag_test=flag_test, flag_card=flag_card).items():
         todo += [(n, lambda n=n, c=c, make=make: make(n, c)) for n, c in counts.get(kind, {}).items()]
     for n, make in todo:
         if not want or n in want:

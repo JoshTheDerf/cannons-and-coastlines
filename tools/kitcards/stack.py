@@ -208,7 +208,7 @@ def between(card):
     return CFG['interface']['sails' if 'sails' in card else 'default']
 
 
-def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None, printer='u1'):
+def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None, printer='u1', process=None):
     cards, objects, sizes, sheets = {}, [], [], {}
     slats = CFG['slats'] if slats is None else slats
     for s in stacks:
@@ -244,6 +244,7 @@ def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None, 
     write(folder / f'{name}.3mf', heads, out)
     (folder / f'{name}.heads').write_text(' '.join(CFG['filaments'][h]['profile'] if h in CFG['filaments'] else h for h in heads))
     (folder / f'{name}.printer').write_text(printer)
+    (folder / f'{name}.process').write_text(process or 'process.json')
     (folder / f'{name}.sheets').write_text(json.dumps(sheets))
     tall = max(m.bounds[1][2] for _, t in out for _, _, m, _ in t)
     print(f'{name}: {len(out)} stacks, {tall:.1f} mm tall')
@@ -260,4 +261,4 @@ if __name__ == '__main__':
         build(a[1], a[2].split(','), [num(s) for s in a[3:]])
     else:
         for n in a:
-            build(n, CFG['plates'][n]['heads'], CFG['plates'][n]['stacks'], OUT / 'plates', CFG['plates'][n].get('slats'), CFG['plates'][n].get('recolor'), CFG['plates'][n].get('printer', 'u1'))
+            build(n, CFG['plates'][n]['heads'], CFG['plates'][n]['stacks'], OUT / 'plates', CFG['plates'][n].get('slats'), CFG['plates'][n].get('recolor'), CFG['plates'][n].get('printer', 'u1'), CFG['plates'][n].get('process'))
