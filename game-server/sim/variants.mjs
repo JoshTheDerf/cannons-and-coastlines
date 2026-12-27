@@ -54,9 +54,11 @@ import { v9 } from './v09.mjs';
 export const VARIANTS = {
   // The v0.9 rule mixes; the switches are listed in v09.mjs.
   v9,
+  // Not a rule: a clumsier table. Shots spray wider and the captain picks its moves less carefully.
+  clumsy: (deg = 10, fog = 12) => ({ label: `Clumsy ${deg}/${fog}`, rule: 'Players who miss more and sail less precisely.', patch: [{ find: 'return sc + rand() * 1.5;', replace: `return sc + rand() * ${fog};` }], apply(X) { X.SPREAD_MAX = deg * Math.PI / 180; X.MUZZLE_V_SD = 0.15; } }),
   // The recommended v0.9. v09:<switches> adds to it, a leading x drops one (v09:xsalv).
   v09: (extra = '') => {
-    let k = 'alt.salv.wreck.auto.land.coin.rv.mc2.fav.qfit3.stnone.vp7.rel.rev1.qmc4.stmc3.trmc5.ilmc6.trstart4.istart2.mix2.ilnr.nohome.noigun.nohold'.split('.');
+    let k = 'alt.salv.wreck.auto.coin.rv.mc2.fav.qfit3.stnone.vp7.rel.rev1.qmc4.stmc3.trmc4.ilmc6.trstart2.istart2.mix2.ilnr.nohome.noigun.nohold.shop.fsplus.p210200.land2.lam25.sd30'.split('.');
     for (const e of String(extra).split('.').filter(Boolean)) { const n = e.replace(/^x/, '').replace(/-?\d+$/, ''); k = k.filter(q => q.replace(/-?\d+$/, '') !== n); if (e === n || !e.startsWith('x')) k.push(e); }
     return v9(k.join('.'));
   },

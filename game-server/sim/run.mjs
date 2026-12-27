@@ -176,7 +176,7 @@ async function main() {
   const scenarios = opt('--scenarios', DEFAULT_SCENARIOS.join(',')).split(',');
   for (const s of scenarios) if (!SCENARIOS[s]) throw new Error(`unknown scenario "${s}" (have: ${Object.keys(SCENARIOS).join(', ')})`);
   const vs = opt('--vs', null);
-  if (vs && !STYLES[vs]) throw new Error(`unknown style "${vs}" (have: ${Object.keys(STYLES).join(', ')})`);
+  if (vs && !STYLES[vs] && !vs.startsWith('buy')) throw new Error(`unknown style "${vs}" (have: ${Object.keys(STYLES).join(', ')})`);
   const fl = opt('--fleets', 'all'), pool = FLEET_SETS[fl] || fl.split(',');
   for (const f of pool) if (!FLEETS.includes(f)) throw new Error(`unknown fleet "${f}"`);
   const games = +opt('--games', args.includes('--quick') ? 28 : 84);

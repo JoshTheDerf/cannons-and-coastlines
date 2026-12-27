@@ -18,14 +18,24 @@
 //   reefopen reefs stop ships but not shots     flat  rocks too      noterr  no rocks or reefs
 //   harv     the Treasure Fleet draws a coin per island it holds each round (instead of 2 per flag)
 //   noigun   islands have no guns     nohold  ships never stay put at an island     flatisl  islands don't stop shots
+//   shipsN   N ships a fleet (Islanders one more)
 //   nohome   no Home Waters
 //   ilnr     catamarans never reload
 //   ilhz     catamaran hulls are not prizes
 //   trprize  the Treasure Fleet draws a coin for every prize it keeps (instead of 2 per flag)
 //   revN     Return from the Deep costs N coins
 //   mix2     Corsairs draw a coin per prize, not per island
+//   shop     the six actions at different prices, bought with the plain coin; see shop.mjs
+//   pNNNNNN  prices for brace, sail again, evasive, fire again, repair, boarding (0 = not for sale)
+//   landN    planting a flag draws N coins     collN  Collect stays an action, and draws N
+//   fsplus   Full Sail is an extra turn-and-sail after a normal turn (instead of giving up the shot)
+//   disc     each fleet's favoured coin becomes 1 off that action (never below 1)
+//   bag      the six coin bag as printed, but the computer shops from it the same careful way
+//   lamN     how much the computer thinks a coin is worth, in hundredths of a point
+//   sdN      three on a folding table: the two side fleets start N cm nearer the end player (dgN: slid apart, N cm each)
 //   qmc cmc trmc stmc shmc imc ilmc  one fleet's Move Count; ..fit its fittings; ..start its starting coins
 import { wrap } from './variants.mjs';
+import { shop } from './shop.mjs';
 
 const FL = { queens_fleet: 'q', corsairs: 'c', treasure_fleet: 'tr', stone_fleet: 'st', shadow_fleet: 'sh', industry: 'i', islanders: 'il' };
 
@@ -49,6 +59,7 @@ export function v9(str = '') {
     patch: FAIR.concat(has('rev') || has('salv') ? [{ find: 'reviveAllowed(p) && coinTotal(p) >= 3', replace: 'reviveAllowed(p)' }, { find: 'let score = aiEvalPose(ship, end, goal);', replace: 'let score = aiEvalPose(ship, end, goal) + (globalThis.__pick ? globalThis.__pick(ship, start, end) : 0);' }] : []),
     afterSetup(X) {
       const G = X.G;
+      if (G.table.shape === 'rect' && G.order.length === 3) for (const sh of X.allShips()) { const at = G.order.indexOf(sh.owner); if (at !== 1) sh.x += (F.sd || 0) + (at ? 1 : -1) * (F.dg || 0); }
       G.v9round = 1; G.flot = []; G.pick = {}; G.v9 = { waited: {} };
       for (const s of X.allShips()) { s.rd = false; s.firedLast = false; s.reload = false; s.start = { x: s.x, y: s.y, h: s.h }; }
       if (has('nocoin')) for (const p of G.order) for (const id of X.COIN_ORDER) G.players[p].coins[id] = 0;
@@ -65,6 +76,7 @@ export function v9(str = '') {
       }
       if (has('ilships')) D.islanders.shipCount = F.ilships;
       if (has('stnone')) X.stoneShields = () => false;
+      if (has('ships')) for (const f of Object.values(D)) f.shipCount = f.shipCount > 3 ? F.ships + 1 : F.ships;
       if (has('vp')) X.VICTORY_POINTS = F.vp;
       if (has('isl')) { X.VP_ISLAND = F.isl; X.__simIslandValue = () => 3 * (F.isl - 1); }
       if (has('hull')) X.VP_PRIZE_HULL = F.hull;
@@ -82,11 +94,16 @@ export function v9(str = '') {
       if (has('nocoin')) X.drawCoin = () => null;
       if (has('coin')) {
         X.coinTotal = p => G().players[p].coins.wild;
-        X.payCoin = (p, id) => { G().players[p].coins.wild -= X.coinCost(id); return true; };
-        X.coinCost = id => (id === 'repair' ? F.rep || 1 : 1);
+        X.payCoin = (p, id) => { G().players[p].coins.wild -= X.coinCost(id, p); return true; };
+        const PR = has('p') ? String(F.p).padStart(6, '0') : null;
+        X.coinCost = (id, p) => {
+          const c = PR ? +PR[X.COIN_ORDER.indexOf(id)] : id === 'repair' ? F.rep || 1 : 1;
+          return has('disc') && p && D[G().factions[p]].favoured?.coin === id ? Math.max(1, c - 1) : c;
+        };
         X.drawCoin = p => { const c = G().players[p].coins; if (F.cap && c.wild >= F.cap) return null; c.wild++; return 'brace'; };
       }
       if (has('land') || has('inc') || has('nocoin')) X.collectProblem = () => 'Nothing to collect.';
+      if (F.coll > 1) wrap(X.ACTIONS, 'collect', o => (p, a) => { o(p, a); for (let k = 0; k < (F.coll - 1) * (X.passiveOf(p) === 'harvest' ? 2 : 1); k++) X.drawCoin(p); });
       const income = p => {
         // harv: the Treasure Fleet alone draws a coin per island it holds, every round.
         if (has('harv') && X.passiveOf(p) === 'harvest') { const n = X.islandsHeld(p); for (let k = 0; k < (F.harv === true ? n : Math.min(n, F.harv)); k++) X.drawCoin(p); return; }
@@ -101,7 +118,7 @@ export function v9(str = '') {
           if (t.owner === p || X.opponents(p).some(q => X.defendersAt(t, q).length)) continue;
           X.setFlag(t, p);
           X.ev({ e: 'flag', island: t.id, p, ship: s.id, msg: 'flag' });
-          if (has('land')) { X.drawCoin(p); if (!has('harv') && !has('trprize') && X.passiveOf(p) === 'harvest') X.drawCoin(p); }
+          if (has('land')) for (let k = 0; k < (F.land === true ? 1 : F.land) * (!has('harv') && !has('trprize') && X.passiveOf(p) === 'harvest' ? 2 : 1); k++) X.drawCoin(p);
           if (!has('mix2')) X.plunder(p, s);
         }
       };
@@ -125,7 +142,7 @@ export function v9(str = '') {
       });
 
       if (has('rev')) {
-        wrap(X.ACTIONS, 'revive', o => (p, a) => { o(p, a); G().players[p].coins.wild += 2 - F.rev; });
+        wrap(X.ACTIONS, 'revive', o => (p, a) => { const c = G().players[p].coins, w = c.wild; o(p, a); c.wild = w - F.rev; });
         X.reviveAllowed = p => X.coinWindowOpen(p) && X.passiveOf(p) === 'deep' && G().players[p].sunk.length > 0 && X.coinTotal(p) >= F.rev && X.islandsHeld(p) > 0;
       }
 
@@ -222,6 +239,23 @@ export function v9(str = '') {
         for (const f of ['loseFitting', 'gainFitting', 'oneFitting']) wrap(X, f, o => (s, ...r) => { const v = o(s, ...r); upd(s); return v; });
       }
 
+      // Full Sail as an extra: after the ship's normal turn, it turns and sails once more.
+      if (has('fsplus')) {
+        wrap(X, 'finishTurn', o => s => {
+          o(s);
+          if (s.extra > 0 && s.placed && s.fit > 0) { s.extra--; s.acted = false; s.turnsLeft = 1; s.stage = 'action'; s.sailing = true; s.fullSail = 1; }
+        });
+        const base = X.ACTIONS.coin;
+        X.ACTIONS.coin = (p, a) => {
+          const s = X.shipById(a.target), was = s && [s.fullSail, s.fullSailTotal];
+          base(p, a);
+          if (a.coin === 'fullsail') { s.fullSail = was[0]; s.fullSailTotal = was[1]; s.extra = (s.extra || 0) + 1; }
+        };
+        wrap(X, 'coinTargets', o => (p, id) => (id === 'fullsail' && X.coinWindowOpen(p) && G().players[p].coins.fullsail ? G().players[p].ships.filter(s => !X.isDead(s) && !s.acted) : o(p, id)));
+        wrap(X, 'beginTurn', o => () => { for (const s of X.allShips()) { s.extra = 0; s.chase = null; } o(); });
+      }
+      if (has('shop')) shop(X, F, has);
+
       // ── Rounds ──
       const respawn = () => {
         if (!has('resp')) return;
@@ -300,6 +334,7 @@ export function v9(str = '') {
             memo.order = Object.keys(key).sort((a, b) => key[b] - key[a]);
           }
           const a = o(p);
+          if (a.t === 'coin' && (a.coin === 'gunner' || a.coin === 'fullsail')) memo.order = [a.target, ...memo.order.filter(id => id !== a.target)];
           if (a.ship && a.t !== 'coin') g.altShip = a.ship;
           return a;
         });
@@ -308,10 +343,10 @@ export function v9(str = '') {
   };
 }
 
-function wild(X, F, n) {
+function wild(X, F, n, p) {
   const c = { wild: n };
-  const ok = id => id === 'brace' || id === 'fullsail' || id === 'gunner' || (id === 'repair' && F.rep);
-  for (const id of X.COIN_ORDER) Object.defineProperty(c, id, { enumerable: true, get: () => (ok(id) && c.wild >= X.coinCost(id) ? c.wild : 0), set() {} });
+  const ok = id => F.p !== undefined ? +String(F.p).padStart(6, '0')[X.COIN_ORDER.indexOf(id)] > 0 : id === 'brace' || id === 'fullsail' || id === 'gunner' || (id === 'repair' && F.rep);
+  for (const id of X.COIN_ORDER) Object.defineProperty(c, id, { enumerable: true, get: () => (ok(id) && c.wild >= X.coinCost(id, p) ? c.wild : 0), set() {} });
   return c;
 }
 
@@ -325,7 +360,7 @@ function swept(X, s, a, b, flot) {
 function pickScore(X, F, s, a, b) {
   const flot = X.G.flot; if (!flot || !flot.length) return 0;
   const st = X.G.simStyle && X.G.simStyle[s.owner], w = st === 'stand' ? 0 : st === 'scavenger' ? 2 : 1;
-  const val = z => (z.from === s.owner ? (z.kind !== 'hull' && s.fit < s.maxFit ? 16 : 7) : z.kind === 'hull' ? 28 * X.VP_PRIZE_HULL : 28);
+  const val = z => (z === s.chase ? 1.8 : 1) * (z.from === s.owner ? (z.kind !== 'hull' && s.fit < s.maxFit ? 16 : 7) : z.kind === 'hull' ? 28 * X.VP_PRIZE_HULL : 28);
   const got = swept(X, s, a, b, flot); let v = 0, pull = 0;
   for (const z of got) v += val(z);
   const reach = s.moveCount * X.CLICK_LEN;
