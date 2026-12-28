@@ -44,13 +44,15 @@ nav .k-tile::before { content: ""; position: absolute; left: 24%; width: 6px; to
 @media (max-width: 62rem) {
   .nav .k-strip { flex-wrap: wrap; }
   .menu { display: inline-flex; flex: 0 0 auto; }
-  .cta { flex: 1 1 auto; }
+  .cta { flex: 1 1 4.5rem; padding-inline: .3rem; } /* a small basis, so a wider fallback font can't push Menu onto a second line */
   nav { display: none; order: 9; flex: 1 0 100%; }
   nav.open { display: grid; grid-template-columns: 1fr 1fr; }
   nav.open .k-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 26rem) {
   .k-tile { padding-inline: .75rem; } .logo { padding-inline: .3rem; }
+  .cart .k-coin { position: absolute; top: -.6rem; right: -.5rem; }
   .long { display: none; } .short { display: inline; }
 }
+@media (max-width: 21rem) { .cta, .cart, .menu { padding-inline: .3rem; font-size: 1rem; white-space: nowrap; } .cta { flex-basis: 3.5rem; } .logo img { width: 2rem; height: 2rem; } }
 </style>
