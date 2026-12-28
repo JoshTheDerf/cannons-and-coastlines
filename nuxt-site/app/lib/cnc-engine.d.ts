@@ -2,7 +2,7 @@
 // lib/heroGame.ts. Only what the home page uses is described here.
 declare module 'virtual:cnc-engine' {
   export type Pose = { x: number, y: number, h: number }
-  export type Ship = Pose & { id: string, owner: number, len: number, moveCount: number, stage: string | null, touchPrev: number[], placed: boolean }
+  export type Ship = Pose & { id: string, owner: number, len: number, moveCount: number, stage: string | null, touchPrev: number[], placed: boolean, fit: number }
   export type Shot = { h: number, elev: 'flat' | 'lob', z?: number }
   type Path = { legs: unknown[], total: number }
   type Slot = { z: number, sock: number | string }
@@ -40,6 +40,7 @@ declare module 'virtual:cnc-engine' {
     pathAt(path: Path, s: number): { x: number, y: number, z: number }
     angleDiff(a: number, b: number): number
     headingTo(dx: number, dy: number): number
+    poseGap(s: Ship, pose: Pose): { gap: number }
     aiBestShot(s: Ship, opts: { noIsland: boolean }): { slotIdx: number, elev: 'flat' | 'lob', ev: number } | null
     aiShipTurn(s: Ship, roles: Record<string, never>): Action
     aiSailOn(s: Ship, roles: Record<string, never>): Action

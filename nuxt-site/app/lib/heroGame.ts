@@ -10,8 +10,8 @@
 // Scene units are millimetres, Y up, with the cloth at y = 0. A table point
 // (x, y) in centimetres is (10x, 0, 10y), as in lib/game3d.ts.
 //
-// Nothing on a table moves by itself, so frames are only drawn while
-// something is happening.
+// Until someone joins in, both ships play themselves. The first click, tap or
+// key takes the white one. Frames are only drawn while something moves.
 import * as THREE from 'three'
 import { engine, type Ship, type Shot } from 'virtual:cnc-engine'
 import { data, createAssemblyKit, placeMatrix, loadGeometry, type ShipRig, type Vec3 } from './shipAssembly'
@@ -41,6 +41,8 @@ export type HeroEvent =
   | { type: 'over', won: boolean }
   | { type: 'aim', good: boolean }
   | { type: 'reset' }
+  | { type: 'auto', auto: boolean }
+  | { type: 'tooSlow' }
 
 export type HeroOptions = {
   layout: 'wide' | 'tall'
@@ -48,6 +50,10 @@ export type HeroOptions = {
   stage: HTMLElement
   /** Less movement: no camera lean, and quicker moves. */
   still: boolean
+  /** Both ships play themselves until someone joins in. */
+  auto: boolean
+  /** Start with the self-playing stopped. */
+  held: boolean
   onEvent: (e: HeroEvent) => void
 }
 
@@ -274,6 +280,10 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
     ghost.visible = false
     scene.add(ghost)
   }
+  // Where someone clicked, while the turn under way ends.
+  const mark = new THREE.Mesh(new THREE.RingGeometry(6, 9, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffc94d', depthWrite: false, toneMapped: false }))
+  mark.visible = false
+  scene.add(mark)
   const track = new THREE.InstancedMesh(new THREE.CircleGeometry(2.6, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false }), 3)
   track.frustumCulled = false
   track.position.y = 0.6
@@ -288,7 +298,25 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
   type Aim = { slotIdx: number, elev: 'flat' | 'lob', good: boolean }
   let aim: Aim | null = null
 
-  function newTable() {
+  // Who has the white ship. `quiet` lasts to the end of a turn that began
+  // before the visitor joined in: nothing in it is about them.
+  let auto = opts.auto, quiet = opts.auto, held = opts.auto && opts.held
+  let hurry = false
+  let next: (() => void) | null = null
+  const tell = (e: HeroEvent) => { if (!quiet) opts.onEvent(e) }
+
+  /** Somewhere else to start, so no two of the battles they play alone are the same. */
+  function anyStart(): [Pose, Pose] | null {
+    const a = mine()!, b = theirs()!
+    for (let i = 0; i < 400; i++) {
+      for (const s of [a, b]) Object.assign(s, { x: Math.random() * L.w, y: Math.random() * L.h, h: Math.random() * Math.PI * 2 })
+      const d = Math.hypot(a.x - b.x, a.y - b.y)
+      if (d > 15 && d < 26 && engine.poseGap(a, a).gap > 1.6 && engine.poseGap(b, b).gap > 1.6) return [{ x: a.x, y: a.y, h: a.h }, { x: b.x, y: b.y, h: b.h }]
+    }
+    return null
+  }
+
+  function newTable(anywhere = false) {
     G = engine.newGame({ seats: [{ faction: 'queens_fleet', name: 'You' }, { faction: 'corsairs', name: 'Corsairs' }], table: 'rect', setup: 'custom' })
     G.table = { shape: 'rect', w: L.w, h: L.h }
     G.terrain = [
@@ -304,6 +332,7 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
       for (const k of Object.keys(seat.coins)) seat.coins[k] = 0
     }
     G.bag = []
+    if (anywhere && !anyStart()) { Object.assign(mine()!, L.you); Object.assign(theirs()!, L.them) }
     G.phase = 'play'
     engine.beginTurn()
   }
@@ -355,24 +384,24 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
 
   function showAim() {
     const s = mine()
-    if (!s || busy || G.phase !== 'play') { drawAim(s as Ship, null); return }
+    if (!s || busy || auto || G.phase !== 'play') { drawAim(s as Ship, null); return }
     aim = bestAim(s)
     putGun(you, engine.shipSlots(s)[aim.slotIdx]!.sock as number)
     drawAim(s, aim)
-    opts.onEvent({ type: 'aim', good: aim.good })
+    tell({ type: 'aim', good: aim.good })
   }
 
   // ── Moving pictures ────────────────────────────────────────────────
-  type Anim = { t: number, ms: number, step: (p: number) => void, done: () => void }
+  type Anim = { t: number, ms: number, step: ((p: number) => void) | null, done: () => void }
   const anims = new Set<Anim>()
   const pace = opts.still ? 0.6 : 1
-  function run(ms: number, step: (p: number) => void) {
+  function run(ms: number, step: ((p: number) => void) | null) {
     return new Promise<void>((done) => {
       anims.add({ t: 0, ms: ms * pace, step, done })
-      wake()
+      wake(!!step)
     })
   }
-  const wait = (ms: number) => run(ms, () => {})
+  const wait = (ms: number) => run(ms, null)
 
   async function sailTo(b: Boat, from: Pose, plan: { start: Pose, end: Pose, moved: number, planned: number, stoppedBy: string | null }) {
     const turn = engine.angleDiff(plan.start.h, from.h)
@@ -499,14 +528,13 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
   // ── Turns ──────────────────────────────────────────────────────────
   let busy = false
   let dead = false
-  let round = 0
   function setBusy(v: boolean) {
     busy = v
     hover = null
     ghost.visible = track.visible = false
     if (v) dots.visible = false
     else showAim()
-    opts.onEvent({ type: 'busy', busy: v })
+    tell({ type: 'busy', busy: v })
     wake()
   }
 
@@ -525,7 +553,7 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
           rock(foe, 0, -0.13 * side)
           dropBall(dir)
           if (e.res === 'sunk') {
-            opts.onEvent({ type: 'shot', by, what: 'sunk' })
+            tell({ type: 'shot', by, what: 'sunk' })
             // The shooter keeps the hull.
             await wait(500)
             await take(foe.root, p, 0)
@@ -533,12 +561,12 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
             const ship = foe === you ? mine()! : theirs()!
             const lay = engine.fittingLayout(ship), kind = lay[e.lost]!.kind
             const role = `${kind}:${lay.slice(0, e.lost).filter(f => f.kind === kind).length}`
-            opts.onEvent({ type: 'shot', by, what: e.res === 'dead' ? 'dead' : kind as 'mast' | 'cargo' })
+            tell({ type: 'shot', by, what: e.res === 'dead' ? 'dead' : kind as 'mast' | 'cargo' })
             await loseFitting(foe, role, dir, p)
           }
         } else {
           const what = e.kind === 'terrain' ? G.terrain.reduce((n, t) => (Math.hypot(t.x - e.x, t.y - e.y) < Math.hypot(n.x - e.x, n.y - e.y) ? t : n)).type : 'miss'
-          opts.onEvent({ type: 'shot', by, what: what as 'miss' })
+          tell({ type: 'shot', by, what: what as 'miss' })
           if (e.kind === 'terrain') await dropBall(dir)
           else await wait(200)
         }
@@ -546,66 +574,163 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
     }
   }
 
-  /** Your turn is one action and the sail forward. Then the Corsair has theirs. */
-  async function turn(a: Record<string, unknown>) {
+  /** Your turn is one action and the sail forward. Then the Corsair has theirs. With no action given, the white ship's captain picks one. */
+  async function turn(a?: Record<string, unknown>) {
     if (busy || dead || G.phase !== 'play') return
-    const r = round
     setBusy(true)
-    await play(YOU, a)
-    // A ship that fires still clicks forward.
-    const s = mine()
-    if (s && G.phase === 'play' && s.stage === 'click') await play(YOU, { t: 'move', ship: s.id, h: s.h, clicks: 1 })
+    if (a) {
+      await play(YOU, a)
+      // A ship that fires still clicks forward.
+      const s = mine()
+      if (s && G.phase === 'play' && s.stage === 'click') await play(YOU, { t: 'move', ship: s.id, h: s.h, clicks: 1 })
+      if (G.phase === 'play') engine.act(YOU, { t: 'endTurn' })
+    } else await captain(YOU, 0.3)
     if (G.phase === 'play' && !dead) {
-      engine.act(YOU, { t: 'endTurn' })
-      await wait(260)
-      await theirTurn()
+      await wait(a ? 260 : 700 + Math.random() * 500)
+      // The web game's captain rarely misses at this range. This one passes up
+      // a chance now and then, so most people win.
+      await captain(THEM, 0.5)
     }
-    if (dead || r !== round) return
+    if (dead) return
+    if (quiet && !auto) return handOver()
     if ((G.phase as string) === 'over') {
       setBusy(false)
-      opts.onEvent({ type: 'over', won: G.winner === YOU })
+      tell({ type: 'over', won: G.winner === YOU })
     } else {
       ballMesh.visible = false // picked up at the end of the turn
       setBusy(false)
     }
   }
 
-  async function theirTurn() {
-    const s = theirs()
+  /** The web game's captain plays a ship's turn, passing up `skip` of the shots. */
+  async function captain(p: number, skip: number) {
+    const s = p === YOU ? mine() : theirs()
     if (!s) return
-    // They came to fight, so they leave your island alone.
+    // They came to fight, so they leave the island alone.
     s.touchPrev = []
     ballMesh.visible = false
     let a = engine.aiShipTurn(s, {})
-    // The web game's captain rarely misses at this range. This one misses a
-    // chance now and then, so most people win.
-    if (a.t === 'fire' && Math.random() < 0.5) a = engine.isDead(s) ? { t: 'pass', ship: s.id } : engine.aiSailOn(s, {})
+    if (a.t === 'fire' && Math.random() < skip) a = engine.isDead(s) ? { t: 'pass', ship: s.id } : engine.aiSailOn(s, {})
     if (a.t === 'fire') {
-      putGun(them, engine.shipSlots(s)[a.slot as number]!.sock as number)
+      putGun(boatOf(s), engine.shipSlots(s)[a.slot as number]!.sock as number)
+      if (p === YOU) drawAim(s, { slotIdx: a.slot as number, elev: a.elev as 'flat', good: true })
       wake()
-      await wait(240)
+      await wait(p === YOU ? 650 : 240)
+      dots.visible = false
     }
-    await play(THEM, a)
-    if (G.phase === 'play' && s.stage === 'click' && !dead) await play(THEM, engine.aiSailOn(s, {}))
-    if (G.phase === 'play') engine.act(THEM, { t: 'endTurn' })
+    await play(p, a)
+    if (G.phase === 'play' && s.stage === 'click' && !dead) await play(p, engine.aiSailOn(s, {}))
+    if (G.phase === 'play') engine.act(p, { t: 'endTurn' })
   }
 
+  // ── Playing by themselves ──────────────────────────────────────────
+  let loop = 0
+  async function playAlone() {
+    const id = ++loop
+    const on = () => auto && id === loop && !dead
+    let turns = 0
+    while (on()) {
+      if (G.phase !== 'play' || turns > 16) {
+        await wait(1500)
+        if (!on()) return
+        await deal(true)
+        turns = 0
+      }
+      await wait(900 + Math.random() * 900)
+      if (!on()) return
+      await turn()
+      turns++
+    }
+  }
+
+  /** Fade the ships out, set the table again and fade them in. */
+  async function deal(anywhere: boolean) {
+    setBusy(true)
+    await run(350, (p) => { canvas.style.opacity = String(1 - p) })
+    lay(anywhere)
+    await run(450, (p) => { canvas.style.opacity = String(p) })
+    canvas.style.opacity = ''
+    if (dead) return
+    if (quiet && !auto) return handOver()
+    setBusy(false)
+  }
+
+  /** The visitor joins in, and `what` is what they did. The turn under way hurries to its end first. */
+  function join(what: () => void, spot?: { x: number, y: number }) {
+    if (!auto) return
+    auto = held = false
+    loop++
+    next = what
+    opts.onEvent({ type: 'auto', auto: false })
+    if (spot) {
+      mark.position.set(spot.x * MM, 0.7, spot.y * MM)
+      mark.visible = true
+    }
+    if (!busy) return void handOver()
+    hurry = true
+    opts.onEvent({ type: 'busy', busy: true })
+    wake()
+  }
+
+  async function handOver() {
+    // Nobody wants a ship that's losing: they get a fresh pair.
+    const s = mine(), foe = theirs()
+    if (G.phase !== 'play' || !s || !foe || engine.isDead(s) || s.fit < foe.fit) {
+      busy = true
+      hurry = true
+      await run(350, (p) => { canvas.style.opacity = String(1 - p) })
+      lay(false)
+      await run(450, (p) => { canvas.style.opacity = String(p) })
+      canvas.style.opacity = ''
+      if (dead) return
+    }
+    ballMesh.visible = mark.visible = false
+    hurry = quiet = false
+    setBusy(false)
+    const n = next
+    next = null
+    n?.()
+  }
+
+  // Left alone for a while, they go back to playing by themselves.
+  const LONG = 45000
+  let lastTouch = performance.now()
+  const touched = () => { lastTouch = performance.now() }
+  const watch = setInterval(() => {
+    if (!opts.auto || auto || dead) return
+    if (busy || !seen || document.hidden) return touched()
+    if (performance.now() - lastTouch < LONG) return
+    showCourse(null)
+    auto = quiet = true
+    ballMesh.visible = dots.visible = false
+    opts.onEvent({ type: 'auto', auto: true })
+    wake()
+    playAlone()
+  }, 3000)
+
   function fire() {
+    touched()
+    if (auto) return join(fire)
     const s = mine()
     if (!s || !aim) return
     turn({ t: 'fire', ship: s.id, source: 'ship', slot: aim.slotIdx, elev: aim.elev })
   }
 
-  function reset() {
-    round++
+  function lay(anywhere: boolean) {
     restore()
-    newTable()
+    newTable(anywhere)
     ballMesh.visible = false
     putBoat(you, mine()!)
     putBoat(them, theirs()!)
     putGun(them, engine.shipSlots(theirs()!)[bestAim(theirs()!, mine()).slotIdx]!.sock as number)
+    putGun(you, engine.shipSlots(mine()!)[bestAim(mine()!).slotIdx]!.sock as number)
+  }
+
+  function reset() {
+    touched()
+    lay(false)
     setBusy(false)
-    opts.onEvent({ type: 'reset' })
+    tell({ type: 'reset' })
   }
 
   // ── Steering ───────────────────────────────────────────────────────
@@ -621,13 +746,19 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
   }
   const onThem = () => !!theirs() && ray.intersectObject(them.root, true).length > 0
 
-  /** The course that takes your ship toward the point under the pointer. */
-  function courseTo(): Course | null {
-    const s = mine(), p = ray.ray.intersectPlane(ground, V)
-    if (!s || !p || engine.isDead(s)) return null
+  /** The point of the table under the pointer. Off to the side of it is the page, not the sea. */
+  function seaPoint() {
+    const p = ray.ray.intersectPlane(ground, V)
+    if (!p) return null
     const x = p.x / MM, y = p.z / MM
-    // Off to the side of the table is the page, not the sea.
-    if (x < -3 || y < -6 || x > L.w + 6 || y > L.h + 4) return null
+    return x < -3 || y < -6 || x > L.w + 6 || y > L.h + 4 ? null : { x, y }
+  }
+
+  /** The course that takes your ship toward a point. */
+  function courseTo(at = seaPoint()): Course | null {
+    const s = mine()
+    if (!s || !at || engine.isDead(s)) return null
+    const { x, y } = at
     const d = Math.hypot(x - s.x, y - s.y)
     if (d < 2.5) return null
     return { h: engine.headingTo(x - s.x, y - s.y), clicks: clamp(Math.round(d / engine.CLICK_LEN), 1, s.moveCount) }
@@ -637,6 +768,7 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
     hover = c
     const s = mine()
     if (!c || !s || busy) {
+      hoverGood = false
       if (ghost.visible) { ghost.visible = track.visible = false; if (!busy && s) drawAim(s, aim); wake() }
       return
     }
@@ -722,46 +854,64 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
 
   // ── Frames ─────────────────────────────────────────────────────────
   let raf = 0, last = 0, seen = true
-  let slow = 0
+  let slow = 0, drawn = 0
+  let dirty = true
   function draw() {
+    dirty = false
     placeCamera(lean.x * deg(3), deg(L.pitch) + lean.y * deg(1.6))
     renderer.render(scene, camera)
   }
-  function wake() {
+  function wake(change = true) {
+    dirty ||= change
     if (raf || dead || !seen || document.hidden || !canvas.isConnected) return
     last = 0
     raf = requestAnimationFrame(tick)
   }
   function tick(now: number) {
     raf = 0
+    if (!seen || document.hidden) return
     const dt = last ? Math.min(60, now - last) : 16
     // Twenty frames in a row over 40 ms: draw fewer pixels.
     slow = last && now - last > 40 ? slow + 1 : 0
     if (slow > 20 && renderer.getPixelRatio() > 1) {
       slow = 0
       renderer.setPixelRatio(1)
+    } else if (slow > 60 && auto && !held) {
+      // Still too much for this device, so it stops until someone wants to play.
+      slow = 0
+      held = true
+      opts.onEvent({ type: 'tooSlow' })
     }
     last = now
-    for (const a of [...anims]) {
-      a.t += dt
-      const p = Math.min(1, a.t / a.ms)
-      a.step(p)
-      if (p >= 1) { anims.delete(a); a.done() }
+    if (!held) {
+      const gone = dt * (hurry ? 5 : quiet ? 0.85 : 1)
+      for (const a of [...anims]) {
+        a.t += gone
+        const p = Math.min(1, a.t / a.ms)
+        if (a.step) { a.step(p); dirty = true }
+        if (p >= 1) { anims.delete(a); a.done() }
+      }
     }
     const k = 1 - Math.exp(-dt / 130)
     lean.x += (lean.tx - lean.x) * k
     lean.y += (lean.ty - lean.y) * k
-    draw()
-    const moving = anims.size > 0 || Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002
+    const leaning = Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > 0.002
+    // While it plays itself a phone draws 30 frames a second, to save its battery.
+    if ((dirty || leaning) && !(auto && isCoarse() && now - drawn < 28)) {
+      drawn = now
+      draw()
+    }
+    const moving = dirty || leaning || (!held && anims.size > 0)
     // Finishing one step starts the next in a microtask, so look again after it.
     if (moving) raf = requestAnimationFrame(tick)
-    else Promise.resolve().then(() => Promise.resolve()).then(() => { if (anims.size) { if (!raf && seen && !document.hidden) raf = requestAnimationFrame(tick) } })
+    else Promise.resolve().then(() => Promise.resolve()).then(() => { if (dirty || (!held && anims.size)) { if (!raf && seen && !document.hidden) raf = requestAnimationFrame(tick) } })
   }
 
   // ── Hands on ───────────────────────────────────────────────────────
   let pending: PointerEvent | null = null
   function onMove(e: PointerEvent) {
     if (e.pointerType !== 'mouse') return
+    touched()
     if (!opts.still) {
       const r = canvas.getBoundingClientRect()
       lean.tx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1)
@@ -771,8 +921,10 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
       requestAnimationFrame(() => {
         const ev = pending
         pending = null
-        if (!ev || dead || busy || G.phase !== 'play') return
+        if (!ev || dead) return
         aimRay(ev)
+        if (auto) { host.style.cursor = seaPoint() || onThem() ? 'pointer' : ''; return }
+        if (busy || G.phase !== 'play') return
         const foe = onThem()
         const c = foe ? null : courseTo()
         host.style.cursor = foe || c ? 'pointer' : ''
@@ -791,6 +943,14 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
   }
   // A click, not a press: on a phone a drag still scrolls the page.
   function onClick(e: MouseEvent) {
+    touched()
+    if (auto) {
+      aimRay(e)
+      if (onThem()) return join(fire)
+      const at = seaPoint()
+      if (at) join(() => { const c = courseTo(at); if (c) sail(c) }, at)
+      return
+    }
     if (busy || G.phase !== 'play') return
     aimRay(e)
     if (onThem()) return fire()
@@ -799,12 +959,19 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
   }
   /** Turn the course being set by `by` (a key press). */
   function steer(by: number) {
+    touched()
+    if (auto) return join(() => steer(by))
+    // Keys pressed before the ship is theirs all count.
+    if (next) { const n = next; next = () => { n(); steer(by) }; return }
     const s = mine()
     if (!s || busy || G.phase !== 'play' || engine.isDead(s)) return
     const h = (hover?.h ?? s.h) + by
     showCourse({ h, clicks: s.moveCount })
   }
   function go() {
+    touched()
+    if (auto) return join(go)
+    if (next) { const n = next; next = () => { n(); go() }; return }
     const s = mine()
     if (s && !busy && G.phase === 'play') sail(hover ?? { h: s.h, clicks: s.moveCount })
   }
@@ -823,20 +990,29 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
   reset()
   resize()
   // Shaders build on the side, so the page doesn't stutter as it starts.
-  dots.visible = ghost.visible = track.visible = ballMesh.visible = true
+  dots.visible = ghost.visible = track.visible = mark.visible = ballMesh.visible = true
   await renderer.compileAsync(scene, camera)
-  ghost.visible = track.visible = ballMesh.visible = false
+  ghost.visible = track.visible = mark.visible = ballMesh.visible = false
   showAim()
   draw()
   host.appendChild(canvas)
+  if (auto) playAlone()
 
   return {
     fire, reset, steer, go,
+    /** Stop or carry on the self-playing. */
+    hold(v: boolean) {
+      if (!auto) return
+      held = v
+      slow = 0
+      wake()
+    },
     /** For scripts that film or test it. */
-    state: () => ({ busy, over: G.phase === 'over', won: G.winner === YOU, good: !!aim?.good, hoverGood }),
+    state: () => ({ auto, held, fit: [mine()?.fit ?? 0, theirs()?.fit ?? 0], busy, over: G.phase === 'over', won: G.winner === YOU, good: !!aim?.good, hoverGood }),
     aim(by: number, clicks = 3) { const s = mine(); if (s) showCourse({ h: s.h + by, clicks }) },
     /** The still picture shown before this loads (scripts/site/hero_poster.mjs): the box alone, on nothing. */
     picture(w: number, h: number) {
+      lay(false)
       clothMesh.visible = dots.visible = false
       renderer.setPixelRatio(1)
       renderer.setSize(w, h, false)
@@ -852,6 +1028,7 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
     destroy() {
       dead = true
       cancelAnimationFrame(raf)
+      clearInterval(watch)
       anims.clear()
       sizes.disconnect()
       sight.disconnect()

@@ -24,9 +24,12 @@ hero:
   # game's rules, so check these words when the rules change.
   game:
     alt: A white Queen's Fleet frigate and a black Corsair sloop facing off on a blue sea cloth, with an island, a rock and a reef around them.
-    label: A small game. Left and right arrows turn your ship, Enter sails it, and Space fires.
-    hint: You're the white ship. Click the sea to sail, or fire when your guns line up.
-    hintTouch: You're the white ship. Tap the sea to sail, or fire when your guns line up.
+    label: A small game that plays itself until you join in. Left and right arrows turn your ship, Enter sails it, and Space fires.
+    hint: Take the white ship. Click the sea to sail, or fire when your guns line up.
+    hintTouch: Take the white ship. Tap the sea to sail, or fire when your guns line up.
+    yours: You have the white ship.
+    pause: Pause
+    resume: Resume
     noShot: Nothing lines up. Sail so your side faces them.
     fire: Fire
     play: Play

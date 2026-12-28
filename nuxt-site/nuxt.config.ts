@@ -10,7 +10,7 @@ const ENGINE_ID = 'virtual:cnc-engine'
 const ENGINE_FILES = ['constants.js', 'geometry.js', 'state.js', 'rules.js', 'brain.js']
   .map(f => fileURLToPath(new URL(`./public/game/${f}`, import.meta.url)))
 const ENGINE_EXPORTS = ['CLICK_LEN', 'TERRAIN_DEFS', 'FACTION_DEFS', 'newGame', 'beginTurn', 'act', 'isDead', 'pivotFor', 'pivotPose', 'planMove', 'fittingLayout',
-  'shipSlots', 'slotWorld', 'aimedShot', 'traceShot', 'shotPath', 'pathAt', 'angleDiff', 'headingTo', 'aiBestShot', 'aiShipTurn', 'aiSailOn']
+  'shipSlots', 'slotWorld', 'aimedShot', 'traceShot', 'shotPath', 'pathAt', 'angleDiff', 'headingTo', 'poseGap', 'aiBestShot', 'aiShipTurn', 'aiSailOn']
 
 export default defineNuxtConfig({
   modules: ['@nuxt/fonts', '@nuxt/content'],
