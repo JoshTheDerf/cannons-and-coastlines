@@ -130,7 +130,7 @@ Islands sit between the fleets. Capture one by planting your flag on it and it w
 
 = Setup
 
-+ *Build your fleet.* Claim a faction's ships, flags, cannons, and cannonballs. Place your faction card in front of you. (Bonus: Design your own paper flags!)
++ *Build your fleet.* Claim a faction's ships, flags, cannons, and cannonballs. Place your faction card in front of you. (Bonus: Design your own flags!)
 
 + *Choose a table.* A *6 ft round* or a *6 or 8 ft folding table* works well.
 
@@ -469,7 +469,7 @@ Every printed piece in the base set, with what it does and recommended print col
     [Faction or alliance color. Queen's Fleet ships shown in *blue-grey*; Corsairs in *black*.]),
 
   ..part-row("mast", "Mast",
-    [A removable *fitting* that plugs into the deck, with the flag holder built into the top: slide a paper flag of any design into the slot. Print horizontally.],
+    [A removable *fitting* that plugs into the deck, with a slot in the top for a printed flag. Print horizontally.],
     [*Wood/Brown or Black*]),
 
   ..part-row("mast-short", "Short Mast",

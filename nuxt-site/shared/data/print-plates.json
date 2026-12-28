@@ -44,7 +44,7 @@
    ],
    "plates": 1,
    "objects": 12,
-   "hash": "56a9da95bd0aba17"
+   "hash": "2986e15ba419a3cc"
   },
   {
    "fleet": "queens-fleet",
@@ -85,6 +85,26 @@
    "plates": 1,
    "objects": 3,
    "hash": "d6841fbf1255a5dc"
+  },
+  {
+   "fleet": "queens-fleet",
+   "file": "flag-card-1.3mf",
+   "set": "base-set",
+   "paid": false,
+   "own": false,
+   "color": "Gold",
+   "label": "Gold",
+   "swatch": "#D4AF37",
+   "parts": [
+    {
+     "part": "Flag card",
+     "qty": 1,
+     "supports": false
+    }
+   ],
+   "plates": 1,
+   "objects": 1,
+   "hash": "7005eaa6547d7dd2"
   },
   {
    "fleet": "queens-fleet",
@@ -154,7 +174,7 @@
    ],
    "plates": 1,
    "objects": 15,
-   "hash": "7a4eea1198237575"
+   "hash": "8d9b53910ce04c08"
   },
   {
    "fleet": "corsairs",
@@ -198,7 +218,7 @@
   },
   {
    "fleet": "corsairs",
-   "file": "cannon-4.3mf",
+   "file": "flag-card-1-cannon-4.3mf",
    "set": "base-set",
    "paid": false,
    "own": false,
@@ -207,14 +227,19 @@
    "swatch": "#1E1E1E",
    "parts": [
     {
+     "part": "Flag card",
+     "qty": 1,
+     "supports": false
+    },
+    {
      "part": "Cannon",
      "qty": 4,
      "supports": false
     }
    ],
    "plates": 1,
-   "objects": 4,
-   "hash": "051b32455fd0a622"
+   "objects": 5,
+   "hash": "db3e06a926ec563c"
   },
   {
    "fleet": "corsairs",
@@ -299,7 +324,7 @@
    ],
    "plates": 1,
    "objects": 9,
-   "hash": "541add06fafb22ce"
+   "hash": "20536ecb02a7405b"
   },
   {
    "fleet": "treasure-fleet",
@@ -424,7 +449,7 @@
    ],
    "plates": 1,
    "objects": 12,
-   "hash": "dea75728bce281a2"
+   "hash": "3d53ea0031390490"
   },
   {
    "fleet": "stone-fleet",
@@ -769,7 +794,7 @@
    ],
    "plates": 1,
    "objects": 10,
-   "hash": "65c4745e944e8a96"
+   "hash": "05f0a275034c3400"
   },
   {
    "fleet": "islanders",
@@ -864,7 +889,7 @@
    ],
    "plates": 1,
    "objects": 52,
-   "hash": "624ab217113c1d7f"
+   "hash": "b3962a43a4f8a6bf"
   },
   {
    "fleet": "all-fleets",
@@ -908,6 +933,26 @@
   },
   {
    "fleet": "all-fleets",
+   "file": "all-fleets-flag-card.3mf",
+   "set": "base-set",
+   "paid": false,
+   "own": true,
+   "color": "Gold",
+   "label": "Gold",
+   "swatch": "#D4AF37",
+   "parts": [
+    {
+     "part": "Flag card",
+     "qty": 1,
+     "supports": false
+    }
+   ],
+   "plates": 1,
+   "objects": 1,
+   "hash": "32c18f171dbdb252"
+  },
+  {
+   "fleet": "all-fleets",
    "file": "all-fleets-cannon.3mf",
    "set": "base-set",
    "paid": false,
@@ -920,11 +965,16 @@
      "part": "Cannon",
      "qty": 28,
      "supports": false
+    },
+    {
+     "part": "Flag card",
+     "qty": 1,
+     "supports": false
     }
    ],
    "plates": 1,
-   "objects": 28,
-   "hash": "96b2f426232b91b4"
+   "objects": 29,
+   "hash": "fa03ae3d1cd3adc0"
   },
   {
    "fleet": "all-fleets",
@@ -1004,7 +1054,27 @@
    ],
    "plates": 1,
    "objects": 2,
-   "hash": "7a3649abb6709ba8"
+   "hash": "3d23078ef5f9d3d6"
+  },
+  {
+   "fleet": "general",
+   "file": "blank-flag-card-1.3mf",
+   "set": "base-set",
+   "paid": false,
+   "own": true,
+   "color": "Your fleet's color",
+   "label": "Your fleet's color",
+   "swatch": "#C8C8C8",
+   "parts": [
+    {
+     "part": "Blank flag card",
+     "qty": 1,
+     "supports": false
+    }
+   ],
+   "plates": 1,
+   "objects": 1,
+   "hash": "6ccde50d0f1387ca"
   },
   {
    "fleet": "general",

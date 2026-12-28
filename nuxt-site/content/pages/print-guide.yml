@@ -49,6 +49,9 @@ settings:
 colors:
   rows:
     - { id: masts, part: Masts, color: Brown }
+    - { id: flags-queens, part: Queen's Fleet flags, color: Gold }
+    - { id: flags-corsairs, part: Corsairs flags, color: Black }
+    - { id: flags, part: Blank flags, color: Your fleet's color }
     - { id: cargo, part: Cargo and barrels, color: Brown }
     - { id: sails, part: Sails, color: White }
     - { id: industry, part: Industry turrets and smokestacks, color: Rust brown or steel blue }

@@ -12,7 +12,7 @@ OrcaSlicer project 3MF: OrcaSlicer's CLI auto-orients the parts and arranges
 them over as many 256 x 256 plates (Elegoo Centauri Carbon) as they need, with
 scripts/print/presets/main.json (0.16 mm layers) plus Z contouring on. The
 parts the list marks `supports` get supports as a per-object setting, so only
-they do.
+they do. A part with a `layer` gets that layer height the same way.
 
 The CLI writes a separate copy of the mesh for every copy of a part. The 3MF is
 rewritten so each file's mesh is stored once and every copy points at it (the
@@ -161,7 +161,7 @@ def groups():
             for fname, n in zip(files, split):
                 src = os.path.join(BASE_DIR if free else os.path.join(PAID_ROOT, set_id), fname)
                 g["items"].append({"file": fname, "src": src, "count": n, "supports": bool(p.get("supports")),
-                                   "own": own or not free})
+                                   "own": own or not free, **({"layer": p["layer"]} if p.get("layer") else {})})
             if not free:
                 g["paid"] = True
         for g in out.values():
@@ -342,6 +342,7 @@ def rewrite(src, dest, group, diff):
         plates.append(insts)
 
     supports = {it["file"] for it in group["items"] if it["supports"]}
+    layers = {it["file"]: it["layer"] for it in group["items"] if it.get("layer")}
     # Every copy stays its own object (Orca's Z contouring refuses an object
     # with several instances), but they all point at one stored mesh.
     mesh_path = {}  # source file -> (path in the new 3MF, mesh object id there)
@@ -365,6 +366,8 @@ def rewrite(src, dest, group, diff):
                    f'   </components>\n  </object>')
         pm = "\n".join(f'      <metadata key="{esc(key)}" value="{esc(v)}"/>' for key, v in parts_meta[oid].items())
         extra = '\n    <metadata key="enable_support" value="1"/>' if name in supports else ""
+        if name in layers:
+            extra += f'\n    <metadata key="layer_height" value="{layers[name]}"/>'
         mcfg.append(f'  <object id="{2 * n}">\n    <metadata key="name" value="{esc(name)}"/>\n'
                     f'    <metadata key="extruder" value="1"/>{extra}\n'
                     f'    <part id="{mesh_id}" subtype="normal_part">\n{pm}\n    </part>\n  </object>')
@@ -491,7 +494,7 @@ def main():
             h = hashlib.sha256(json.dumps({
                 "format": FORMAT, "preset": preset_hash, "machine": MACHINE, "filament": FILAMENT,
                 "entry": {k: v for k, v in entry.items() if k != "fleet"}, "title": g["title"],
-                "items": [[it["file"], it["count"], it["supports"], sha(it["src"])] for it in g["items"]],
+                "items": [[it["file"], it["count"], it["supports"], sha(it["src"]), *([it["layer"]] if it.get("layer") else [])] for it in g["items"]],
             }, sort_keys=True).encode()).hexdigest()[:16]
             if fname in done:
                 entry.update(done[fname])

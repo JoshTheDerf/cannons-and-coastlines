@@ -31,6 +31,8 @@
 #             for a fleet with `matchRigging` in print-guide.yml.
 #   base      the file comes from the free base set, not this fleet's zip.
 #   supports  print with supports (default off).
+#   layer     a layer height for this part in the plates, when it isn't the
+#             0.16 mm in print-guide.yml. Say so in the note too.
 #   files     the real file names, when `file` is a label for several.
 #   render    image stem under assets/images/renders/, when it isn't the
 #             file's own name.
@@ -84,6 +86,7 @@ fleets:
         - { part: Sail, file: sail.stl, each: 2, color: sails, base: true }
         - { part: Cargo, file: cargo.stl, each: 2, color: cargo, base: true }
         - { part: Movement wheel, file: movement-wheel.stl, each: 1, color: wheels, base: true }
+        - { part: Flag card, file: flag-card-queens-fleet.stl, qty: 1, color: flags-queens, base: true, layer: 0.2, note: Has 6. Use 0.2 mm layers. }
         - { part: Cannon, file: cannon.stl, qty: 4, color: cannons, base: true }
         - { part: Cannonball, file: cannonball.stl, qty: 10, color: cannonballs, base: true }
 
@@ -98,6 +101,7 @@ fleets:
         - { part: Torn sail, file: sail-damaged.stl, each: 2, color: sails, base: true, note: Or sail.stl. }
         - { part: Cargo, file: cargo.stl, each: 1, color: cargo, base: true }
         - { part: Movement wheel, file: movement-wheel.stl, each: 1, color: wheels, base: true }
+        - { part: Flag card, file: flag-card-corsairs.stl, qty: 1, color: flags-corsairs, base: true, layer: 0.2, note: Has 6. Use 0.2 mm layers. }
         - { part: Cannon, file: cannon.stl, qty: 4, color: cannons, base: true }
         - { part: Cannonball, file: cannonball.stl, qty: 10, color: cannonballs, base: true }
 
@@ -185,7 +189,8 @@ general:
         color: coins
         note: 5 Brace for Impact, 2 Full Sail, 2 Evasive Maneuvers, 5 Skilled Gunner, 4 Repair Crew, 2 Boarding Party.
       - { part: Island, file: island.stl, qty: 1–2, color: islands, note: Or island-topper.stl on a box or a mug. }
-      - { part: Short mast, file: mast-short.stl, qty: 1–2, color: masts, note: One per island, for its flag. }
+      - { part: Short mast, file: mast-short.stl, qty: 1–2, color: masts, note: 'One per island, for its flag.' }
+      - { part: Blank flag card, file: flag-card-blank.stl, qty: 0–1, color: flags, layer: 0.2, note: For any other fleet. Use 0.2 mm layers. }
   perTable:
     title: Per table
     parts:
@@ -202,7 +207,7 @@ general:
 
 # Other base-set files no row above counts. The zip check
 # (print_guide.py check) accepts them without a warning.
-extras: [island-topper.stl]
+extras: [island-topper.stl, mast-card.stl, mast-paper-flag.stl, mast-short-paper-flag.stl]
 
 # What a game needs besides the prints. On /print-guide and the lists that
 # include the base set (its PDF and the bundle's). An add-on fleet's list
@@ -210,8 +215,9 @@ extras: [island-topper.stl]
 kit:
   title: Also needed
   body: >-
-    Each player needs their faction card, some paper flags for the masts and
-    a cloth bag for the coins.
+    Each player needs their faction card and a cloth bag for the coins. For
+    paper flags, print mast-paper-flag.stl and mast-short-paper-flag.stl as
+    the masts, since paper is loose in the others.
 
 # Printing and assembly, in order. A step with `needs` only shows on a list
 # that has one of those files.
@@ -221,8 +227,10 @@ steps:
     - text: Print the fit test (ship-tolerance-test.stl in the base set) first. If a peg is loose, scale it up 0.5 to 1% in your slicer. If it's tight, sand it a bit. If it won't go in at all, your nozzle is probably too close to the bed.
     - text: Print a spare cannon or two. The arm loses tension after a few hundred shots.
     - text: Stretch a 10 mm rubber band or silicone cable tie around each wheel's rim and push the wheel into the slot under the stern. It should be snug but still spin, and it stays in.
+    - text: Press the flags out of their card and trim off the tabs. (mast-card.stl is 8 masts to press out.)
+      needs: [flag-card-queens-fleet.stl, flag-card-corsairs.stl]
     - text: Plug the fittings into the deck.
-    - text: Slide the sails down over the masts, and a paper flag into the slot at the top of a mast.
+    - text: Slide the sails down over the masts, and a flag into the slot at the top of a mast.
       needs: [sail.stl, sail-damaged.stl, sail-treasure-fleet.stl, sail-stone-fleet.stl, sail-islanders.stl]
     - text: Plug a short mast into each island for its flag.
       needs: [island.stl]

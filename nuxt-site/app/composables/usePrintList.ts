@@ -38,7 +38,7 @@ export const printListPath = (setId: string) => setId === BASE_SET_ID ? '/print-
 
 const SLICER = 'https://cubbycad.com/slicer/'
 const RENDER_VERSION: Record<string, string> = {
-  'mast': '?v=0.5', 'cannon': '?v=0.5', 'cargo': '?v=0.5', 'movement-wheel': '?v=0.5',
+  'mast': '?v=2', 'mast-short': '?v=2', 'cannon': '?v=0.5', 'cargo': '?v=0.5', 'movement-wheel': '?v=0.5',
   'ship-queens-fleet': '?v=0.5', 'ship-corsair': '?v=0.5', 'ship-shadow-fleet': '?v=2',
   'cannonball': '?v=3', 'rock1': '?v=2', 'reef': '?v=2', 'sail-damaged': '?v=2',
   'sail-stone-fleet': '?v=2', 'sail-islanders': '?v=2'
