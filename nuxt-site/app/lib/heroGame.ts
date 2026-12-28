@@ -232,12 +232,12 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
   }
 
   // ── The ball ───────────────────────────────────────────────────────
-  // It is a cone with the tip cut off, and it flies tip first (+Z here).
+  // It flies flat face first, with the cone behind (+Z is forward here).
   const ballMesh = (() => {
     const g = ballGeom.clone()
     g.computeBoundingBox()
     const c = g.boundingBox!.getCenter(new THREE.Vector3())
-    g.translate(-c.x, -c.y, -c.z)
+    g.translate(-c.x, -c.y, -c.z).rotateY(Math.PI)
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#7ee04a', roughness: 0.4, emissive: '#2c6a10', emissiveIntensity: 0.5 }))
     m.castShadow = true
     m.visible = false
@@ -1009,6 +1009,11 @@ export async function createHeroGame(host: HTMLElement, opts: HeroOptions) {
     },
     /** For scripts that film or test it. */
     state: () => ({ auto, held, fit: [mine()?.fit ?? 0, theirs()?.fit ?? 0], busy, over: G.phase === 'over', won: G.winner === YOU, good: !!aim?.good, hoverGood }),
+    ballAt() {
+      if (!ballMesh.visible) return null
+      const r = canvas.getBoundingClientRect(), p = ballMesh.position.clone().project(camera)
+      return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }
+    },
     aim(by: number, clicks = 3) { const s = mine(); if (s) showCourse({ h: s.h + by, clicks }) },
     /** The still picture shown before this loads (scripts/site/hero_poster.mjs): the box alone, on nothing. */
     picture(w: number, h: number) {
