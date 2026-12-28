@@ -5,14 +5,13 @@
 The flag is drawn flat, then waved. It narrows where it meets the mast, so its top edge ends level with the mast's.
 """
 import sys
-import numpy as np, shapely, yaml
-from pathlib import Path
+import numpy as np, shapely
 from shapely import affinity
 from shapely.geometry import MultiPolygon, Polygon, box
 from shapely.ops import unary_union
 import flags
 
-K = yaml.safe_load((Path(__file__).parent / 'cards.yml').read_text())['flag_test']
+K = flags.CFG['flags']
 THICK = K['layers'] * K['layer']
 H, DF, BEHIND = K['height'], K['flag_slot'], K['behind']
 FW, MW = K['mast'] + K['loose'], THICK + K['loose']            # how wide the slots in the flag and the mast are
@@ -45,10 +44,13 @@ def flag(fleet):
     w=wave(); d=lambda g,l=.35: shapely.transform(shapely.segmentize(g,l),w); body=d(flat()).buffer(0)
     body=body.difference(box(-FW/2,-H-3,FW/2,-H+DF))
     foot=box(FW/2-.1,-H-2,5,-H+1.2); body=body.difference(foot).union(body.intersection(box(FW/2,-H-4,9,-H+3)).buffer(-.7).buffer(.7).intersection(foot))
-    f=flags.CFG['flags']['fleets'][fleet]; e=flags.emblem(f['emblem']); cx,cy,tall=SHAPE['em']; q=.2
-    tall*=.92 if f['emblem']!='lion' else 1; e=affinity.translate(affinity.scale(e,tall,tall,origin=(0,0)),cx,cy)
-    if f['emblem']=='lion': e=e.buffer(.09)                # its thin tail needs help at this size
-    e=d(e,.15).buffer(-q).buffer(q).buffer(q).buffer(-q).intersection(body.buffer(-.7))      # nothing thinner than a line, in it or between it
+    f=K['fleets'][fleet]; e=flags.emblem(f['emblem']) if f.get('emblem') else Polygon(); cx,cy,tall=SHAPE['em']; q=.2
+    tall*=f.get('size', .92 if f.get('emblem')!='lion' else 1); cy+=f.get('up',0); e=affinity.translate(affinity.scale(e,tall,tall,origin=(0,0)),cx,cy)
+    if f.get('emblem')=='lion': e=e.buffer(.09)                # its thin tail needs help at this size
+    if f.get('steady'):                                        # a round one looks dented if it bends with the flag, so it only moves
+        at=w(np.array([[cx,cy]]))[0]; e=affinity.translate(shapely.segmentize(e,.15),at[0]-cx,at[1]-cy)
+    else: e=d(e,.15)
+    e=e.buffer(-q).buffer(q).buffer(q).buffer(-q).intersection(body.buffer(-.7))      # nothing thinner than a line, in it or between it
     e=MultiPolygon([p for p in getattr(e,'geoms',[e]) if p.area>.3])
     body=body.buffer(.01); body=max(getattr(body,'geoms',[body]),key=lambda g:g.area)
     return body.simplify(.015),e.simplify(.02)

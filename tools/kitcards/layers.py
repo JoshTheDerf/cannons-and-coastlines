@@ -7,17 +7,18 @@ A patch that touches the layer below on both sides is a bridge. One that touches
 one that touches nowhere is loose.
 """
 import sys, warnings
+from multiprocessing import Pool
 import numpy as np
 from shapely.ops import unary_union
 import stack
 from geo import section
 
 warnings.filterwarnings('ignore')
-L = stack.L
 
 
 def scan(name, levels=2, mode=0):
     cards = [stack.load(c) for c in stack.CFG['towers'].get(name, [name])]
+    L = stack.layer_of(cards[0]['name'])
     parts, _ = stack.tower(cards, levels, list(stack.CFG['filaments']), mode)
     n = round(max(m.bounds[1][2] for _, _, m, _ in parts) / L)
     below, found = None, []
@@ -47,6 +48,7 @@ def scan(name, levels=2, mode=0):
 
 def joined(name):
     """How many separate pieces a card is in, going by what touches what in each layer."""
+    L = stack.layer_of(name)
     parts = [b for _, _, m in stack.load(name)['parts'] for b in m.split(only_watertight=False) if b.volume > 0.05]
     group = list(range(len(parts)))
     top = max(b.bounds[1][2] for b in parts)
@@ -66,8 +68,8 @@ def joined(name):
 
 if __name__ == '__main__':
     if sys.argv[1] == '--joined':
-        for f in sorted((stack.OUT / stack.CFG['rules']).glob('card-*.3mf')):
-            joined(f.stem)
+        with Pool(6) as pool:
+            pool.map(joined, [f.stem for f in sorted((stack.OUT / stack.CFG['rules']).glob('card-*.3mf'))], 1)
         sys.exit()
     for n in sys.argv[1:]:
         scan(n)

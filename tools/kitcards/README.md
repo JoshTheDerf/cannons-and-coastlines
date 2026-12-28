@@ -2,15 +2,21 @@
 
 Turns the existing CubbyCAD parts into cards you press out, and stacks them for the Snapmaker U1. Colors, counts and plates are all in `cards.yml`.
 
-Coins, masts, sails and flags are press-out cards in frames, all one size (`card-press-*`). Crates, barrels, wheels and cannons keep their shapes and stack in tied blocks (`card-block-*`, `card-cannons`, `card-wheels*`). The older cards without frames are still here too.
+Coins, masts, sails and flags are press-out cards in frames (`card-press-*`). Crates, barrels, wheels and cannons keep their shapes and stack in tied blocks (`card-block-*`, `card-cannons`, `card-wheels*`). The older cards without frames are still here too.
 
-The flags are flat pieces that cross the top of a mast in a half-lap, with a slot in each. They're 12 to a card, 6 for each player. `flags` in `cards.yml` has the joint sizes and each fleet's colors, shape and emblem. Only the Queen's Fleet and Corsairs have finished art (from the paper flags), the other five are drafts.
+The flags are waving swallowtails that cross the top of a mast in a half-lap, with a slot in each. A card has 6, one player's islands plus one for a captured ship and a spare. `flags` in `cards.yml` has the joint sizes and each fleet's colors and emblem, and `flag_shape.py` draws them. The joint has been printed and works, so leave those sizes alone. Only the Queen's Fleet and Corsairs have finished art, the other five are drafts.
 
-Print `kit-cards/plates/fit-test-centauri.3mf` first. It's for the Centauri Carbon in any PLA, 10 g and 21 minutes, to check the press-out, the fit and the flick. `fit-test-centauri-sails.3mf` is the sails in PETG. It still has the mast for a paper flag. `test-flags-masts.3mf` is the test card for the waving flags, two tall masts, a short one and four flags at 0.2 mm layers (`flag_shape.py`, `flag_test` in `cards.yml`). The full cards still have the older square flags until that one's been tried. `fit-test-centauri-flags.3mf` is just the older flag joint with three clearances (one hole is 0.05 mm, two is 0.1, three is 0.2). Put the one you like in `loose`. `fit-test.3mf` is for the U1, two levels of everything to check that they peel apart.
+## Printing
 
-Five Queen's Fleet sets are `press-queens-5.3mf` and `guns-5.3mf`.
+The files in `kit-cards/plates` have the printer, filaments and layer height in them already. Leave the stacks where they are, the strip on the right is for the wipe tower.
 
-The files in `kit-cards/plates` have the printer, filaments and 0.28 mm settings in them already. On the U1 the heads are brown, gold and black PLA, then white PETG (`guns-5` is black, then PETG). Leave the stacks where they are, the strip on the right is for the wipe tower.
+- `fit-test.3mf` and `fit-test-flags.3mf` come first on the U1. They're two levels of everything, to check that they peel apart.
+- `press-queens-5.3mf` and `guns-queens-5.3mf` make five Queen's Fleet sets. It takes two plates because the masts, coins, flags and crates print at 0.2 mm layers, and the cannons, wheels and sails at 0.28.
+- Every fleet has its own `press-*-5`. The Corsairs and the Shadow Fleet use `guns-corsairs-5`, the Islanders `guns-islanders-5`, and the rest `guns-5`. The Treasure, Stone and Islander sails aren't on a plate because they're in the paid sets.
+- `press-*` heads are brown, gold and black PLA, then white PETG. `guns-*` is black PLA, then PETG.
+- `card-one-color-*` in `kit-cards/stl` are for a printer with one nozzle: one card, one color, no PETG. The free download has them too.
+
+`fit-test-centauri.3mf` (with the old mast) and `test-flags-masts.3mf` are the two that have been printed so far, on a Centauri Carbon. Everything else has only been checked in CAD and the slicer.
 
 There's a draft of flat chests and barrels that slot together in commit 6d6c4db, in case the solid stacks don't work out.
 
@@ -29,6 +35,6 @@ You can also change the counts of the cards without frames right in CubbyCAD wit
 - `measure.py` - grams, hours, waste and tool changes from a sliced plate
 - `layers.py` - anything printed over air
 - `layers.py --joined` - every card is held together in one piece
-- `fit.py` - masts and coins against the loose parts and every hull, and the flags in the masts
+- `fit.py` - every fleet's flag in the masts, the masts in every hull, and the coins in their slots
 
 `flags.py --trace` reads the lion and skull out of the paper flags' SVGs into `flag-art.json`. `make_cards.py` and `fit.py` read the coin, sail and cannon STLs and the hulls, so the paid sets have to be in the main checkout for `fit.py`.

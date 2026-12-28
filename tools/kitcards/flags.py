@@ -1,4 +1,4 @@
-"""The flags: outlines, emblems and the half-lap that joins them to a mast, all in mm with the hoist at x = 0 and the bottom at y = 0.
+"""The emblems on the flags. The flag itself and its joint are in flag_shape.py.
 
   python3 flags.py --trace      reads the lion and the skull out of the paper flags' SVGs again, into flag-art.json
 
@@ -17,7 +17,6 @@ CFG = yaml.safe_load((HERE / 'cards.yml').read_text())
 ART = HERE / 'flag-art.json'
 SVG = HERE.parents[1] / 'assets/stls/base-set'
 LION = 'm 55.303277,31.605873'
-FINE = 0.42                                                    # nothing thinner than one line
 
 
 def rings(d, n=6):
@@ -81,37 +80,6 @@ def emblem(name):
         rays = [affinity.rotate(Polygon([(-.09, .31), (.09, .31), (0, .5)]), 36 * i, origin=(0, 0)) for i in range(10)]
         return unary_union([ring(.24), *rays])
     raise SystemExit(f'No emblem called {name}')
-
-
-def outline(kind, w, h):
-    return {'square': box(0, 0, w, h),
-            'clipped': Polygon([(0, 0), (w, 0), (w, h * .52), (w * .7, h), (0, h)]),        # the paper lion flag's shape
-            'swallow': Polygon([(0, 0), (w, 0), (w - h * .3, h / 2), (w, h), (0, h)]),
-            'point': Polygon([(0, 0), (w - h * .4, 0), (w, h / 2), (w - h * .4, h), (0, h)]),
-            'slant': Polygon([(0, 0), (w - h * .35, 0), (w, h), (0, h)])}[kind].buffer(-.5).buffer(.5)
-
-
-def joint(loose=None):
-    """Sizes of the half-lap: how wide and deep each slot is."""
-    k, mast = CFG['flags'], CFG['press']['layers'] * CFG['layer']
-    c = k['loose'] if loose is None else loose
-    thick = k['layers'] * CFG['layer']
-    return dict(thick=thick, mast_w=thick + c, mast_d=k['lap'] + CFG['flags']['deeper'] / 2, flag_w=mast + c, flag_d=k['lap'] + CFG['flags']['deeper'] / 2)
-
-
-def flag(fleet, loose=None):
-    """(whole outline with the slot cut out, emblem). A mast goes in the slot, so the field starts past it."""
-    k, f, j = CFG['flags'], CFG['flags']['fleets'][fleet], joint(loose)
-    w, h = k['size']
-    a, b = k['strip'], k['strip'] + j['flag_w']
-    m = k['mouth']
-    slot = unary_union([box(a, -1, b, j['flag_d']), Polygon([(a - m, 0), (a, m), (b, m), (b + m, 0), (b + m, -1), (a - m, -1)])])
-    body = outline(f['shape'], w, h).difference(slot)
-    e = emblem(f['emblem']); tall = f.get('tall', .78) * h
-    e = affinity.translate(affinity.scale(e, tall, tall, origin=(0, 0)), b + (w - b) * f.get('at', .47), h * f.get('up', .5))
-    e = e.buffer(-FINE / 2 * .8).buffer(FINE / 2 * .8).intersection(body.buffer(-.8))    # drops what's too thin to print
-    e = e.buffer(.12).buffer(-.12).simplify(.03)
-    return body, MultiPolygon([p for p in getattr(e, 'geoms', [e]) if p.area > .35])
 
 
 if __name__ == '__main__':

@@ -26,6 +26,11 @@ ONE_SHEET = dict(SLOW, wall_loops=3, top_shell_layers=0, bottom_shell_layers=0, 
                  infill_direction=45, solid_infill_direction=45, sparse_infill_speed=50, minimum_sparse_infill_area=0, only_one_wall_top=0, detect_overhang_wall=0)
 
 
+def layer_of(name):
+    """A card's layer height."""
+    return CFG['flags']['layer'] if name.split('/')[-1].startswith(tuple(CFG['fine'])) else CFG['layer']
+
+
 def by_color(rgb):
     rgb = rgb[:7].lower()
     return min(CFG['filaments'], key=lambda n: sum(abs(int(CFG['filaments'][n]['rgb'][i:i + 2], 16) - int(rgb[i:i + 2], 16)) for i in (1, 3, 5)))
@@ -52,7 +57,7 @@ def load(name, rules=None):
     lo, hi = np.min([m.bounds[0] for *_, m in parts], 0), np.max([m.bounds[1] for *_, m in parts], 0)
     for *_, m in parts:
         m.apply_translation((-lo[0], -lo[1], -lo[2]))
-    return dict(name=name, parts=parts, size=hi - lo, layers=round((hi - lo)[2] / L))
+    return dict(name=name, parts=parts, size=hi - lo, layers=round((hi - lo)[2] / layer_of(name)))
 
 
 def slab(m, z):
@@ -175,6 +180,7 @@ def tower(cards, levels, heads, slats=0):
     """One stack at the origin as [(part, head, mesh, settings)], and the volume of what's between the levels by filament.
     cards is one card, or several that repeat bottom to top."""
     walls, parts, between_, z, n = CFG['walls'], [], {}, 0, 0
+    L = layer_of(cards[0]['name'])
     made = {}
     for i in range(levels):
         for card in cards:
@@ -188,7 +194,7 @@ def tower(cards, levels, heads, slats=0):
                     rim = g.difference(g.buffer(-3 * 0.42)).area
                     how = dict(ONE_SHEET, sparse_infill_density=CFG['sheet']['fill']) if press else ONE_SHEET
                     full = int(CFG['sheet']['fill'][:-1]) / 100 if press else 1
-                    made[key] = between(card['name']), extrude(g, L), (rim + (g.area - rim) * full) * L, how
+                    made[key] = between(card['name'], heads), extrude(g, L), (rim + (g.area - rim) * full) * L, how
                 fil, sheet, vol, how = made[key]
                 s = sheet.copy(); s.apply_translation((0, 0, z))
                 parts.append((f'Interface {n - 1}', heads.index(fil) + 1, s, how))
@@ -204,11 +210,12 @@ def material(card):
     return CFG['filaments'].get(card['parts'][0][1], {}).get('type', 'PLA')
 
 
-def between(card):
-    return CFG['interface']['sails' if 'sails' in card else 'default']
+def between(card, heads):
+    pick = CFG['interface']['sails' if 'sails' in card else 'default']
+    return next(f for f in ([pick] if isinstance(pick, str) else pick) if f in heads)
 
 
-def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None, printer='u1', process=None):
+def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None, printer='u1'):
     cards, objects, sizes, sheets = {}, [], [], {}
     slats = CFG['slats'] if slats is None else slats
     for s in stacks:
@@ -244,7 +251,10 @@ def build(name, heads, stacks, folder=OUT / 'plates', slats=None, recolor=None, 
     write(folder / f'{name}.3mf', heads, out)
     (folder / f'{name}.heads').write_text(' '.join(CFG['filaments'][h]['profile'] if h in CFG['filaments'] else h for h in heads))
     (folder / f'{name}.printer').write_text(printer)
-    (folder / f'{name}.process').write_text(process or 'process.json')
+    fine = {layer_of(q) for q in cards}
+    if len(fine) > 1:
+        sys.exit(f'{name}: these cards have different layer heights: ' + ', '.join(f'{q} {layer_of(q)}' for q in cards))
+    (folder / f'{name}.process').write_text('process.json' if fine == {CFG['layer']} else 'process-0.2.json')
     (folder / f'{name}.sheets').write_text(json.dumps(sheets))
     tall = max(m.bounds[1][2] for _, t in out for _, _, m, _ in t)
     print(f'{name}: {len(out)} stacks, {tall:.1f} mm tall')
@@ -261,4 +271,4 @@ if __name__ == '__main__':
         build(a[1], a[2].split(','), [num(s) for s in a[3:]])
     else:
         for n in a:
-            build(n, CFG['plates'][n]['heads'], CFG['plates'][n]['stacks'], OUT / 'plates', CFG['plates'][n].get('slats'), CFG['plates'][n].get('recolor'), CFG['plates'][n].get('printer', 'u1'), CFG['plates'][n].get('process'))
+            build(n, CFG['plates'][n]['heads'], CFG['plates'][n]['stacks'], OUT / 'plates', CFG['plates'][n].get('slats'), CFG['plates'][n].get('recolor'), CFG['plates'][n].get('printer', 'u1'))

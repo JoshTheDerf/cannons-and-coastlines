@@ -39,7 +39,7 @@ def measure(path):
     for (o, t, k), v in e.items():
         card = re.sub(r'_x\d+.*|_id_.*', '', o).replace('_', '-')
         levels = int((re.search(r'_x(\d+)', o) or [0, 1])[1])
-        between = CFG['interface']['sails' if 'sails' in card else 'default']
+        between = CFG['interface']['sails' if 'sails' in card else 'default']; between = next((f for f in between if f in names), '') if isinstance(between, list) else between
         what = 'tower' if k == 'Prime tower' else 'start' if not o else 'interface' if levels > 1 and names[t] == between else 'cards'
         grams[what, names[t]] += v * per.get(t, 0)
         if o:
