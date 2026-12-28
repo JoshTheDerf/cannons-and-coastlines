@@ -70,7 +70,7 @@ howToPlay:
           Keep your fleet's favoured coins (on its card) and shake the rest of
           your 20 into the bag. Youngest goes first.
       picture:
-        src: /assets/images/site/step-setup.webp
+        src: /assets/images/site/step-setup.webp?v=2
         alt: Two fleets of three facing each other across a sea cloth, with islands, a rock and a reef between them.
     - title: Take your turn
       body:
@@ -79,15 +79,15 @@ howToPlay:
           forward**, from 1 up to its Move Count:
       actions:
         - name: Steer
-          picture: /assets/images/site/step-steer.webp
+          picture: /assets/images/site/step-steer.webp?v=2
           body: Turn up to 90°.
         - name: Fire
-          picture: /assets/images/site/step-fire.webp
+          picture: /assets/images/site/step-fire.webp?v=2
           body: >-
             Plug in a cannon and fire. No turning this turn, so aim the turn
             before.
         - name: Island
-          picture: /assets/images/site/step-island.webp
+          picture: /assets/images/site/step-island.webp?v=2
           body: >-
             Touching an island: raise your flag (if you were there last turn
             too), collect a coin, or fire from its slots. The ship stays put.
@@ -101,7 +101,7 @@ howToPlay:
           shooter takes the hull.
         - Only the first ship a ball touches is hit. Ricochets don't count.
       picture:
-        src: /assets/images/site/step-hits.webp
+        src: /assets/images/site/step-hits.webp?v=2
         alt: A green ball hits a Corsair sloop and its front mast comes off.
       clip:
         clip: /assets/videos/playtest-2/take-a-prize
@@ -127,7 +127,7 @@ howToPlay:
           with **10 points** and nobody ahead, and you win. So does the last
           fleet afloat.
       picture:
-        src: /assets/images/site/step-win.webp
+        src: /assets/images/site/step-win.webp?v=2
         alt: A Queen's Fleet flag on an island, with three captured masts and three crates beside it.
   outro: The rulebook has the rest, including fleet abilities and team modes.
   rulebook:

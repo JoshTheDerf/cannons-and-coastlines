@@ -12,7 +12,7 @@ const props = defineProps<{
 }>()
 
 const to = computed(() => `/shop/${props.product.handle}`)
-const picture = computed(() => props.product.kind === 'download' ? '/assets/images/site/knoll-queens-fleet.webp' : `/assets/images/site/obl-${props.product.handle}.webp`)
+const picture = computed(() => props.product.kind === 'download' ? '/assets/images/site/knoll-queens-fleet.webp?v=2' : `/assets/images/site/obl-${props.product.handle}.webp?v=2`)
 </script>
 
 <template>

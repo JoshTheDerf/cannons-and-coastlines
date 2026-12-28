@@ -76,7 +76,7 @@ const addons = computed(() => (products.value ?? []).filter(p => p.group === 'ad
 
 <template>
   <div>
-    <PageHead title="Fleets to print" :pics="['obr-industry', 'obl-treasure-fleet']">
+    <PageHead title="Fleets to print" :pics="['obl-treasure-fleet', 'lor-shadow-fleet']">
       <p class="lead">
         The base game is free. The other fleets are {{ formatPrice(paidSets[0]?.priceUsd ?? null) }} each<template v-if="earlyBird"> at the early-bird price</template>.
         You get the STL files as soon as you've paid, and you can print as many as you like for your own table.

@@ -3,7 +3,8 @@
     blender -b --python scripts/blender/render_site.py -- OUT_DIR SHOT[,SHOT..] [--samples N] [--pct N]
 
 Every ship comes from nuxt-site/shared/data/ship-assemblies.json, in its own filament colors, as in the site's 3D view.
-The Queen's Fleet and Corsairs fly the paper flags from the base set. Paid hulls need their STLs in paid-sets/.
+The Queen's Fleet and Corsairs fly the press-out flags, in masts with a slot for them (flags/, exported from
+the kit-card-parts branch by scripts/site/flag_parts.py). Paid hulls need their STLs in paid-sets/.
 `shot` at the bottom lists what there is. Sizes are millimetres times 0.01.
 """
 import json, math, random, sys
@@ -34,6 +35,7 @@ def mats():
         'gunmetal': p('g', '#1d1d20', rough=.42), 'wood': p('w', '#8a5a34'), 'mast-wood': p('mw', '#74482a'),
         'white': p('s', '#f1eee6', rough=.55, layers=False, translucent=.25), 'pine': p('p', '#b98f62'), 'rust': p('r', '#7d4526'),
         'stone': p('st', '#a19f98'), 'grey': p('gr', '#9a9a9a'), 'neon-green': p('n', '#7ee04a', rough=.4),
+        'flag-gold': p('fg', '#dba632', rough=.45), 'flag-black': p('fb', '#26262a', rough=.45),
         'gold': p('au', '#e0a030', rough=.33, metallic=.55), 'ink': p('ink', '#161412', rough=.8, layers=False),
         'island': p('i', '#72b558', rough=.55), 'reef': p('rf', '#e0a7b4', rough=.55), 'rock': p('rk', '#e8772e', rough=.5),
         'shadow-petg': p('sh', '#58b9b4', rough=.4, sss=.25), 'black-sail': p('bs', '#2a2a2e', rough=.55, layers=False, translucent=.05)})
@@ -67,24 +69,28 @@ def add(root, o, mat, m=None):
     return o
 
 
-def paper_flag(root, key, top, size, yaw):
-    path = HERE / f'hero/flag-{key}.png'
-    if not path.exists(): return
-    img = bpy.data.images.load(str(path), check_existing=True); w, h = img.size; a = h / w
-    m = new_material(f'flag-{key}'); nt = m.node_tree; b = bsdf_of(m)
-    t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
-    nt.links.new(t.outputs[0], b.inputs['Base Color']); nt.links.new(t.outputs[1], b.inputs['Alpha']); b.inputs['Roughness'].default_value = .8
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=40, y_subdivisions=8, size=1); g = bpy.context.active_object; me = g.data; bpy.data.objects.remove(g)
-    for v in me.vertices:
-        x, y = v.co.x + .5, v.co.y * a
-        v.co = (x, .07 * x * math.sin(7 * x), y)
-    me.shade_smooth()
-    o = add(root, bpy.data.objects.new('flag', me), m, Matrix.Translation(Vector(top) - Vector((0, 0, size * a / 2 + 2))) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Scale(size, 4))
-    return o
+FLAG = {'queens-fleet': ('flag-gold', 'flag-black'), 'corsairs': ('flag-black', 'flag-gold')}
 
 
-def ship(key, at=(0, 0), turn=0, gun=None, drop=(), flags=True, coin=True, cannon=True, flagyaw=0):
-    """One assembled ship. gun picks a cannon socket by number, drop leaves out placements by number."""
+def flagged(root, key, kind, at, mat, yaw=0, flag=True):
+    """A mast with the flag slot, and that fleet's flag in it. The flag points along +x, turned by yaw."""
+    m = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z')
+    add(root, part_object(f'flag-{kind}', f'scripts/blender/flags/{kind}.stl', 35), mat, m)
+    if not flag: return
+    up = m @ Matrix.Translation((0, 0, D['parts'][kind]['height']))
+    for part, c in zip(('field', 'emblem'), FLAG[key]): add(root, part_object(f'{key}-{part}', f'scripts/blender/flags/{key}-{part}.stl', 20), M[c], up)
+
+
+def aim(key, at, turn, gun):
+    """Where a cannon's muzzle is on the table and which way it points, for putting a ball or a target in front of it."""
+    c = D['ships'][key]['sockets']['cannon'][gun]; a = math.radians(turn); x, y, z = c['at']; h = turn + c['rotZ']
+    tip = 24
+    return (at[0] + x * math.cos(a) - y * math.sin(a) + tip * math.cos(math.radians(h)), at[1] + x * math.sin(a) + y * math.cos(a) + tip * math.sin(math.radians(h)), z + 14), h
+
+
+def ship(key, at=(0, 0), turn=0, gun=None, drop=(), flags=True, coin=True, cannon=True):
+    """One assembled ship. gun picks a cannon socket by number, drop leaves out placements by number.
+    The bow points along -x, so a ship with turn=180 sails right. The flag is on the back mast and points aft."""
     s, parts = D['ships'][key], D['parts']
     r = group(key); r.location = (at[0] * U, at[1] * U, .5 * U); r.rotation_euler[2] = math.radians(turn)
     add(r, part_object('hull', s['hull']['source'], 40), M[s['hull']['color']])
@@ -102,11 +108,11 @@ def ship(key, at=(0, 0), turn=0, gun=None, drop=(), flags=True, coin=True, canno
             z = p['sailBottom'] - min(zs) if 'sailBottom' in p else mast['at'][2] + parts[mast['part']]['height'] - p.get('holeFromTop', 6) - max(zs)
             add(r, o, M['black-sail'] if c == 'black' else M[c], Matrix.Translation((mast['at'][0], mast['at'][1], z)))
             continue
-        if p['part'] == 'cannon' and gun is not None: p = dict(p, **s['sockets']['cannon'][gun])
+        if p['part'] == 'cannon' and gun is not None and len(s['sockets']['cannon']) > 2: p = dict(p, **s['sockets']['cannon'][gun])
         mt = M['mast-wood'] if p['part'].startswith('mast') and c == 'wood' else M[c]
+        if p['part'] == 'mast' and key in FLAG:
+            flagged(r, key, 'mast', p['at'], mt, flag=flags and p['at'][0] == max(q['at'][0] for q in masts if q['part'] == 'mast')); continue
         add(r, part_object(p['part'], part['source'], 35), mt, place_matrix(p['at'], p.get('rotZ', 0), part.get('anchor', (0, 0, 0)), p.get('rotX', 0)))
-        if p['part'].startswith('mast') and flags:
-            paper_flag(r, key, (p['at'][0], p['at'][1], p['at'][2] + part['height']), 30, flagyaw)
     return r
 
 
@@ -128,8 +134,7 @@ def island(at, turn=0, flag=None, mat='island', scale=1):
         near = co[np.hypot(co[:, 0] - at[0], co[:, 1] - at[1]) < 4]; top = near[:, 2].max() if len(near) else co[:, 2].max()
         g = group('pole'); g.location = (at[0] * U, at[1] * U, (top - 8) * U)
         c = 'black' if flag == 'corsairs' else 'mast-wood'
-        add(g, part_object('mast-short', f'{BASE}/mast-short.stl', 35), M[c], place_matrix((0, 0, 0), -90, D['parts']['mast-short']['anchor']))
-        paper_flag(g, flag, (0, 0, 78), 34, turn - 20)
+        flagged(g, flag, 'mast-short', (0, 0, 0), M[c], -20)
     return o
 
 
@@ -200,6 +205,14 @@ def go(out, res, samples, pct=100, clear=True):
 
 
 FLEETS = list(D['ships'])
+# How the single ships lie: which way the hull is turned, and which cannon slot. Two ships that face off on the site are always one
+# with its cannon on the near side (obl sails right, obr left) at the upper right, and one with its cannon on the far side (lol, lor)
+# at the lower left. Both cannons are then on one line, 32 degrees from level on the table and 25 on the screen.
+SIDES = {'obl': (137, 75), 'obr': (317, -105), 'lol': (137, -105), 'lor': (317, 75)}
+
+
+def slot(key, rot):
+    c = D['ships'][key]['sockets']['cannon']; return min(range(len(c)), key=lambda i: abs(c[i]['rotZ'] - rot))
 
 
 def shot(name, a):
@@ -207,8 +220,11 @@ def shot(name, a):
     import seascape.util as u; u._mesh_cache.clear(); M.clear(); mats(); random.seed(4)
     kind, _, key = name.partition(':')
     out = a['out'] / f'{name.replace(":", "-")}.png'; n, pct = a['samples'], a['pct']
-    if kind in ('obl', 'obr'):                               # a ship as you see it standing at the table, facing right or left
-        ship(key, turn=180 + (-24 if kind == 'obl' else 156), flagyaw=150 if kind == 'obl' else -30); catcher(); light(soft=5, sun=(-28, -22, 0)); camera('ortho', (12, -8, 26), 900, 50, 0, width=235); go(out, (1500, 1200), n, pct)
+    if kind in SIDES:                                        # a ship as you see it standing at the table
+        turn, rot = SIDES[kind]; ship(key, turn=turn, gun=slot(key, rot)); catcher(); light(soft=5, sun=(-28, -22, 0)); cam = camera('ortho', (12, -8, 26), 900, 50, 0, width=235)
+        from bpy_extras.object_utils import world_to_camera_view as w2c
+        bpy.context.view_layer.update(); at, h = aim(key, (0, 0), turn, slot(key, rot)); q = w2c(bpy.context.scene, cam, Vector(at) * U); print(f'MUZZLE {name} x={q.x * 1500:.0f} y={(1 - q.y) * 1200:.0f} of 1500x1200, heading {h % 360:.0f}')
+        go(out, (1500, 1200), n, pct)
     elif kind == 'part':                                       # one coin from above: part:coin-full-sail
         coin(key[5:], (0, 0), 0); catcher(); light(soft=5, sun=(-22, -18, 0)); camera('ortho', (0, 0, 1), 900, 90, 0, width=23); go(out, (700, 700), n, pct)
     elif kind == 'look':                                       # terrain as you see it standing at the table

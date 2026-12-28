@@ -110,8 +110,8 @@ async function buyAll() {
       </div>
 
       <ul class="ships" aria-label="The fleets in the set">
-        <li v-for="(f, i) in fleets" :key="f.id">
-          <NuxtLink :to="fleetPage(f)"><img :src="`/assets/images/site/${i % 2 ? 'obr' : 'obl'}-${f.id}.webp`" alt="" width="820" height="656">{{ f.name }}</NuxtLink>
+        <li v-for="f in fleets" :key="f.id">
+          <NuxtLink :to="fleetPage(f)"><img :src="`/assets/images/site/obl-${f.id}.webp?v=2`" alt="" width="820" height="656">{{ f.name }}</NuxtLink>
         </li>
       </ul>
     </div>

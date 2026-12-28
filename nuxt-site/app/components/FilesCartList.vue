@@ -41,7 +41,7 @@ async function checkout() {
     <template v-else>
       <ul class="lines">
         <li v-for="i in items" :key="i.id">
-          <img v-if="i.fleet" :src="`/assets/images/site/obl-${i.fleet.handle}.webp`" alt="" width="820" height="656">
+          <img v-if="i.fleet" :src="`/assets/images/site/obl-${i.fleet.handle}.webp?v=2`" alt="" width="820" height="656">
           <div>
             <h3><NuxtLink v-if="i.fleet" :to="`/shop/${i.fleet.handle}`" @click="emit('navigate')">{{ i.set?.title ?? i.fleet.name }}</NuxtLink><template v-else>{{ i.id }}</template></h3>
             <p class="small soft">

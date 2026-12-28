@@ -8,7 +8,7 @@ one() {
     [[ $n == *-* ]] && kind=${n%%-*} || kind=$n
     case $kind in
         step) magick "$f" -define webp:method=6 -quality $q "$o"; return;;
-        obl|obr) size=820x;; look) size=700x;; part) size=260x;; knoll) size=1800x1800;;
+        obl|obr|lol|lor) size=820x;; look) size=700x;; part) size=260x;; knoll) size=1800x1800;;
     esac
     # The floor alpha is what an empty corner has
     a=$(magick "$f" -alpha extract -crop 12x12+4+4 +repage -format '%[fx:maxima*100+0.6]' info:)

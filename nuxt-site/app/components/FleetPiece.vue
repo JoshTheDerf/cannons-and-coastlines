@@ -1,16 +1,17 @@
 <script setup lang="ts">
 // One fleet as its ship standing on the cloth: what it's like, a one-line stat summary, and its price on a coin.
+// `side` is how the ship lies, from scripts/blender/render_site.py: obl and obr aim left, lor aims right.
 // The ship and name go to the fleet's page, which has everything else.
 import { fleetPage, statLine, type Fleet } from '#shared/utils/fleets'
 import { printListPath } from '~/composables/usePrintList'
 
-const props = defineProps<{ fleet: Fleet, flip?: boolean }>()
+const props = withDefaults(defineProps<{ fleet: Fleet, side?: string }>(), { side: 'obl' })
 const to = computed(() => fleetPage(props.fleet))
 </script>
 
 <template>
   <li class="fp">
-    <NuxtLink :to="to" class="ship" tabindex="-1"><img :src="`/assets/images/site/${flip ? 'obr' : 'obl'}-${fleet.id}.webp`" loading="lazy" :alt="`A printed ${fleet.name} ship, fully rigged.`" width="820" height="656"></NuxtLink>
+    <NuxtLink :to="to" class="ship" tabindex="-1"><img :src="`/assets/images/site/${side}-${fleet.id}.webp?v=2`" loading="lazy" :alt="`A printed ${fleet.name} ship, fully rigged.`" width="820" height="656"></NuxtLink>
     <div>
       <h3><NuxtLink :to="to">{{ fleet.name }}</NuxtLink></h3>
       <p class="soft">{{ statLine(fleet) }}</p>

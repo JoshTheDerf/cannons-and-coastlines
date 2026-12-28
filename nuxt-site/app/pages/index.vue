@@ -30,7 +30,7 @@ const addonTotal = computed(() => {
   return mine.every(s => s?.purchasable) ? mine.reduce((n, s) => n + (s!.priceUsd ?? 0), 0) : 0
 })
 
-// The gun on the first frigate really fires.
+// The frigate's gun really fires: the ball starts at its muzzle and flies along the barrel to the Corsair.
 const ball = ref<HTMLElement | null>(null)
 const target = ref<HTMLElement | null>(null)
 const hits = ref(0)
@@ -39,7 +39,7 @@ function fire() {
   const b = ball.value, t = target.value
   if (flying || !b || !t) return
   const a = b.getBoundingClientRect(), z = t.getBoundingClientRect()
-  const x = z.left + z.width * .4 - a.left, y = z.top + z.height * .5 - a.top
+  const x = z.left + z.width * .46 - a.left - a.width / 2, y = z.top + z.height * .52 - a.top - a.height / 2
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   flying = true
   const done = () => {
@@ -50,11 +50,11 @@ function fire() {
   if (still) return done()
   b.animate([
     { transform: 'none', opacity: 1 },
-    { transform: `translate(${x / 2}px, ${y / 2 - 90}px) scale(1.25)`, opacity: 1, offset: .5, easing: 'ease-in' },
+    { transform: `translate(${x / 2}px, ${y / 2 - Math.hypot(x, y) * .06}px) scale(1.15)`, opacity: 1, offset: .5, easing: 'linear' },
     { transform: `translate(${x}px, ${y}px)`, opacity: 1 }
-  ], { duration: 560, easing: 'ease-out' }).onfinish = done
+  ], { duration: 520, easing: 'linear' }).onfinish = done
 }
-const pic = (n: string) => `/assets/images/site/${n}.webp`
+const pic = (n: string) => `/assets/images/site/${n}.webp?v=2`
 </script>
 
 <template>
@@ -75,12 +75,12 @@ const pic = (n: string) => `/assets/images/site/${n}.webp`
       <div class="sea" aria-hidden="true">
         <img class="s isle" :src="pic('look-island-queens')" alt="">
         <img class="s rock" :src="pic('look-rock')" alt="" loading="lazy" width="700" height="700">
-        <img ref="target" class="s c1" :src="pic('obr-corsairs')" alt="">
-        <img class="s c2" :src="pic('obr-corsairs')" alt="">
         <img class="s reef" :src="pic('look-reef')" alt="" loading="lazy" width="700" height="700">
-        <img class="s q2" :src="pic('obl-queens-fleet')" alt="">
-        <img class="s q1" :src="pic('obl-queens-fleet')" alt="" fetchpriority="high">
-        <span ref="ball" class="s ball" />
+        <div class="duel">
+          <img ref="target" class="s c1" :src="pic('lor-corsairs')" alt="">
+          <img class="s q1" :src="pic('obr-queens-fleet')" alt="" fetchpriority="high">
+          <span ref="ball" class="s ball" />
+        </div>
       </div>
       <button class="fire" type="button" @click="fire">
         <img :src="pic('part-coin-skilled-gunner')" alt="" width="96" height="96">
@@ -152,11 +152,11 @@ const pic = (n: string) => `/assets/images/site/${n}.webp`
     <section id="fleets" class="wrap sec">
       <h2>{{ p.fleets.title }}</h2>
       <p class="lead">{{ p.fleets.lead }}</p>
-      <ul class="fleets"><FleetPiece v-for="(f, i) in baseFleets" :key="f.id" :fleet="f" :flip="i % 2 === 1" /></ul>
+      <ul class="fleets foes"><FleetPiece v-for="(f, i) in baseFleets" :key="f.id" :fleet="f" :side="i ? 'obr' : 'lor'" /></ul>
       <h2 class="more h2-sm">{{ p.fleets.addonsTitle }}</h2>
       <p class="lead">{{ p.fleets.addonsLead }}</p>
       <ul class="fleets three">
-        <FleetPiece v-for="(f, i) in addonFleets" :key="f.id" :fleet="f" :flip="i % 2 === 1" />
+        <FleetPiece v-for="f in addonFleets" :key="f.id" :fleet="f" />
         <li v-if="addonTotal" class="all">
           <h3><NuxtLink to="/shop/all-fleets">Every fleet at once</NuxtLink></h3>
           <p>All five add-ons in one zip with the base set, and one print list for the lot.</p>
@@ -222,10 +222,10 @@ const pic = (n: string) => `/assets/images/site/${n}.webp`
 .go { margin-top: 1.8rem; font-size: 1.2rem; } .go .k-flag { min-height: 4.3rem; font-size: 1.35rem; padding-inline: 2rem 2.9rem; --tail: 1.15rem; }
 .sea { position: absolute; inset: 0; max-width: 100rem; margin: auto; }
 .s { position: absolute; height: auto; }
-.isle { width: 24%; left: 57%; top: 0; } .rock { width: 9%; left: 43%; top: 19%; } .reef { width: 10%; left: 79%; top: 82%; }
-.c1 { width: 34%; left: 69%; top: 13%; } .c2 { width: 31%; left: 80%; top: 41%; }
-.q1 { width: 42%; left: 34%; top: 36%; } .q2 { width: 38%; left: 55%; top: 57%; }
-.ball { width: 1rem; height: 1rem; left: 54%; top: 66%; border-radius: 50%; background: #83e04e; opacity: 0; }
+.isle { width: 25%; left: 69%; top: 60%; } .rock { width: 9%; left: 48%; top: 22%; } .reef { width: 10%; left: 57%; top: 82%; }
+/* The two ships are placed in one box that keeps its shape, so the frigate's gun lines up with the Corsair at any size. */
+.duel { position: absolute; left: 34%; top: 9%; width: 67%; aspect-ratio: 1717 / 1041; } .duel .s { width: 58.24%; } .q1 { right: 0; top: 0; } .c1 { left: 0; bottom: 0; }
+.duel .ball { width: 1rem; height: 1rem; left: 59.4%; top: 37.8%; margin: -.5rem; border-radius: 50%; background: #83e04e; opacity: 0; }
 .fire { position: absolute; z-index: 4; right: max(1.25rem, 50vw - 39rem); bottom: 3.5rem; display: grid; justify-items: center; border: 0; background: none; color: inherit; font: 400 1.8rem/1 var(--font-display); }
 .fire img { width: 6rem; } .fire:hover img { filter: brightness(.92); }
 
@@ -250,6 +250,7 @@ const pic = (n: string) => `/assets/images/site/${n}.webp`
 .book { margin-top: 4.5rem; display: grid; gap: 1.2rem; }
 
 .fleets { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 4rem; margin-top: 1rem; }
+@media (min-width: 44.01rem) { .foes > :first-child :deep(.ship) { translate: 0 2rem; } .foes > :last-child :deep(.ship) { translate: 0 -3.5rem; } }
 .three { grid-template-columns: repeat(3, 1fr); gap: 1.5rem 3rem; }
 .all { align-self: end; padding-bottom: .2rem; } .all h3 { font-size: clamp(2.1rem, 3vw, 2.6rem); } .all p { margin: .5rem 0 1rem; font-size: 1.18rem; }
 .more { margin-top: 5rem; }
@@ -264,7 +265,7 @@ figcaption { margin-top: .5rem; line-height: 1.3; } .after { margin-top: 1.4rem;
 
 @media (max-width: 62rem) {
   .hero { display: block; min-height: 0; padding: 2rem 1.25rem 0; } .sea { position: relative; height: 104vw; max-height: 46rem; margin: -1rem -1.25rem 0; }
-  .isle { width: 44%; left: 4%; top: 6%; } .c1 { width: 52%; left: 50%; top: 4%; } .q1 { width: 62%; left: 8%; top: 42%; } .rock, .reef, .c2, .q2 { display: none; } .ball { left: 42%; top: 66%; }
+  .duel { left: -3%; top: 4%; width: 106%; } .isle { width: 42%; left: 26%; top: 58%; } .rock, .reef { display: none; }
   .fire { right: 1.25rem; bottom: 1rem; } .nums { gap: 1rem; justify-content: space-between; max-width: 26rem; } .nums .k-coin { width: 5rem; font-size: 1.45rem; }
   .shoot { grid-template-columns: 1fr 1fr; gap: 1.2rem; } .shoot > :first-child { grid-column: 1 / -1; }
   .st, .st3, .online, .about, .two { grid-template-columns: minmax(0, 1fr); } .st5 { width: 100%; } .st3 .say { order: 0; }

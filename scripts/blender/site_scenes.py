@@ -25,17 +25,19 @@ def step(r, out, n, pct, key):
     _sea(r); r.light(1.0, (-40, -30, 0), 5, .72); look, dist, elev, az, lens = (0, 0, 30), 520, 32, -14, 60
     if key == 'setup':
         for i in range(3):
-            r.ship(Q, (-190 + i * 190, -250), 90 + 180, flagyaw=60, cannon=False); r.ship(C, (-190 + i * 190, 330), 90, flagyaw=60, cannon=False)
+            r.ship(Q, (-190 + i * 190, -250), 90 + 180, cannon=False); r.ship(C, (-190 + i * 190, 330), 90, cannon=False)
         r.island((-140, 40), 0); r.island((170, 60), 70); r.piece('rock1', 'rock', (15, 120, 0), 30); r.piece('reef', 'reef', (10, -60, 0), 0)
         look, dist, elev = (0, 25, 10), 1300, 42
     elif key == 'steer':
-        r.ship(Q, (-40, -10), 200, flagyaw=20, cannon=False); r.piece('rock1', 'rock', (170, 70, 0), 40); r.island((-230, 260), 20); _turn(r, (-40, -10), 104, 12, -58); look, dist = (15, 10, 36), 540
+        r.ship(Q, (-40, -10), 200, cannon=False); r.piece('rock1', 'rock', (170, 70, 0), 40); r.island((-230, 260), 20); _turn(r, (-40, -10), 104, 12, -58); look, dist = (15, 10, 36), 540
     elif key == 'fire':
-        r.ship(Q, (-38, 10), 178, gun=4, flagyaw=20); r.ship(C, (185, 135), 60, flagyaw=20, cannon=False); r.ball((62, 60, 44), 25); r.piece('rock1', 'rock', (20, 260, 0), 30); look, dist, elev, az = (44, 60, 40), 500, 17, -30
+        # The two broadsides face each other, and the ball is on the line between them
+        at, t = (150, 110), 312; (x, y, z), h = r.aim(Q, at, t, 0); on = lambda d: (x + d * math.cos(math.radians(h)), y + d * math.sin(math.radians(h)))
+        r.ship(Q, at, t, gun=0); r.ship(C, on(178), t, gun=5); r.ball((*on(58), 38), h); r.piece('rock1', 'rock', (-60, 250, 0), 30); look, dist, elev, az = (52, 40, 34), 530, 27, -8
     elif key == 'island':
-        r.island((60, 60), 10, Q); r.ship(Q, (-62, -20), 205, flagyaw=20, cannon=False); r.coin('full-sail', (20, -50), 20); look, dist, elev = (5, 20, 44), 580, 30
+        r.island((60, 60), 10, Q); r.ship(Q, (-62, -20), 205, cannon=False); r.coin('full-sail', (20, -50), 20); look, dist, elev = (5, 20, 44), 580, 30
     elif key == 'hits':
-        r.ship(C, (0, 0), 200, drop=(1,), flagyaw=20, cannon=False)
+        r.ship(C, (0, 0), 200, drop=(0,), cannon=False)
         m = r.piece('mast', 'black', (90, -65, 30), -30, tilt=(68, 20)); r.ball((52, -34, 52), 200); r.piece('rock1', 'rock', (-170, 120, 0), 10); look, dist, elev, az = (18, -10, 50), 430, 20, -8
     elif key == 'coins':
         ds = ['skilled-gunner', 'repair-crew', 'boarding-party', 'brace-for-impact', 'full-sail', 'evasive-maneuver']
@@ -46,7 +48,7 @@ def step(r, out, n, pct, key):
         for i, d in enumerate(ds): r.coin(d, (-24 + (i % 3) * 24, 13 - (i // 3) * 26), 0)
         look, dist, elev, az, lens = (0, 0, 4), 250, 60, 0, 60
     elif key == 'win':
-        r.island((30, 90), 10, Q); r.ship(Q, (-110, -20), 200, flagyaw=20, cannon=False)
+        r.island((30, 90), 10, Q); r.ship(Q, (-110, -20), 200, cannon=False)
         for i in range(3): r.piece('mast', 'black', (40 + i * 13, -65 - i * 3, 0), 12, tilt=(90, 0))
         for i in range(3): r.piece('cargo', 'wood', (105 + i * 17, -60 + i * 2, 0), 20 * i)
         look, dist, elev = (15, 25, 44), 620, 28

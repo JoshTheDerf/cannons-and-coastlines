@@ -310,7 +310,7 @@ const kitContents = computed((): Row[] => {
       <h2>Something to shoot at</h2>
       <ul class="foes">
         <li v-for="s in suggestions" :key="s.product!.id">
-          <NuxtLink :to="`/shop/${s.product!.handle}`" tabindex="-1"><img :src="`/assets/images/site/obr-${s.product!.handle}.webp`" :alt="s.product!.featuredImage.altText" loading="lazy" width="820" height="656"></NuxtLink>
+          <NuxtLink :to="`/shop/${s.product!.handle}`" tabindex="-1"><img :src="`/assets/images/site/obr-${s.product!.handle}.webp?v=2`" :alt="s.product!.featuredImage.altText" loading="lazy" width="820" height="656"></NuxtLink>
           <div>
             <h3><NuxtLink :to="`/shop/${s.product!.handle}`">{{ s.product!.title }}</NuxtLink></h3>
             <p>{{ s.pairing.blurb }}</p>
@@ -323,7 +323,7 @@ const kitContents = computed((): Row[] => {
       <h2 class="h2-sm">More fleets</h2>
       <ul class="others">
         <li v-for="p in moreFleets" :key="p.id">
-          <NuxtLink :to="`/shop/${p.handle}`"><img :src="`/assets/images/site/obl-${p.handle}.webp`" alt="" loading="lazy" width="820" height="656">{{ p.title }}</NuxtLink>
+          <NuxtLink :to="`/shop/${p.handle}`"><img :src="`/assets/images/site/obl-${p.handle}.webp?v=2`" alt="" loading="lazy" width="820" height="656">{{ p.title }}</NuxtLink>
         </li>
       </ul>
     </section>
