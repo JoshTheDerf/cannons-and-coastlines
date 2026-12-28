@@ -364,9 +364,10 @@ export function createAssemblyKit(opts: { meshUrl?: (url: string) => string } = 
   /**
    * Build a ship in hull space (mm, Z up, bow toward -X). `hullMaterial`
    * replaces the hull's own filament (a colour variant). Every placement in
-   * the JSON is built, so the caller decides what to show.
+   * the JSON is built, so the caller decides what to show; `skip` names parts
+   * not to load at all.
    */
-  async function buildShip(shipKey: string, hullMaterial?: THREE.MeshStandardMaterial | null): Promise<ShipRig> {
+  async function buildShip(shipKey: string, hullMaterial?: THREE.MeshStandardMaterial | null, skip: string[] = []): Promise<ShipRig> {
     const ship = data.ships[shipKey]
     if (!ship) throw new Error(`unknown ship ${shipKey}`)
     const group = new THREE.Group()
@@ -408,7 +409,7 @@ export function createAssemblyKit(opts: { meshUrl?: (url: string) => string } = 
         }))
         continue
       }
-      if (!p.at) continue
+      if (!p.at || skip.includes(p.part)) continue
       const matrix = placeMatrix(p.at, p.rotZ ?? 0, part.anchor ?? [0, 0, 0], p.rotX ?? 0)
       jobs.push(mesh(part.preview, p.color, matrix, undefined, true, part.printUp).then((m) => {
         m.userData.placement = p

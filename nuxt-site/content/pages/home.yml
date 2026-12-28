@@ -20,6 +20,36 @@ hero:
   actions:
     - { label: Get the free files, to: '#files' }
     - { label: How to play, to: '#how-to-play' }
+  # The little game beside it (components/HeroGame.vue). It follows the web
+  # game's rules, so check these words when the rules change.
+  game:
+    alt: A white Queen's Fleet frigate and a black Corsair sloop facing off on a blue sea cloth, with an island, a rock and a reef around them.
+    label: A small game. Left and right arrows turn your ship, Enter sails it, and Space fires.
+    hint: You're the white ship. Click the sea to sail, or fire when your guns line up.
+    hintTouch: You're the white ship. Tap the sea to sail, or fire when your guns line up.
+    noShot: Nothing lines up. Sail so your side faces them.
+    fire: Fire
+    play: Play
+    again: Again
+    full: { label: Play the full game, to: /game/ }
+    you:
+      miss: Missed.
+      island: You hit the island.
+      rock: You hit the rock.
+      reef: You hit the reef.
+      cargo: Hit! That's their crate gone.
+      mast: Hit! Down comes a mast.
+      dead: They're dead in the water. One more hit sinks them.
+      sunk: You sank them!
+    them:
+      miss: They missed.
+      island: They hit the island.
+      rock: They hit the rock.
+      reef: They hit the reef.
+      cargo: They hit you. You lost a crate.
+      mast: They hit you. You lost a mast.
+      dead: You're dead in the water, but you can still fire.
+      sunk: They sank you.
 
 intro:
   title: What you print

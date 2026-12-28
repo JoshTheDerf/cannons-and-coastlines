@@ -155,6 +155,13 @@ def main():
         jobs.append((key, ship["hull"]["source"], ship["hull"]["preview"], hull_tris, None))
         for f in ship.get("fittings", []):
             jobs.append((f["name"], f["source"], f["preview"], part_tris, None))
+    # The home page's little game (nuxt-site/app/lib/heroGame.ts) also has a
+    # ball, and the press-out flags in masts with a slot for them.
+    if GAME:
+        jobs.append(("cannonball", "assets/stls/base-set/cannonball.stl", "/assets/previews/parts/cannonball.glb", 400, None))
+        for f in sorted(os.listdir(os.path.join(HERE, "flags"))):
+            name = "flag-" + os.path.splitext(f)[0]
+            jobs.append((name, "scripts/blender/flags/" + f, f"/assets/previews/flags/{name}.glb", 1200, None))
     for name, src, url, budget, holes in jobs:
         if only and name not in only:
             continue
