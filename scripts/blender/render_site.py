@@ -151,8 +151,8 @@ def coin(design, at, turn=0, z=0):
 
 
 def ball(at, heading=0):
-    """A cannonball in the air, point first. `heading` is in degrees from +x."""
-    return piece('cannonball', 'neon-green', at, heading - 90, tilt=(-78, 0))
+    """A cannonball in the air, flat face first and the cone behind. `heading` is in degrees from +x."""
+    return piece('cannonball', 'neon-green', at, heading - 90, tilt=(102, 0))
 
 
 def table(img=None, size=(2400, 1600), color='#2b5f92', at=(0, 0)):

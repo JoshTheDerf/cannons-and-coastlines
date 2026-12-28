@@ -115,7 +115,7 @@ howToPlay:
           picture: /assets/images/site/step-steer.webp?v=2
           body: Turn up to 90°.
         - name: Fire
-          picture: /assets/images/site/step-fire.webp?v=2
+          picture: /assets/images/site/step-fire.webp?v=3
           body: >-
             Plug in a cannon and fire. No turning this turn, so aim the turn
             before.
@@ -134,7 +134,7 @@ howToPlay:
           shooter takes the hull.
         - Only the first ship a ball touches is hit. Ricochets don't count.
       picture:
-        src: /assets/images/site/step-hits.webp?v=2
+        src: /assets/images/site/step-hits.webp?v=3
         alt: A green ball hits a Corsair sloop and its front mast comes off.
       clip:
         clip: /assets/videos/playtest-2/take-a-prize
