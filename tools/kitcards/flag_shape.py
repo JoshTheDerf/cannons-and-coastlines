@@ -18,6 +18,24 @@ FW, MW = K['mast'] + K['loose'], THICK + K['loose']            # how wide the sl
 DM = H - DF + K['deeper']                                      # the two slots together are the flag's height at the mast
 SHAPE = dict(top=[(0,0),(8,0),(18,.1),(27,.6),(36,2.0)], fly=[(36,2.0),(31.5,-1.6),(27.2,-4.4),(25,-7),(27,-9.8),(31,-12.6),(35,-16.6)],
                 bot=[(0,-H),(4,-H-.4),(10,-H-2.3),(18,-H-3.1),(27,-H-3.7),(35,-16.6)], amp=3.0,lam=25,hang=.03,em=(14.2,-7.3,12.2),r=.75)
+CLOTH = K.get('cloth', 1)                                      # the size of the cloth past the mast. The height at the mast stays
+
+
+def sized(s, k):
+    """The same flag with its cloth k times as big."""
+    if k == 1: return s
+    m = FW / 2; y = lambda v: (v + H / 2) * k - H / 2
+    def edge(p, at):                                           # it eases from the mast's height to the cloth's
+        return [(x if x <= m else m + (x - m) * k, at + (v - at) * k + 0) for x, v in p]
+    top, bot = edge(s['top'], 0), edge(s['bot'], -H)
+    a, b = s['fly'][0], s['fly'][-1]; hi, lo = top[-1][1], bot[-1][1]
+    fly = [(m + (x - m) * k, lo + (v - b[1]) / (a[1] - b[1]) * (hi - lo)) for x, v in s['fly']]
+    ex, ey, et = s['em']; mid = lambda q: np.interp(m + (ex - m) * k, *zip(*q))
+    old = (np.interp(ex, *zip(*s['top'])) + np.interp(ex, *zip(*s['bot']))) / 2
+    return {**s, 'top': top, 'bot': bot, 'fly': fly, 'amp': s['amp'] * k, 'lam': s['lam'] * k, 'em': (m + (ex - m) * k, (mid(top) + mid(bot)) / 2 + (ey - old) * k, et * K.get('art', k))}
+
+
+SHAPE = sized(SHAPE, CLOTH)
 
 
 def curve(pts, n=14):

@@ -79,6 +79,27 @@ def emblem(name):
     if name == 'sun':                                          # Islanders
         rays = [affinity.rotate(Polygon([(-.09, .31), (.09, .31), (0, .5)]), 36 * i, origin=(0, 0)) for i in range(10)]
         return unary_union([ring(.24), *rays])
+    if name == 'pyramid':                                      # Stone: a stepped pyramid with a door
+        steps = [box(-w, y, w, y + .26) for w, y in ((.68, -.5), (.5, -.27), (.32, -.04))]
+        return unary_union([*steps, box(-.17, .19, .17, .5)]).difference(box(-.11, -.51, .11, -.16))
+    if name == 'fret':                                         # Stone: a square spiral
+        t = .15
+        return unary_union([box(-.5, -.5, .5, -.5 + t), box(.5 - t, -.5, .5, .5), box(-.5, .5 - t, .5, .5), box(-.5, -.17, -.5 + t, .5), box(-.5, -.17, .16, -.17 + t), box(.16 - t, -.17, .16, .17)])
+    if name == 'turtle':                                       # Islanders, seen from above and swimming up
+        def egg(x, y, w, h, a=0): return affinity.translate(affinity.rotate(affinity.scale(ring(1), w, h, origin=(0, 0)), a, origin=(0, 0)), x, y)
+        def fin(m): return unary_union([egg(m * .36, .17, .085, .25, m * 52), egg(m * .25, -.33, .06, .13, m * 38)])
+        shell = egg(0, -.04, .25, .31)
+        return unary_union([shell.difference(egg(0, -.04, .17, .23)), egg(0, -.04, .09, .14), egg(0, .37, .09, .13), fin(1).difference(shell), fin(-1).difference(shell)])
+    if name == 'wave':                                         # Islanders: a curling wave
+        o = affinity.translate(ring(.5), .0, .0)
+        curl = o.difference(affinity.translate(ring(.33), .1, -.06)).difference(box(.0, -.6, .6, .06))
+        hook = affinity.translate(ring(.12), .33, .06)
+        return unary_union([curl, hook, Polygon([(-.5, 0), (-.36, -.3), (-.1, -.4), (.3, -.36), (.68, -.42), (.68, -.5), (-.75, -.5), (-.6, -.3)])])
+    if name == 'palm':                                         # Islanders: a palm on its island
+        trunk = Polygon([(-.13, -.42), (.03, -.42), (.06, -.1), (.13, .16), (.02, .18), (-.06, -.1)])
+        def leaf(a, l, m): return affinity.translate(affinity.rotate(affinity.scale(ring(.5).difference(affinity.translate(ring(.5), 0, -.26)), l, l * .95, origin=(0, 0)), a, origin=(0, 0)), *m)
+        leaves = [leaf(40, .62, (-.14, .12)), leaf(-40, .62, (.3, .12)), leaf(12, .62, (-.17, .28)), leaf(-12, .62, (.33, .28))]
+        return unary_union([trunk, *leaves, affinity.translate(affinity.scale(ring(1), .46, .13, origin=(0, 0)), 0, -.5).intersection(box(-1, -.5, 1, 1))])
     raise SystemExit(f'No emblem called {name}')
 
 
