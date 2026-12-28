@@ -1,69 +1,64 @@
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
   data: {
     title: string
     body: string
-    perks?: string[]
     publicRulebook?: { label: string, href: string }
     partsLink?: { label: string, to: string }
     kitUid: string
     kitSrc: string
-    discord: {
-      title: string
-      body: string
-      url: string
-      qr: string
-    }
+    discord: { title: string, body: string, url: string, qr: string }
   }
 }>()
-
-const kitContainer = ref<HTMLDivElement | null>(null)
-
-onMounted(() => {
-  if (!kitContainer.value) return
-  // Kit's embed script injects the form into the parent of its <script> tag, so
-  // appending the script element directly into our container makes the form
-  // land where we want it. Doing this in onMounted (not via a templated <script>
-  // tag, which Vue strips at compile time) is what actually makes it execute.
-  const s = document.createElement('script')
-  s.async = true
-  s.dataset.uid = props.data.kitUid
-  s.src = props.data.kitSrc
-  kitContainer.value.appendChild(s)
-})
 </script>
 
+<!-- Land: the island green, with the coast of the printed island along the top -->
 <template>
-  <section id="files" class="band-deck py-20 px-4">
-    <span id="signup" class="sr-only" />
-    <div class="container mx-auto grid lg:grid-cols-[1.4fr_1fr] gap-12">
-      <div>
-        <h2 class="font-display text-3xl md:text-4xl text-ink">{{ data.title }}</h2>
-        <p class="mt-4 font-serif lead text-ink-soft max-w-xl">{{ data.body }}</p>
-        <ul v-if="data.perks?.length" class="list-diamond mt-5 space-y-2 font-serif text-ink-soft">
-          <li v-for="perk in data.perks" :key="perk">{{ perk }}</li>
-        </ul>
-        <div ref="kitContainer" class="mt-6 kit-form" />
-        <p class="mt-5 font-serif text-sm text-ink-soft space-x-4">
-          <a v-if="data.publicRulebook" :href="data.publicRulebook.href" class="underline hover:text-ink">{{ data.publicRulebook.label }}</a>
-        </p>
-        <p v-if="data.partsLink" class="mt-2 font-serif text-sm text-ink-soft">
-          <NuxtLink :to="data.partsLink.to" class="underline hover:text-ink">{{ data.partsLink.label }}</NuxtLink>
-        </p>
-        <p class="mt-2 text-sm text-ink-faint">
-          <NuxtLink to="/privacy" class="underline">Privacy policy</NuxtLink>
-        </p>
-      </div>
-      <div class="card-deck self-start p-6 flex gap-5 items-start">
-        <div class="flex-1 min-w-0">
-          <h3 class="font-display text-xl">{{ data.discord.title }}</h3>
-          <p class="mt-2 font-serif text-ink-soft">{{ data.discord.body }}</p>
-          <UButton :to="data.discord.url" target="_blank" icon="i-lucide-message-circle" variant="ghost" color="neutral" class="btn-ink mt-4">
-            Open Discord
-          </UButton>
+  <div class="land">
+    <div class="k-coast" />
+    <section id="files" class="ground on-paper">
+      <span id="signup" />
+      <div class="wrap">
+        <div>
+          <h2>{{ data.title }}</h2>
+          <p class="lead">{{ data.body }}</p>
+          <KitSignup :uid="data.kitUid" :src="data.kitSrc" />
+          <ul class="links">
+            <li v-if="data.partsLink"><NuxtLink :to="data.partsLink.to">{{ data.partsLink.label }}</NuxtLink></li>
+            <li v-if="data.publicRulebook"><a :href="data.publicRulebook.href">{{ data.publicRulebook.label }}</a></li>
+            <li><NuxtLink to="/privacy">Privacy policy</NuxtLink></li>
+          </ul>
         </div>
-        <img :src="data.discord.qr" alt="Discord invite QR code" class="hidden sm:block size-24 rounded-sm bg-white p-1 shrink-0">
+        <div class="discord">
+          <h3>{{ data.discord.title }}</h3>
+          <p>{{ data.discord.body }}</p>
+          <div class="row">
+            <KitBtn tile new-tab :to="data.discord.url">Open Discord</KitBtn>
+            <img :src="data.discord.qr" alt="Discord invite QR code" width="120" height="120" loading="lazy">
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </template>
+
+<style scoped>
+.land { margin-top: var(--gap); }
+.ground { --ink: #14210e; --link: #14210e; --soft: #14210e; background: var(--land); padding: 3rem 0 4.5rem; }
+.wrap { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem 5rem; align-items: start; }
+.lead { margin-top: .9rem; max-width: 46ch; }
+.links { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: 1rem; }
+.discord p { margin: .7rem 0 1.1rem; }
+.discord img { background: #fff; padding: 6px; border-radius: 3px; }
+@media (max-width: 52rem) { .wrap { grid-template-columns: 1fr; } .discord img { display: none; } }
+</style>
+
+<style>
+/* Kit's form, which comes with its own look */
+.k-signup { margin-top: 1.4rem; max-width: 34rem; min-height: 4.6rem; }
+.k-signup form.formkit-form { max-width: none !important; margin: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.k-signup .formkit-form [data-style="clean"], .k-signup .formkit-form [data-style="minimal"] { padding: 0 !important; }
+.k-signup .formkit-input { font: 1.1rem var(--font-serif) !important; color: var(--dark) !important; background: var(--white) !important; border: 2px solid #14210e !important; border-radius: 3px !important; min-height: 3.2rem; }
+.k-signup .formkit-submit { font: 700 1.1rem var(--font-serif) !important; color: #1d1a16 !important; background: var(--gold) !important; border-radius: 3px !important; min-height: 3.2rem; }
+.k-signup .formkit-submit:hover { background: var(--gold-over) !important; } .k-signup .formkit-submit > span { background: none !important; color: inherit !important; }
+</style>

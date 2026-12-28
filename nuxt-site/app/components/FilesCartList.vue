@@ -2,7 +2,6 @@
 // The STL files in the cart, their prices and the checkout button. Used by
 // the cart drawer and /shop/cart. Prices here are for display: /api/checkout
 // prices each set from server/data/sets.json.
-defineProps<{ compact?: boolean }>()
 const emit = defineEmits<{ navigate: [] }>()
 
 const route = useRoute()
@@ -38,57 +37,42 @@ async function checkout() {
 
 <template>
   <div>
-    <p v-if="!items.length" class="text-sm text-ink-soft">No STL files in your cart.</p>
+    <p v-if="!items.length">No STL files in your cart.</p>
     <template v-else>
-      <ul class="divide-y divide-ink/15">
-        <li v-for="i in items" :key="i.id" class="py-3 flex gap-3 items-center">
-          <img v-if="i.set" :src="i.set.images.preview" :alt="i.set.title" class="size-14 rounded-md object-contain bg-[color:var(--paper-tint)] shrink-0">
-          <div class="flex-1 min-w-0">
-            <NuxtLink v-if="i.fleet" :to="`/shop/${i.fleet.handle}`" class="font-display text-ink hover:text-[color:var(--heading)]" @click="emit('navigate')">
-              {{ i.set?.title ?? i.fleet.name }}
-            </NuxtLink>
-            <p v-else class="font-display text-ink">{{ i.id }}</p>
-            <p class="text-xs text-ink-faint">
+      <ul class="lines">
+        <li v-for="i in items" :key="i.id">
+          <img v-if="i.fleet" :src="`/assets/images/site/obl-${i.fleet.handle}.webp`" alt="" width="820" height="656">
+          <div>
+            <h3><NuxtLink v-if="i.fleet" :to="`/shop/${i.fleet.handle}`" @click="emit('navigate')">{{ i.set?.title ?? i.fleet.name }}</NuxtLink><template v-else>{{ i.id }}</template></h3>
+            <p class="small soft">
               <template v-if="!i.set">Not on sale right now, so it won't be in the checkout.</template>
               <template v-else-if="cart.owned.value.includes(i.id)">You've bought this on this device before.</template>
               <template v-else>STL files</template>
             </p>
           </div>
-          <div class="text-right shrink-0">
-            <p v-if="i.set" class="font-display text-ink">{{ formatPrice(i.set.priceUsd) }}</p>
-            <button type="button" class="text-xs text-ink-faint hover:text-error-700 underline" @click="cart.remove(i.id)">Remove</button>
+          <div class="end">
+            <p v-if="i.set"><b>{{ formatPrice(i.set.priceUsd) }}</b></p>
+            <button type="button" class="linkish small" :aria-label="`Remove ${i.set?.title ?? i.id}`" @click="cart.remove(i.id)">Remove</button>
           </div>
         </li>
       </ul>
 
-      <p v-if="everyFleet" class="mt-2 text-sm text-ink-soft">That's every add-on fleet, so your order page will also have them all in one zip.</p>
-      <button
-        v-else-if="missing.length && valid.length"
-        type="button"
-        class="mt-2 text-sm text-[color:var(--gold)] hover:underline"
-        @click="cart.addMany(missing.map(s => s.id))"
-      >
-        Add the other {{ missing.length }} {{ missing.length === 1 ? 'fleet' : 'fleets' }}
+      <p v-if="everyFleet">That's every add-on fleet, so your order page will also have them all in one zip.</p>
+      <button v-else-if="missing.length && valid.length" type="button" class="linkish" @click="cart.addMany(missing.map(s => s.id))">
+        Add the other {{ missing.length === 1 ? 'fleet' : `${missing.length} fleets` }}
       </button>
 
-      <div class="mt-4 flex justify-between text-sm">
-        <span class="text-ink-soft">Subtotal</span>
-        <span class="font-display text-ink">{{ formatPrice(subtotal) }}</span>
-      </div>
-      <UButton
-        color="primary"
-        :size="compact ? 'lg' : 'xl'"
-        icon="i-lucide-lock"
-        block
-        class="mt-3 justify-center"
-        :disabled="!valid.length"
-        :loading="busy"
-        @click="checkout"
-      >
-        Check out · {{ formatPrice(subtotal) }}
-      </UButton>
-      <p v-if="error" class="mt-2 text-sm text-error-500">{{ error }}</p>
-      <p class="mt-2 text-xs text-ink-faint">Payment is by Stripe. You download right after checkout, and the link is in your receipt too.</p>
+      <p class="total"><span>Total</span><b>{{ formatPrice(subtotal) }}</b></p>
+      <KitBtn wide :disabled="!valid.length" :loading="busy" @click="checkout">Check out</KitBtn>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <p class="small soft">You pay through Stripe, then download right after. The link is in your receipt too.</p>
     </template>
   </div>
 </template>
+
+<style scoped>
+.lines li { display: grid; grid-template-columns: 5.4rem 1fr auto; gap: 1rem; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--rule); }
+.lines img { width: 100%; height: auto; } h3 { font-size: 1.7rem; } .end { text-align: right; }
+.lines ~ * { margin-top: .9rem; }
+.total { display: flex; justify-content: space-between; font-size: 1.3rem; }
+</style>

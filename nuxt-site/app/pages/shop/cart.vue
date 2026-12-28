@@ -21,70 +21,41 @@ function checkout() {
 </script>
 
 <template>
-  <div class="py-12 px-4 container mx-auto max-w-4xl">
-    <NuxtLink to="/shop" class="text-sm text-ink-soft hover:text-ink">← Continue shopping</NuxtLink>
-    <h1 class="font-display text-3xl text-ink mt-4">Your cart</h1>
+  <div>
+    <PageHead title="Your cart">
+      <p v-if="files.ids.value.length === 0 && (!cart || cart.lines.length === 0)" class="lead">There's nothing in it yet.</p>
+      <p><NuxtLink to="/shop">Back to the fleets</NuxtLink></p>
+    </PageHead>
 
-    <div v-if="files.ids.value.length === 0 && (!cart || cart.lines.length === 0)" class="mt-10 card-parchment p-10 text-center">
-      <UIcon name="i-lucide-shopping-cart" class="size-10 text-ink-faint mx-auto" />
-      <p class="mt-3 text-ink-soft">Your cart is empty.</p>
-      <UButton to="/shop" color="primary" class="mt-5" icon="i-lucide-arrow-right" trailing>Browse the shop</UButton>
-    </div>
+    <div class="wrap body">
+      <section v-if="files.ids.value.length" class="sheet files"><FilesCartList /></section>
 
-    <section v-if="files.ids.value.length" class="mt-8 card-parchment p-6 max-w-2xl">
-      <h2 class="font-display text-xl text-ink">STL files</h2>
-      <FilesCartList />
-    </section>
-
-    <div v-if="cart && cart.lines.length" class="mt-8 grid lg:grid-cols-[1.4fr_1fr] gap-8">
-      <ul class="flex flex-col gap-3">
-        <li v-for="line in cart.lines" :key="line.id" class="card-parchment p-4 flex gap-4 items-center">
-          <NuxtLink :to="`/shop/${line.product.handle}`" class="shrink-0">
-            <img :src="line.product.image.url" :alt="line.product.image.altText" class="size-24 rounded-lg object-cover">
-          </NuxtLink>
-          <div class="flex-1 min-w-0">
-            <NuxtLink :to="`/shop/${line.product.handle}`" class="font-display text-lg text-ink hover:text-[color:var(--heading)]">{{ line.product.title }}</NuxtLink>
-            <p class="text-sm text-ink-soft flex items-center gap-2 mt-1">
-              <span class="size-3 rounded-full inline-block border border-ink/25" :style="{ background: line.variant.swatch }" />
-              {{ line.variant.title }}
-            </p>
-            <div class="mt-3 inline-flex items-center rounded-lg border border-ink/25 bg-paper-edge">
-              <button class="px-2.5 py-1.5 text-ink-soft hover:text-ink" :disabled="updating === line.id" @click="setQty(line.id, line.quantity - 1)">−</button>
-              <span class="w-8 text-center text-ink text-sm">{{ line.quantity }}</span>
-              <button class="px-2.5 py-1.5 text-ink-soft hover:text-ink" :disabled="updating === line.id" @click="setQty(line.id, line.quantity + 1)">+</button>
+      <section v-if="cart && cart.lines.length" class="sheet">
+        <h2 class="h2-sm">Printed kits</h2>
+        <ul class="kits">
+          <li v-for="line in cart.lines" :key="line.id">
+            <img :src="line.product.image.url" :alt="line.product.image.altText">
+            <div>
+              <NuxtLink :to="`/shop/${line.product.handle}`">{{ line.product.title }}</NuxtLink>
+              <p class="soft">{{ line.variant.title }}</p>
+              <div class="qty">
+                  <button type="button" aria-label="One fewer" :disabled="updating === line.id" @click="setQty(line.id, line.quantity - 1)">−</button>
+                  <span>{{ line.quantity }}</span>
+                  <button type="button" aria-label="One more" :disabled="updating === line.id" @click="setQty(line.id, line.quantity + 1)">+</button>
+                </div>
             </div>
-          </div>
-          <div class="text-right shrink-0">
-            <p class="font-display text-ink">${{ line.lineTotal.amount }}</p>
-            <button class="mt-2 text-sm text-ink-faint hover:text-error-700 underline" @click="removeLine(line.id)">Remove</button>
-          </div>
-        </li>
-      </ul>
-
-      <aside class="card-parchment p-6 h-fit">
-        <h2 class="font-display text-xl text-ink">Summary</h2>
-        <dl class="mt-4 space-y-2 text-sm">
-          <div class="flex justify-between text-ink-soft">
-            <dt>Subtotal</dt>
-            <dd class="text-ink">${{ cart.subtotal.amount }}</dd>
-          </div>
-          <div class="flex justify-between text-ink-soft">
-            <dt>Shipping</dt>
-            <dd>Calculated at checkout</dd>
-          </div>
-          <div class="flex justify-between text-ink-soft">
-            <dt>Tax</dt>
-            <dd>Calculated at checkout</dd>
-          </div>
-        </dl>
-        <UButton color="primary" size="xl" icon="i-lucide-anchor" class="mt-6 w-full justify-center" @click="checkout">
-          Checkout (${{ cart.subtotal.amount }})
-        </UButton>
-        <p class="mt-3 text-sm text-ink-faint">
-          Checkout is hosted by Shopify on a secure subdomain. Payment, taxes, and shipping
-          rates are handled there.
-        </p>
-      </aside>
+            <div class="end"><p><b>${{ line.lineTotal.amount }}</b></p><button type="button" class="linkish" @click="removeLine(line.id)">Remove</button></div>
+          </li>
+        </ul>
+        <p>Subtotal <b>${{ cart.subtotal.amount }}</b>. Shipping and tax are worked out at checkout.</p>
+        <KitBtn @click="checkout">Check out the kits</KitBtn>
+      </section>
     </div>
   </div>
 </template>
+
+<style scoped>
+.body { display: grid; gap: 2rem; margin-top: 2rem; } .sheet { max-width: 44rem; } .sheet > * + * { margin-top: 1.1rem; }
+.kits li { display: grid; grid-template-columns: 6rem 1fr auto; gap: 1.2rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); } .kits img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; } .end { text-align: right; }
+.qty { display: inline-flex; align-items: center; margin-top: .5rem; border: 1px solid var(--rule); border-radius: 3px; } .qty button { width: 2.4rem; height: 2.2rem; border: 0; background: none; } .qty span { width: 1.8rem; text-align: center; }
+</style>

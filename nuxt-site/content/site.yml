@@ -25,14 +25,11 @@ nav:
 cta:
   label: Get the free files
   to: /#files
-  icon: i-lucide-download
 
 # The announcement strip on every page. Delete the block to hide it
-# (fields: pill, headline, extra, cta, to; see content.config.ts).
+# (fields: text, cta, to; see content.config.ts).
 announce:
-  pill: New rules
-  headline: Simpler scoring.
-  extra: Every island and every prize is 1 point. First to 10 wins.
+  text: The v0.8 rules are out. Scoring was too hard to count, so now every island and prize is 1 point.
   cta: What changed
   to: /changes
 
@@ -62,7 +59,7 @@ footer:
         - { label: Privacy, to: /privacy }
         - { label: Terms and licenses, to: /terms }
   social:
-    - { label: Discord, to: https://discord.gg/DMuFEWJtZq, icon: i-lucide-message-circle }
-    - { label: GitHub, to: https://github.com/JoshTheDerf/cannons-and-coastlines/tree/main, icon: i-lucide-github }
+    - { label: Discord, to: https://discord.gg/DMuFEWJtZq }
+    - { label: GitHub, to: https://github.com/JoshTheDerf/cannons-and-coastlines/tree/main }
   license: © 2026 Joshua Bemenderfer. The free base game is licensed under CC BY-NC-SA 4.0.
   licenseUrl: https://creativecommons.org/licenses/by-nc-sa/4.0/

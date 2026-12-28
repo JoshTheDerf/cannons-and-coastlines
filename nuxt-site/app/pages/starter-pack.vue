@@ -15,114 +15,64 @@ const p = computed(() => page.value!)
 
 <template>
   <div>
-    <!-- Hero -->
-    <header
-      class="band-sea relative py-24 md:py-32 px-4 text-center text-ink min-h-[60vh] flex items-center justify-center"
-      style="background-image: linear-gradient(180deg, rgba(51,38,27,0.88) 0%, rgba(26,19,13,0.94) 100%), url('/assets/photos/starter-pack/both-ships-and-background-sm.jpg'); background-size: cover; background-position: center;"
-    >
-      <div class="band-watermark"><UIcon name="i-lucide-compass" /></div>
-      <div class="max-w-2xl mx-auto" style="text-shadow: 0 2px 12px rgba(0,0,0,0.45);">
-      <span class="stamp text-error-300">
-        <UIcon name="i-lucide-ban" class="size-3.5" /> {{ p.hero.badge }}
-      </span>
-      <h1 class="font-display text-4xl md:text-5xl text-ink mt-4">
-        <s v-if="p.hero.strike" class="text-ink-faint">{{ p.hero.title }}</s>
-        <template v-else>{{ p.hero.title }}</template>
-      </h1>
-      <hr class="rule-gold my-5 mx-auto w-40">
-      <p class="font-serif lead text-lg text-ink">{{ p.hero.headline }}</p>
-      <RichText tag="p" :text="p.hero.subtitle" class="mt-3 max-w-3xl mx-auto font-serif text-ink-soft" />
-      <UButton :to="p.hero.cta.to" :icon="p.hero.cta.icon" color="primary" size="xl" class="mt-6">
-        {{ p.hero.cta.label }}
-      </UButton>
-      </div>
-    </header>
+    <PageHead :title="p.hero.title">
+      <p><span class="k-slip out">{{ p.hero.badge }}</span></p>
+      <p class="lead">{{ p.hero.headline }} <RichText :text="p.hero.subtitle" /></p>
+      <KitBtn :to="p.hero.cta.to">{{ p.hero.cta.label }}</KitBtn>
+    </PageHead>
 
     <!-- Story -->
-    <section class="py-16 px-4">
-      <div class="container mx-auto grid lg:grid-cols-[1.4fr_1fr] gap-10">
-        <div>
-          <h2 class="font-display text-2xl text-ink">{{ p.story.title }}</h2>
-          <hr class="rule-gold mt-4 max-w-xs">
-          <div class="mt-4 space-y-4 font-serif lead text-ink-soft">
-            <RichText v-for="(para, i) in p.story.paragraphs" :key="i" tag="p" :text="para" />
-          </div>
-        </div>
-        <aside class="rounded-sm overflow-hidden bg-black border border-ink/25 aspect-[3/4] max-w-sm w-full lg:justify-self-end">
-          <iframe :src="p.story.reelEmbed" width="100%" height="100%" frameborder="0" scrolling="no" loading="lazy" title="Cannons & Coastlines reel" class="w-full h-full" />
-        </aside>
+    <section class="wrap sec story">
+      <div>
+        <h2>{{ p.story.title }}</h2>
+        <div class="stack"><RichText v-for="(para, i) in p.story.paragraphs" :key="i" tag="p" :text="para" /></div>
       </div>
+      <div class="k-frame"><iframe :src="p.story.reelEmbed" loading="lazy" title="Cannons &amp; Coastlines reel" /></div>
     </section>
 
     <!-- Contents -->
-    <section class="py-16 px-4 band-parchment">
-      <div class="container mx-auto">
-        <h2 class="font-display text-2xl text-ink">{{ p.contents.title }}</h2>
-        <hr class="rule-gold mt-3 max-w-xs">
-        <p class="mt-3 font-serif lead text-ink-soft">{{ p.contents.lead }}</p>
-
-        <div class="mt-8 grid sm:grid-cols-2 gap-6">
-          <figure v-for="s in p.contents.showcase" :key="s.src" class="card-parchment overflow-hidden p-2">
-            <img :src="s.src" :alt="s.alt" loading="lazy" class="w-full aspect-[4/3] object-cover border border-[#3a2f22]/30">
-            <figcaption class="pt-2 px-1 text-sm muted">{{ s.caption }}</figcaption>
-          </figure>
-        </div>
-
-        <div class="mt-8 grid md:grid-cols-2 gap-5">
-          <div v-for="inc in p.contents.includes" :key="inc.title" class="card-parchment p-6">
-            <h3 class="font-display text-lg flex items-center gap-2">
-              <UIcon :name="inc.icon" class="size-5 text-[#9a7526]" /> {{ inc.title }}
-            </h3>
-            <hr class="rule-gold mt-3">
-            <ul class="list-diamond mt-3 space-y-2 text-sm">
-              <li v-for="(it, i) in inc.items" :key="i">
-                <RichText :text="it" />
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <figure class="card-parchment mt-10 overflow-hidden p-2">
-          <img :src="p.contents.wide.src" :alt="p.contents.wide.alt" loading="lazy" class="w-full border border-[#3a2f22]/30">
-          <figcaption class="pt-2 px-1 text-sm muted">{{ p.contents.wide.caption }}</figcaption>
-        </figure>
-
-        <p class="mt-6 font-serif text-sm text-ink-soft italic">{{ p.contents.note }}</p>
+    <section class="wrap sec">
+      <h2>{{ p.contents.title }}</h2>
+      <p class="lead">{{ p.contents.lead }}</p>
+      <div class="pack">
+        <figure v-for="s in p.contents.showcase" :key="s.src"><div class="k-frame"><img :src="s.src" :alt="s.alt" loading="lazy"></div><figcaption>{{ s.caption }}</figcaption></figure>
       </div>
+      <div class="sheet lists">
+        <div v-for="inc in p.contents.includes" :key="inc.title">
+          <h3>{{ inc.title }}</h3>
+          <ul class="dots"><li v-for="(it, i) in inc.items" :key="i"><RichText :text="it" /></li></ul>
+        </div>
+      </div>
+      <figure class="all"><div class="k-frame"><img :src="p.contents.wide.src" :alt="p.contents.wide.alt" loading="lazy"></div><figcaption>{{ p.contents.wide.caption }} {{ p.contents.note }}</figcaption></figure>
     </section>
 
     <!-- Form -->
-    <section id="order" class="py-16 px-4">
-      <div class="container mx-auto max-w-3xl">
-        <h2 class="font-display text-2xl text-ink">{{ p.form.title }}</h2>
-        <hr class="rule-gold mt-3 max-w-xs">
-        <RichText tag="p" :text="p.form.intro" class="mt-3 font-serif lead text-ink-soft" />
-        <div class="mt-6 rounded-sm overflow-hidden bg-white border border-[#3a2f22]/50">
-          <iframe :src="p.form.embed" title="Starter Pack Form" loading="lazy" class="w-full h-[1200px]">Loading form…</iframe>
-        </div>
-        <p class="mt-3 font-serif text-sm text-ink-soft">
-          Form not loading?
-          <a :href="p.form.fallback" target="_blank" rel="noopener" class="underline text-[color:var(--gold)]">Open it in a new tab</a>.
-        </p>
-      </div>
+    <section id="order" class="wrap narrow sec">
+      <h2>{{ p.form.title }}</h2>
+      <RichText tag="p" :text="p.form.intro" class="lead" />
+      <div class="form"><iframe :src="p.form.embed" title="Starter Pack Form" loading="lazy">Loading form…</iframe></div>
+      <p>Form not loading? <a :href="p.form.fallback" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
     </section>
 
     <!-- Donate -->
-    <section class="py-16 px-4">
-      <div class="container mx-auto grid md:grid-cols-[1.2fr_1fr] gap-8 items-center">
-        <div>
-          <h2 class="font-display text-2xl text-ink">{{ p.donate.title }}</h2>
-          <hr class="rule-gold mt-3 max-w-xs">
-          <p class="mt-3 font-serif lead text-ink-soft">{{ p.donate.body }}</p>
-          <UButton :to="p.donate.cta.url" target="_blank" :icon="p.donate.cta.icon" color="primary" size="xl" class="mt-5">{{ p.donate.cta.label }}</UButton>
-        </div>
-        <figure class="card-parchment overflow-hidden p-2">
-          <img :src="p.donate.image.src" :alt="p.donate.image.alt" loading="lazy" class="w-full aspect-square object-cover border border-[#3a2f22]/30">
-          <figcaption class="pt-2 px-1 text-sm muted">{{ p.donate.image.caption }}</figcaption>
-        </figure>
+    <section class="wrap sec chip">
+      <div>
+        <h2>{{ p.donate.title }}</h2>
+        <p class="lead">{{ p.donate.body }}</p>
+        <KitBtn tile new-tab :to="p.donate.cta.url">{{ p.donate.cta.label }}</KitBtn>
       </div>
+      <figure><div class="k-frame"><img :src="p.donate.image.src" :alt="p.donate.image.alt" loading="lazy"></div><figcaption>{{ p.donate.image.caption }}</figcaption></figure>
     </section>
-
-    <BackHome />
   </div>
 </template>
+
+<style scoped>
+.out { background: var(--white); color: var(--dark); font-size: 1.15rem; }
+.story { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2.4rem 4rem; align-items: center; } .story .stack { margin-top: 1rem; font-size: 1.2rem; max-width: 52ch; } .story .k-frame { width: 100%; max-width: 24rem; justify-self: end; } .story iframe { aspect-ratio: 3 / 4; background: var(--cloth-deep); }
+.pack { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; margin-top: 1.6rem; } .pack img { aspect-ratio: 4 / 3; object-fit: cover; } figcaption { margin-top: .6rem; }
+.lists { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.6rem 3rem; margin-top: 2rem; } .lists ul { margin-top: .8rem; } .all { margin-top: 2.2rem; }
+.form { margin: 1.4rem 0 .8rem; background: #fff; border-radius: 4px; overflow: hidden; } .form iframe { display: block; width: 100%; height: 1200px; }
+.chip { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem 4rem; align-items: center; } .chip .lead { margin: .8rem 0 1.4rem; } .chip img { aspect-ratio: 1; object-fit: cover; }
+@media (max-width: 52rem) { .story, .lists, .chip { grid-template-columns: minmax(0, 1fr); } .story .k-frame { justify-self: start; } }
+@media (max-width: 34rem) { .pack { grid-template-columns: 1fr; } }
+</style>

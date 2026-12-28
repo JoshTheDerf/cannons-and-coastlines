@@ -55,20 +55,20 @@ tools:
             cuts them into one watertight solid.
         - title: Shared parts
           body: >-
-            The cannon, mast, cargo and wheel cutouts are shared parts. Fix a
-            fit once and every hull gets it.
-        - title: Sketches for the hard edges
+            The cannon, mast, cargo and wheel cutouts are shared parts. When I fix
+            the fit on one, every hull gets it.
+        - title: Sketches
           body: >-
             Draw, then extrude or revolve. The cannon and the Corsair's Jolly
             Roger are built this way.
-        - title: Save anywhere, then slice
+        - title: Saving and slicing
           body: >-
             Save locally or to a synced cloud workspace, then export an STL or
             send it straight to CubbySlicer.
       note: Free to use. The paid plan adds more brushes, modifiers, formats and storage.
       links:
-        - { label: Open CubbyCAD, to: 'https://cubbycad.com/editor', icon: i-lucide-box }
-        - { label: Browse the game's workspace, to: 'https://cubbycad.com/browse/b90628ad-708f-4e8d-91e8-e470cfad2506', icon: i-lucide-folder-open }
+        - { label: Open CubbyCAD, to: 'https://cubbycad.com/editor' }
+        - { label: Browse the game's workspace, to: 'https://cubbycad.com/browse/b90628ad-708f-4e8d-91e8-e470cfad2506' }
 
     - id: cubby-slicer
       name: CubbySlicer
@@ -88,7 +88,7 @@ tools:
         - title: Orca-compatible projects
           body: Saves OrcaSlicer 3MF files that desktop Orca and Bambu Studio open.
       links:
-        - { label: Open CubbySlicer, to: 'https://cubbycad.com/slicer', icon: i-lucide-layers }
+        - { label: Open CubbySlicer, to: 'https://cubbycad.com/slicer' }
 
 cta:
-  text: Settings, colors and assembly for each fleet are in the print guide.
+  text: Want to print one? The settings, colors and assembly steps are in the

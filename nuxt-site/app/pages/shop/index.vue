@@ -76,114 +76,69 @@ const addons = computed(() => (products.value ?? []).filter(p => p.group === 'ad
 
 <template>
   <div>
-    <header class="border-b border-[color:var(--rule)] bg-[color:var(--paper-tint)]/60">
-      <div class="container mx-auto px-4 py-10 md:py-14 grid md:grid-cols-[1.2fr_1fr] gap-8 items-center">
-        <div>
-          <p class="font-display uppercase tracking-[0.25em] text-[color:var(--gold)] text-sm mb-2">The Shop</p>
-          <h1 class="font-display text-4xl md:text-5xl text-[color:var(--heading)]">STL files for every fleet</h1>
-          <p class="mt-4 text-ink-soft max-w-xl">
-            The base game is free. Add-on fleets are
-            <b class="text-ink">{{ formatPrice(paidSets[0]?.priceUsd ?? null) }}</b><template v-if="earlyBird"> each at the early-bird price</template>.
-            Printed kits are coming soon.
-          </p>
-        </div>
-        <ul class="hidden sm:grid grid-cols-2 gap-3 text-sm">
-          <li class="card-parchment p-3 flex gap-2 items-start">
-            <UIcon name="i-lucide-download" class="size-5 text-[color:var(--gold)] shrink-0" />
-            <span><b class="text-ink">Instant files</b><br><span class="text-ink-soft">Right after checkout</span></span>
-          </li>
-          <li class="card-parchment p-3 flex gap-2 items-start">
-            <UIcon name="i-lucide-printer" class="size-5 text-[color:var(--gold)] shrink-0" />
-            <span><b class="text-ink">Print all you like</b><br><span class="text-ink-soft">For your own table</span></span>
-          </li>
-          <li class="card-parchment p-3 flex gap-2 items-start">
-            <UIcon name="i-lucide-lock" class="size-5 text-[color:var(--gold)] shrink-0" />
-            <span><b class="text-ink">Secure checkout</b><br><span class="text-ink-soft">Payments by Stripe</span></span>
-          </li>
-          <li class="card-parchment p-3 flex gap-2 items-start">
-            <UIcon name="i-lucide-refresh-cw" class="size-5 text-[color:var(--gold)] shrink-0" />
-            <span><b class="text-ink">Free updates</b><br><span class="text-ink-soft">When models change</span></span>
-          </li>
-        </ul>
-      </div>
-    </header>
+    <PageHead title="Fleets to print" :pics="['obr-industry', 'obl-treasure-fleet']">
+      <p class="lead">
+        The base game is free. The other fleets are {{ formatPrice(paidSets[0]?.priceUsd ?? null) }} each<template v-if="earlyBird"> at the early-bird price</template>.
+        You get the STL files as soon as you've paid, and you can print as many as you like for your own table.
+      </p>
+      <p class="measure">Printed kits are coming, but we're not taking orders yet.</p>
+    </PageHead>
 
-    <div class="container mx-auto px-4 py-10">
-      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter products">
+    <div class="wrap">
+      <div class="k-strip filter" role="group" aria-label="Show">
         <button
-          v-for="f in ([['all', 'Everything'], ['kits', 'Printed kits'], ['files', 'STL files']] as const)"
+          v-for="f in ([['all', 'Everything'], ['files', 'STL files'], ['kits', 'Printed kits']] as const)"
           :key="f[0]"
           type="button"
-          role="tab"
-          :aria-selected="filter === f[0]"
-          class="px-4 py-1.5 rounded-full border text-sm transition"
-          :class="filter === f[0] ? 'bg-[color:var(--heading)] text-[color:var(--paper)] border-[color:var(--heading)]' : 'border-[color:var(--rule)] text-ink-soft hover:text-ink hover:border-ink/50'"
+          class="k-tile"
+          :class="{ 'is-on': filter === f[0] }"
+          :aria-pressed="filter === f[0]"
           @click="filter = f[0]"
-        >
-          {{ f[1] }}
-        </button>
+        >{{ f[1] }}</button>
       </div>
 
-      <section v-if="base.length" class="mt-8">
-        <div class="flex items-baseline justify-between gap-4">
-          <h2 class="font-display text-2xl text-[color:var(--heading)]">The base game</h2>
-          <p class="text-sm text-ink-soft hidden sm:block">Two fleets that are a good match for each other.</p>
-        </div>
-        <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <ShopProductTile
-            v-for="p in base"
-            :key="p.id"
-            :product="p"
-            :kit-label="kitLabel(p)"
-            :files-label="filesLabel(p)"
-            :stats="statsFor(p)"
-          />
+      <section v-if="base.length" class="group">
+        <h2>The base game</h2>
+        <p class="lead">These two are free, and one of each is all you need for a game.</p>
+        <div class="grid">
+          <ShopProductTile v-for="p in base" :key="p.id" :product="p" :kit-label="kitLabel(p)" :files-label="filesLabel(p)" :stats="statsFor(p)" />
         </div>
       </section>
 
-      <section v-if="addons.length" class="mt-14">
-        <div class="flex items-baseline justify-between gap-4">
-          <h2 class="font-display text-2xl text-[color:var(--heading)]">Add-on fleets</h2>
-          <p class="text-sm text-ink-soft hidden sm:block">In playtesting now. Each one plays with the free base set.</p>
-        </div>
-        <div v-if="paidSets.length > 1" class="mt-5 card-parchment p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div class="flex-1">
-            <p class="font-display text-lg text-ink">
-              <NuxtLink to="/shop/all-fleets" class="hover:text-[color:var(--heading)] hover:underline">Every Fleet: all {{ paidSets.length }} add-on fleets</NuxtLink>
-              <span v-if="earlyBird" class="stamp stamp-gold ml-2 align-middle">Early bird price</span>
-            </p>
-            <p class="text-sm text-ink-soft">
-              {{ paidSets.map(s => s.title).join(', ') }}. One checkout, and every fleet's files in one zip with the print guide.
-              <NuxtLink to="/shop/all-fleets" class="text-[color:var(--gold)] hover:underline whitespace-nowrap">See the set</NuxtLink>
-            </p>
-            <p v-if="buyAllError" class="mt-1 text-sm text-error-500">{{ buyAllError }}</p>
+      <section v-if="addons.length" class="sec">
+        <h2>Add-on fleets</h2>
+        <p class="lead">We're still playtesting these. You'll need the free base set too, since they share its masts, cannons and wheels.</p>
+        <div v-if="paidSets.length > 1" class="sheet all">
+          <div>
+            <h3><NuxtLink to="/shop/all-fleets">All {{ paidSets.length }} add-on fleets</NuxtLink></h3>
+            <p>{{ paidSets.map(s => s.title).join(', ') }}. You get them all in one zip. <NuxtLink to="/shop/all-fleets">See the set</NuxtLink></p>
+            <p v-if="buyAllError" role="alert">{{ buyAllError }}</p>
           </div>
-          <div class="grid sm:grid-cols-2 gap-2 shrink-0">
-            <UButton color="neutral" variant="outline" size="lg" :icon="allInCart ? 'i-lucide-check' : 'i-lucide-shopping-cart'" class="justify-center" @click="allInCart ? (filesCart.open.value = true) : addAll()">
-              {{ allInCart ? 'All in your cart' : 'Add all to cart' }}
-            </UButton>
-            <UButton color="primary" size="lg" icon="i-lucide-download" :loading="buyingAll" class="justify-center" @click="buyAll">
-              Buy all {{ paidSets.length }} · {{ formatPrice(bundleTotal) }}
-            </UButton>
+          <div class="row">
+            <KitBtn :loading="buyingAll" @click="buyAll">Buy all {{ paidSets.length }} for {{ formatPrice(bundleTotal) }}</KitBtn>
+            <KitBtn tile @click="allInCart ? (filesCart.open.value = true) : addAll()">{{ allInCart ? 'All in your cart' : 'Add all to cart' }}</KitBtn>
           </div>
         </div>
-        <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <ShopProductTile
-            v-for="p in addons"
-            :key="p.id"
-            :product="p"
-            :kit-label="kitLabel(p)"
-            :files-label="filesLabel(p)"
-            :stats="statsFor(p)"
-          />
+        <div class="grid">
+          <ShopProductTile v-for="p in addons" :key="p.id" :product="p" :kit-label="kitLabel(p)" :files-label="filesLabel(p)" :stats="statsFor(p)" />
         </div>
       </section>
 
-      <p class="mt-14 text-center text-sm text-ink-soft">
+      <p class="ask">
         Have a question first?
-        <a href="https://discord.gg/DMuFEWJtZq" target="_blank" rel="noopener" class="underline text-[color:var(--gold)]">Ask on Discord</a>
-        or join the <NuxtLink to="/#files" class="underline text-[color:var(--gold)]">mailing list</NuxtLink>.
+        <a href="https://discord.gg/DMuFEWJtZq" target="_blank" rel="noopener">Ask on Discord</a>
+        or join the <NuxtLink to="/#files">mailing list</NuxtLink>.
       </p>
     </div>
   </div>
 </template>
+
+<style scoped>
+.filter { margin-top: 2.6rem; }
+.group { padding-top: 2.6rem; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2.6rem; margin-top: 2rem; }
+.all { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2.5rem; margin-top: 1.8rem; } .all > :first-child { flex: 1 1 24rem; } .all p { margin-top: .4rem; max-width: 52ch; }
+.ask { margin-top: 4rem; font-size: 1.15rem; }
+@media (max-width: 60rem) { .grid { grid-template-columns: 1fr 1fr; gap: 2.4rem 1.6rem; } }
+@media (max-width: 40rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

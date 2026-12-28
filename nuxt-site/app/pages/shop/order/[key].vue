@@ -78,105 +78,85 @@ async function copyLink() {
 </script>
 
 <template>
-  <div class="py-12 px-4 container mx-auto max-w-3xl">
-    <NuxtLink to="/shop" class="text-sm text-ink-soft hover:text-ink">← Back to the shop</NuxtLink>
-
-    <div v-if="notFound" class="mt-6 card-parchment p-8 text-center">
-      <UIcon name="i-lucide-search-x" class="size-10 text-ink-faint mx-auto" />
-      <h1 class="font-display text-2xl text-ink mt-4">We couldn't find that order</h1>
-      <p class="mt-3 text-ink-soft">
+  <div>
+    <PageHead v-if="notFound" title="We couldn't find that order">
+      <p class="lead">
         Check that the link matches the one in your receipt email. If it still doesn't work, email
-        <a href="mailto:josh@thederf.com" class="underline text-[color:var(--gold)]">josh@thederf.com</a>
-        with the address you paid with.
+        <a href="mailto:josh@thederf.com">josh@thederf.com</a> with the address you paid with.
       </p>
-    </div>
+    </PageHead>
 
-    <div v-else-if="!order" class="mt-6 card-parchment p-8 text-center">
+    <PageHead v-else-if="!order" title="Your order">
       <template v-if="failed">
-        <p class="text-ink-soft">Something went wrong loading your order.</p>
-        <UButton class="mt-4" color="primary" icon="i-lucide-refresh-cw" @click="load">Try again</UButton>
+        <p class="lead">Something went wrong loading your order.</p>
+        <KitBtn @click="load">Try again</KitBtn>
       </template>
-      <p v-else class="text-ink-soft flex items-center justify-center gap-2">
-        <UIcon name="i-lucide-loader-circle" class="size-5 animate-spin" /> Loading your order…
-      </p>
-    </div>
+      <p v-else class="lead" role="status"><span class="k-wheel" /> Loading your order</p>
+    </PageHead>
 
     <template v-else>
-      <header class="mt-6">
-        <p class="font-display uppercase tracking-[0.25em] text-[color:var(--gold)] text-sm mb-2">Your order</p>
-        <h1 class="font-display text-3xl md:text-4xl text-[color:var(--heading)]">
-          {{ order.state === 'paid' ? 'Thanks! Your files are ready.'
-            : order.state === 'pending' ? 'Confirming your payment…'
-              : order.state === 'refunded' ? 'This order was refunded'
-                : 'This checkout was not completed' }}
-        </h1>
-        <p v-if="order.state === 'paid'" class="mt-3 text-ink-soft">
-          This page is your download link. It's also in the receipt Stripe sent to
-          <b class="text-ink">{{ order.email }}</b>, so you can come back any time, including for
-          updated versions when the models change.
+      <PageHead
+        :title="order.state === 'paid' ? 'Thanks! Your files are ready.'
+          : order.state === 'pending' ? 'Confirming your payment'
+            : order.state === 'refunded' ? 'This order was refunded'
+              : 'This checkout was not completed'"
+      >
+        <p v-if="order.state === 'paid'" class="lead">
+          This page is your download link. It's also in the receipt Stripe sent to <b>{{ order.email }}</b>, so you can
+          come back any time, including for updated versions when the models change.
         </p>
-        <p v-else-if="order.state === 'pending'" class="mt-3 text-ink-soft flex items-center gap-2">
-          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
-          Usually only a few seconds. This page updates on its own.
+        <p v-else-if="order.state === 'pending'" class="lead" role="status">
+          <span class="k-wheel" /> It's usually only a few seconds. This page updates on its own.
         </p>
-        <p v-else-if="order.state === 'refunded'" class="mt-3 text-ink-soft">
-          The downloads are no longer available. Questions? Email
-          <a href="mailto:josh@thederf.com" class="underline text-[color:var(--gold)]">josh@thederf.com</a>.
+        <p v-else-if="order.state === 'refunded'" class="lead">
+          The downloads are no longer available. Questions? Email <a href="mailto:josh@thederf.com">josh@thederf.com</a>.
         </p>
-        <p v-else class="mt-3 text-ink-soft">
-          No payment was taken. <NuxtLink to="/shop" class="underline text-[color:var(--gold)]">Head back to the shop</NuxtLink> to try again.
+        <p v-else class="lead">
+          No payment was taken. Head back to <NuxtLink to="/shop">the shop</NuxtLink> to try again.
         </p>
-      </header>
+      </PageHead>
 
-      <div v-if="order.bundle" class="mt-8 card-parchment p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-        <div class="flex-1 min-w-0">
-          <p class="font-display text-lg text-ink">{{ order.bundle.title }}, in one zip</p>
-          <p class="text-sm text-ink-soft">
-            A folder for each fleet, plus the base set's masts, cannons and terrain, with one print list for all of them.
-          </p>
-        </div>
-        <UButton :to="printList(order.bundle.id)" color="primary" icon="i-lucide-download" size="lg" class="shrink-0 justify-center">
-          Download all
-        </UButton>
-      </div>
-      <p v-if="order.bundle" class="mt-6 text-sm text-ink-soft">Or one fleet at a time:</p>
-
-      <ul :class="order.bundle ? 'mt-3' : 'mt-8'" class="flex flex-col gap-3">
-        <li v-for="s in order.sets" :key="s.id" class="card-parchment p-4 flex gap-4 items-center">
-          <img :src="s.image" :alt="`A ${s.title} ship`" class="size-20 sm:size-24 rounded-lg object-contain bg-[color:var(--paper-tint)] shrink-0">
-          <div class="flex-1 min-w-0">
-            <p class="font-display text-lg text-ink">{{ s.title }}</p>
-            <p class="text-sm text-ink-soft">STL files · version {{ s.version }}</p>
-            <NuxtLink v-if="s.handle" :to="`/shop/${s.handle}`" class="text-sm text-[color:var(--gold)] hover:underline">Fleet page and faction card</NuxtLink>
+      <div class="wrap body">
+        <div v-if="order.sets.length" class="sheet">
+          <div v-if="order.bundle" class="bundle">
+            <div>
+              <h2 class="h2-sm">{{ order.bundle.title }}, in one zip</h2>
+              <p>A folder for each fleet, plus the base set's masts, cannons and terrain, with one print list for all of them.</p>
+            </div>
+            <KitBtn :to="printList(order.bundle.id)">Download all</KitBtn>
           </div>
-          <UButton
-            v-if="s.downloadUrl"
-            :to="printList(s.id)"
-            :color="order.bundle ? 'neutral' : 'primary'"
-            :variant="order.bundle ? 'outline' : 'solid'"
-            icon="i-lucide-download"
-            size="lg"
-            class="shrink-0"
-          >
-            <span class="hidden sm:inline">Download</span>
-          </UButton>
-        </li>
-      </ul>
+          <p v-if="order.bundle" class="or">Or one fleet at a time:</p>
+          <ul>
+            <li v-for="s in order.sets" :key="s.id">
+              <img v-if="s.handle" :src="`/assets/images/site/obl-${s.handle}.webp`" alt="" width="820" height="656"><img v-else :src="s.image" alt="">
+              <div>
+                <h3>{{ s.title }}</h3>
+                <p class="soft">STL files, version {{ s.version }}</p>
+                <NuxtLink v-if="s.handle" :to="`/shop/${s.handle}`">Fleet page and faction card</NuxtLink>
+              </div>
+              <KitBtn v-if="s.downloadUrl" :tile="!!order.bundle" :to="printList(s.id)" :aria-label="`Download ${s.title}`">Download</KitBtn>
+            </li>
+          </ul>
+        </div>
 
-      <div v-if="order.state === 'paid'" class="mt-8 grid gap-3 text-sm text-ink-soft">
-        <UButton color="neutral" variant="outline" icon="i-lucide-link" class="justify-self-start" @click="copyLink">
-          {{ copied ? 'Copied' : 'Copy this link' }}
-        </UButton>
-        <p>
-          The files are for your own prints; please don't share the link. See the
-          <NuxtLink to="/terms#paid-models-add-on-fleets" class="underline">license</NuxtLink>.
-          Each download opens its print list first (it's also PRINTING.pdf in the zip),
-          the <NuxtLink to="/print-guide" class="underline">print guide</NuxtLink> has the settings and how it goes together,
-          and the <NuxtLink to="/rulebook/pdf/rulebook.pdf" external target="_blank" class="underline">rulebook</NuxtLink> is free.
-          A file broken or missing? Email
-          <a href="mailto:josh@thederf.com" class="underline text-[color:var(--gold)]">josh@thederf.com</a>.
-        </p>
+        <div v-if="order.state === 'paid'" class="stack measure">
+          <KitBtn tile @click="copyLink">{{ copied ? 'Copied' : 'Copy this link' }}</KitBtn>
+          <p>The files are for your own prints, so please don't share the link (<NuxtLink to="/terms#paid-models-add-on-fleets">license</NuxtLink>).</p>
+          <p>
+            Each download opens its print list first, which is also PRINTING.pdf in the zip. The
+            <NuxtLink to="/print-guide">print guide</NuxtLink> has the settings and how it goes together, and the
+            <a href="/rulebook/pdf/rulebook.pdf" target="_blank">rulebook</a> is free.
+          </p>
+          <p>Is a file broken or missing? Email <a href="mailto:josh@thederf.com">josh@thederf.com</a>.</p>
+        </div>
       </div>
     </template>
   </div>
 </template>
+
+<style scoped>
+.body { display: grid; gap: 2rem; margin-top: 2.2rem; } .sheet { max-width: 52rem; } .k-wheel { vertical-align: -.2em; margin-right: .4rem; }
+.bundle { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; } .bundle > :first-child { flex: 1 1 20rem; } .bundle p { margin-top: .4rem; } .or { margin: 1.2rem 0 0; padding-top: 1rem; border-top: 1px solid var(--rule); }
+li { display: grid; grid-template-columns: 7rem 1fr auto; gap: 1.2rem; align-items: center; padding: .9rem 0; } li + li { border-top: 1px solid var(--rule); } li img { width: 100%; height: auto; }
+@media (max-width: 34rem) { li { grid-template-columns: 5rem 1fr; } li > :last-child { grid-column: 2; justify-self: start; } }
+</style>

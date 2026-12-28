@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
-  modules: ['@nuxt/ui', '@nuxt/content'],
+  modules: ['@nuxt/fonts', '@nuxt/content'],
   css: ['~/assets/css/main.css'],
   devtools: { enabled: true },
   runtimeConfig: {
@@ -26,24 +27,15 @@ export default defineNuxtConfig({
       ]
     }
   },
-  ui: {
-    fonts: true,
-    colorMode: false,
-    theme: {
-      colors: ['primary', 'secondary', 'neutral', 'success', 'warning', 'error'],
-      defaultVariants: { color: 'primary', size: 'xl' }
-    }
-  },
   fonts: {
     families: [
-      { name: 'Cinzel', provider: 'google', weights: [400, 600, 700] },
-      { name: 'Inter', provider: 'google', weights: [400, 500, 600] },
-      { name: 'Crimson Pro', provider: 'google', weights: [400, 500, 600], styles: ['normal', 'italic'] }
+      { name: 'Pirata One', provider: 'google', weights: [400] },
+      { name: 'Crimson Text', provider: 'google', weights: [400, 700], styles: ['normal', 'italic'] }
     ]
   },
   compatibilityDate: '2026-05-04',
   vite: {
-    plugins: [{
+    plugins: [tailwindcss(), {
       // shared/ sits outside the Vite root (app/), so edits to its data files
       // are not reliably watched in dev and the old JSON keeps being served.
       // Watch it explicitly; the file itself is ordinary source.

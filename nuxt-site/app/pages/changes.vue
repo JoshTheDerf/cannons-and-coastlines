@@ -20,24 +20,16 @@ useSeoMeta({
 
 <template>
   <div>
-    <header class="band-sea py-16 px-4 text-center text-ink">
-      <div class="band-watermark"><UIcon name="i-lucide-scroll-text" /></div>
-      <h1 class="font-display text-4xl md:text-5xl text-ink">{{ p.changelog.title }}</h1>
-      <hr class="rule-gold my-5 mx-auto w-40">
-      <p class="font-serif lead text-ink-soft max-w-2xl mx-auto">{{ p.changelog.description }}</p>
-      <p class="mt-4 font-serif text-sm text-ink-soft">
-        <NuxtLink to="/rulebook/pdf/rulebook.pdf" target="_blank" class="underline text-[color:var(--gold)]">Current rulebook (PDF)</NuxtLink>
-        ·
-        <NuxtLink to="/playtests" class="underline text-[color:var(--gold)]">Playtest recordings</NuxtLink>
+    <PageHead :title="p.changelog.title" :lead="p.changelog.description">
+      <p class="row">
+        <a href="/rulebook/pdf/rulebook.pdf" target="_blank">Current rulebook (PDF)</a>
+        <NuxtLink to="/playtests">Playtest recordings</NuxtLink>
       </p>
-    </header>
-
-    <section class="px-4 pb-8">
-      <div class="container mx-auto max-w-4xl py-12">
-        <ChangelogList :releases="p.changelog.releases" />
-      </div>
-    </section>
-
-    <BackHome />
+    </PageHead>
+    <section class="wrap"><div class="sheet notes"><ChangelogList :releases="p.changelog.releases" /></div></section>
   </div>
 </template>
+
+<style scoped>
+.notes { margin-top: 2.4rem; }
+</style>

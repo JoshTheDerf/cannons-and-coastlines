@@ -1,0 +1,74 @@
+/* The printed parts as page furniture. The outlines come from parts.css.
+ *
+ *   k-flag    the main button: a paper flag on its mast
+ *   k-tile    any other button: a piece pressed out of its card
+ *   k-strip   a row of them still in the card
+ *   k-coin    a number or a price: the coin
+ *   k-frame   a picture or a product: a piece held in a press-out card by its ties
+ *   k-coast   the edge between two grounds: the foot of the island, unrolled
+ *   k-wheel   loading: the movement wheel, which clicks round
+ */
+.k-flag {
+  --cloth-c: var(--gold); --tail: .95rem;
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem;
+  margin: .35rem 0 .75rem .8rem; padding: .3rem 2.4rem .3rem 1.6rem; border: 0; background: none; color: #1d1a16; font: 700 1.2rem/1.1 var(--font-serif); text-align: center; text-decoration: none; cursor: pointer;
+}
+.k-flag::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--cloth-c); clip-path: polygon(0 0, 100% 3%, calc(100% - var(--tail)) 50%, 100% 97%, 0 100%); transition: background-color .15s; }
+.k-flag::after { content: ""; position: absolute; z-index: -2; left: -.42rem; width: .72rem; top: -.4rem; bottom: -.85rem; background: #8a5a34; border-radius: 2px; }
+.sheet .k-flag::after { background: #6b4526; }
+.k-flag:hover::before { background: var(--gold-over); }
+.k-flag:disabled, .k-flag[aria-disabled="true"] { cursor: default; }
+.k-flag:disabled::before { background: #c9b78f; }
+.k-flag.sm { min-height: 2.5rem; font-size: 1.05rem; padding: .2rem 1.7rem .2rem 1.05rem; margin: .2rem 0 .45rem .6rem; --tail: .7rem; }
+.k-flag.sm::after { width: .55rem; left: -.32rem; top: -.25rem; bottom: -.55rem; }
+.k-flag.wide { display: flex; width: calc(100% - .8rem); }
+
+/* A piece pressed out of the card: every button that isn't the main one, and the menu */
+.k-tile { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .3rem 1.2rem; border: 0; border-radius: 3px; background: var(--white); color: var(--dark); font: 700 1.05rem/1.1 var(--font-serif); text-align: center; text-decoration: none; cursor: pointer; transition: background-color .15s; }
+.k-tile:hover { background: #e9e2d0; }
+.sheet .k-tile { background: #e8e0cc; } .sheet .k-tile:hover { background: #ddd3ba; }
+.k-tile.wide { display: flex; width: 100%; }
+.k-tile.sm { min-height: 2.4rem; padding-inline: .9rem; }
+
+/* A strip of pieces still in their card, joined by ties: the menu, and links down a long page */
+.k-strip { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; gap: 7px; padding: 6px; border: 7px solid var(--white); border-radius: 6px; background: var(--cloth-deep); width: fit-content; max-width: 100%; }
+.k-strip > * { position: relative; flex: 1 1 auto; }
+.k-strip > *::before { content: ""; position: absolute; left: 24%; width: 6px; top: -6px; height: calc(100% + 12px); background: var(--white); z-index: -1; }
+.k-strip .is-on { background: var(--gold); }
+@media (max-width: 44rem) { .k-strip > .k-tile { padding-inline: .8rem; } }
+.k-strip .is-on:hover { background: var(--gold-over); }
+
+.k-coin { --face: #e3aa3f; --rim: #9a6a1c; position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 3.6rem; aspect-ratio: 1; flex: none; color: #1d1a16; font-weight: 700; line-height: 1; }
+.k-coin::before, .k-coin::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--rim); -webkit-mask: var(--part-coin) center / contain no-repeat; mask: var(--part-coin) center / contain no-repeat; transform: translateY(8%); }
+.k-coin::after { background: var(--face); transform: none; }
+
+.k-frame {
+  --rail: var(--white); --rw: 7px; --gap: 6px; --tie: 6px;
+  display: block; border: var(--rw) solid var(--rail); border-radius: 5px; padding: var(--gap);
+  background-image: linear-gradient(var(--rail), var(--rail)), linear-gradient(var(--rail), var(--rail)), linear-gradient(var(--rail), var(--rail)), linear-gradient(var(--rail), var(--rail)), linear-gradient(var(--rail), var(--rail)), linear-gradient(var(--rail), var(--rail)), linear-gradient(var(--rail), var(--rail)), linear-gradient(var(--rail), var(--rail));
+  background-position: 18% 0, 74% 0, 26% 100%, 82% 100%, 0 24%, 0 78%, 100% 30%, 100% 70%;
+  background-size: var(--tie) var(--gap), var(--tie) var(--gap), var(--tie) var(--gap), var(--tie) var(--gap), var(--gap) var(--tie), var(--gap) var(--tie), var(--gap) var(--tie), var(--gap) var(--tie);
+  background-repeat: no-repeat;
+}
+.k-frame > img, .k-frame > video, .k-frame > iframe, .k-frame > .k-piece { display: block; width: 100%; border-radius: 3px; }
+/* A frame you can press: the ties give way */
+a.k-frame:hover, button.k-frame:hover, .k-press:hover .k-frame { background-size: 0 0; }
+
+.k-coast { height: 46px; width: 100%; background: var(--land, #72b558); -webkit-mask: var(--part-coast) 0 100% / 1200px 100% repeat-x; mask: var(--part-coast) 0 100% / 1200px 100% repeat-x; margin-bottom: -1px; }
+.k-coast.is-under { transform: scaleY(-1); margin: -1px 0 0; }
+
+.k-wheel { display: inline-block; width: 1.4em; aspect-ratio: 15 / 13; background: currentColor; -webkit-mask: var(--part-wheel) center / contain no-repeat; mask: var(--part-wheel) center / contain no-repeat; animation: k-click 1.2s steps(6) infinite; }
+@keyframes k-click { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .k-wheel { animation: none; } }
+
+.k-word { display: block; aspect-ratio: 178.44 / 18.64; background: currentColor; -webkit-mask: url(/assets/images/wordmark.svg) center / contain no-repeat; mask: url(/assets/images/wordmark.svg) center / contain no-repeat; }
+.k-skip { position: absolute; left: -99rem; } .k-skip:focus { left: 1rem; top: 1rem; z-index: 99; background: var(--white); color: var(--dark); padding: .5rem 1rem; }
+
+/* Early price and other short labels: a slip of card */
+.k-slip { display: inline-block; padding: .1rem .6rem; background: #a6d98c; color: #14210e; border-radius: 2px; font-weight: 700; font-size: 1rem; line-height: 1.5; }
+
+/* A price you can press: the coin, and what pressing it does */
+.k-price { display: inline-flex; align-items: center; gap: .8rem; padding: 0; border: 0; background: none; color: var(--ink); font: 700 1.12rem/1.2 var(--font-serif); text-align: left; text-decoration: none; cursor: pointer; }
+.k-price .k-coin { width: 4rem; font: 400 1.5rem var(--font-display); }
+.k-price .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.k-price:hover .k-coin { --face: #d3982d; }

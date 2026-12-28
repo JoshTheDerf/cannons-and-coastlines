@@ -163,12 +163,12 @@ export const products: Product[] = [
       {
         with: 'corsairs',
         title: 'Pair with the Corsairs',
-        blurb: 'The two base fleets. One of each is a complete game.'
+        blurb: "They're both in the free base set. Print one each and you've got a game."
       },
       {
         with: 'shadow-fleet',
         title: 'Or face the Shadow Fleet',
-        blurb: 'Galleons that come back from the deep, against the heaviest broadsides.'
+        blurb: "You'll sink them, and then you'll have to sink them again."
       }
     ]
   },
@@ -210,7 +210,7 @@ export const products: Product[] = [
       {
         with: 'queens-fleet',
         title: "Pair with the Queen's Fleet",
-        blurb: 'The two base fleets. One of each is a complete game.'
+        blurb: "They're both in the free base set. Print one each and you've got a game."
       }
     ]
   },
@@ -222,7 +222,7 @@ export const products: Product[] = [
     group: 'base',
     title: 'Base Set STL Files',
     faction: 'Free download',
-    tagline: 'Both base fleets, plus terrain and coins. They\'re free.',
+    tagline: 'Both base fleets, plus the terrain and coins. They\'re free.',
     description:
       "Everything in the base game as printable STL files: the Queen's Fleet and Corsair hulls, masts, sails, cargo, cannons, cannonballs, movement wheels, islands, rocks, reefs, the coin set and a fit test. Licensed CC BY-NC-SA.",
     featuredImage: { url: '/assets/photos/starter-pack/both-ships-and-background-sm.jpg', altText: 'Both base fleets on the table' },
@@ -271,27 +271,27 @@ function addOnFactions(): Product[] {
     {
       handle: 'treasure-fleet', alias: 'treasure-fleet-files', assembly: 'treasure-fleet',
       kit: ['Three junk hulls in silk gold', 'Treasure Fleet sails', 'Masts, cargo, cannons and wheels'],
-      pairings: [{ with: 'industry', title: 'Pair with the Industry', blurb: 'Coin-rich junks against a turret that fires any way.' }]
+      pairings: [{ with: 'industry', title: 'Pair with the Industry', blurb: "They'll come for your islands. Hang on to your Repair coins." }]
     },
     {
       handle: 'stone-fleet', alias: 'stone-fleet-files', assembly: 'stone-fleet',
       kit: ['Three barge hulls in stone grey', 'Stone Fleet sails', 'Masts, barrels, cannons and wheels'],
-      pairings: [{ with: 'islanders', title: 'Pair with the Islanders', blurb: 'Slow barges that shrug off the first hit, against five quick catamarans.' }]
+      pairings: [{ with: 'islanders', title: 'Pair with the Islanders', blurb: 'You get one click a turn. They get four.' }]
     },
     {
       handle: 'shadow-fleet', alias: 'shadow-fleet-files', assembly: 'shadow-fleet',
       kit: ['Three galleon hulls in gradient PETG', 'Torn sails', 'Masts, cargo, cannons and wheels'],
-      pairings: [{ with: 'queens-fleet', title: "Pair with the Queen's Fleet", blurb: 'Your galleons sink fast but come back. Their frigates take a while to sink.' }]
+      pairings: [{ with: 'queens-fleet', title: "Pair with the Queen's Fleet", blurb: 'A frigate has four fittings and you have three, so you lose a straight fight. Then you come back and have another one.' }]
     },
     {
       handle: 'industry', alias: 'industry-files', assembly: 'industry',
       kit: ['Three ironclad hulls in rust', 'Turrets and smokestacks', 'Cargo, cannons and wheels'],
-      pairings: [{ with: 'treasure-fleet', title: 'Pair with the Treasure Fleet', blurb: 'A turret against slow junks parked on their islands.' }]
+      pairings: [{ with: 'treasure-fleet', title: 'Pair with the Treasure Fleet', blurb: "They don't move much, and they're sitting on all the coins." }]
     },
     {
       handle: 'islanders', alias: 'islanders-files', assembly: 'islanders',
       kit: ['Five catamaran hulls in pine', 'Islander sails on short masts', 'Cannons and wheels'],
-      pairings: [{ with: 'stone-fleet', title: 'Pair with the Stone Fleet', blurb: "Quick catamarans against slow barges that don't break easily." }]
+      pairings: [{ with: 'stone-fleet', title: 'Pair with the Stone Fleet', blurb: 'A barge only shrugs off a hit out at sea, so wait until one stops at an island.' }]
     }
   ]
 

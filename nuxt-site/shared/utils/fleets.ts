@@ -40,4 +40,4 @@ function short([k, v]: [string, string]): string | null {
 
 /** "3 frigates · 4 fittings · Move 3", for a one-line mention. */
 export const statLine = (f: Fleet): string =>
-  f.stats.map(short).filter(Boolean).join(' · ')
+  f.stats.map(short).filter(Boolean).map(s => s!.replaceAll(' ', '\u00a0')).join(' · ')

@@ -12,10 +12,11 @@ useSeoMeta({
 </script>
 
 <template>
-  <article class="container mx-auto max-w-3xl px-4 py-16">
-    <ContentRenderer v-if="page" :value="page" />
-    <p class="mt-10 text-sm text-ink-soft">
-      <NuxtLink to="/" class="underline hover:text-ink">← Back to main site</NuxtLink>
-    </p>
+  <article class="wrap narrow legal-page">
+    <div class="sheet legal"><ContentRenderer v-if="page" :value="page" /></div>
   </article>
 </template>
+
+<style scoped>
+.legal-page { padding-top: 3rem; }
+</style>

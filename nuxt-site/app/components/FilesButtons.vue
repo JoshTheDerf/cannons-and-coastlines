@@ -2,21 +2,18 @@
 // Buying one add-on fleet's STL files. Renders nothing for a fleet that
 // isn't on sale (the free base fleets, or a set still coming soon).
 //
-//   <FilesButtons fleet="Stone Fleet" />            one button, "Add to cart · $5"
-//   <FilesButtons fleet="stone-fleet" buy-now />    Add to cart + Buy now, side by side
+//   <FilesButtons fleet="Stone Fleet" />            the price on a coin, "Add to cart"
+//   <FilesButtons fleet="stone-fleet" buy-now />    Buy now + Add to cart, side by side
 //
-// `fleet` is a name, shop handle or set id (see ADDON_FLEETS). The price is
-// on the button in the single-button form. The buy-now form sits next to the
-// price on the fleet page and shop tile, so it leaves it off.
+// `fleet` is a name, shop handle or set id (see ADDON_FLEETS). The buy-now
+// form sits next to the price on the fleet page and shop tile, so it leaves
+// it off.
 const props = withDefaults(defineProps<{
   fleet: string
   buyNow?: boolean
-  /** No longer used (the price is on the button now). Kept so older callers don't break. */
-  shopLink?: boolean
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
-  block?: boolean
+  small?: boolean
   ownedNote?: boolean
-}>(), { buyNow: false, shopLink: false, size: 'sm', block: false, ownedNote: false })
+}>(), { buyNow: false, small: false, ownedNote: false })
 
 const route = useRoute()
 const { data: setsData } = await useFleetSets()
@@ -26,13 +23,6 @@ const f = computed(() => findAddonFleet(props.fleet))
 const set = computed(() => setsData.value?.all.find(s => s.id === f.value?.setId && s.purchasable) ?? null)
 const inCart = computed(() => !!set.value && cart.has(set.value.id))
 const owned = computed(() => !!set.value && cart.owned.value.includes(set.value.id))
-// The site's button CSS gives every UButton one size, so xs and sm get the
-// compact one to fit in a narrow card.
-const compact = computed(() => props.size === 'xs' || props.size === 'sm')
-const cartLabel = computed(() => {
-  if (inCart.value) return 'In cart'
-  return props.buyNow || !set.value ? 'Add to cart' : `Add to cart · ${formatPrice(set.value.priceUsd)}`
-})
 
 function addToCart() {
   if (!set.value) return
@@ -56,26 +46,20 @@ async function buy() {
 </script>
 
 <template>
-  <div v-if="set && f" :class="block || buyNow ? 'grid gap-2' : 'flex flex-wrap items-center gap-2'">
-    <!-- The full-size pair is stacked on a phone, Buy now on top: side by side they don't fit. -->
-    <div :class="!buyNow ? 'contents' : compact ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 sm:grid-cols-2 gap-2'">
-      <UButton
-        :color="buyNow ? 'neutral' : 'primary'"
-        :variant="buyNow ? 'outline' : 'solid'"
-        :size="size"
-        :icon="inCart ? 'i-lucide-check' : 'i-lucide-shopping-cart'"
-        :block="block || buyNow"
-        class="justify-center whitespace-nowrap"
-        :class="{ 'btn-compact': compact }"
-        @click="inCart ? (cart.open.value = true) : addToCart()"
-      >
-        {{ cartLabel }}
-      </UButton>
-      <UButton v-if="buyNow" color="primary" :size="size" icon="i-lucide-download" block class="justify-center whitespace-nowrap" :class="compact ? 'btn-compact' : 'max-sm:order-first'" :loading="buying" @click="buy">
-        Buy now
-      </UButton>
+  <div v-if="set && f">
+    <div v-if="buyNow" class="pair">
+      <KitBtn :small="small" :loading="buying" @click="buy">Buy now</KitBtn>
+      <KitBtn tile :small="small" @click="addToCart">{{ inCart ? 'In your cart' : 'Add to cart' }}</KitBtn>
     </div>
-    <p v-if="owned && ownedNote" class="text-xs text-ink-faint basis-full">You've bought this on this device before. The download link is in your receipt email.</p>
-    <p v-if="error" class="text-sm text-error-500 basis-full">{{ error }}</p>
+    <button v-else type="button" class="k-price" :aria-label="inCart ? `${set.title} is in your cart` : `Add ${set.title} to cart, ${formatPrice(set.priceUsd)}`" @click="addToCart">
+      <span class="k-coin">{{ formatPrice(set.priceUsd) }}</span><span class="t">{{ inCart ? 'In your cart' : 'Add to cart' }}</span>
+    </button>
+    <p v-if="owned && ownedNote" class="small soft note">You've bought this on this device before. The download link is in your receipt email.</p>
+    <p v-if="error" class="note" role="alert">{{ error }}</p>
   </div>
 </template>
+
+<style scoped>
+.pair { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
+.note { margin-top: .6rem; }
+</style>

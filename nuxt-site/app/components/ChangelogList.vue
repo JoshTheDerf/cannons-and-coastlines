@@ -3,19 +3,27 @@
 defineProps<{
   releases: Array<{ version: string, released: string, items: string[] }>
 }>()
+const when = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div v-for="rel in releases" :key="rel.version" class="card-parchment p-6">
-      <h3 class="font-display text-lg flex items-baseline gap-3">
-        {{ rel.version }}
-        <span class="font-serif text-sm muted">{{ rel.released }}</span>
-      </h3>
-      <hr class="rule-gold mt-3">
-      <ul class="list-diamond mt-3 space-y-2 font-serif text-sm muted">
+  <ol class="rels">
+    <li v-for="rel in releases" :id="rel.version" :key="rel.version">
+      <header>
+        <h2 class="h2-sm">{{ rel.version }}</h2>
+        <time :datetime="rel.released" class="soft">{{ when(rel.released) }}</time>
+      </header>
+      <ul class="dots">
         <li v-for="(item, i) in rel.items" :key="i"><RichText :text="item" /></li>
       </ul>
-    </div>
-  </div>
+    </li>
+  </ol>
 </template>
+
+<style scoped>
+.rels > li { display: grid; grid-template-columns: 11rem 1fr; gap: .6rem 2rem; padding: 1.8rem 0; }
+.rels > li:first-child { padding-top: 0; } .rels > li:last-child { padding-bottom: 0; }
+.rels > li + li { border-top: 1px solid var(--rule); }
+time { display: block; margin-top: .3rem; }
+@media (max-width: 44rem) { .rels > li { grid-template-columns: 1fr; } }
+</style>

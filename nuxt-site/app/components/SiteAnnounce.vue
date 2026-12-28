@@ -1,26 +1,15 @@
 <script setup lang="ts">
-defineProps<{
-  data: {
-    pill: string
-    headline: string
-    extra?: string
-    cta: string
-    to: string
-  }
-}>()
+defineProps<{ data: { text: string, cta: string, to: string } }>()
 </script>
 
+<!-- One line along the wooden edge of the table -->
 <template>
-  <aside class="band-announce">
-    <NuxtLink :to="data.to" class="container mx-auto flex flex-wrap items-center gap-3 px-4 py-2 text-sm">
-      <UIcon name="i-lucide-anchor" class="size-4" />
-      <span class="stamp text-ink">{{ data.pill }}</span>
-      <span class="flex-1">
-        <strong>{{ data.headline }}</strong><span v-if="data.extra" class="hidden sm:inline">&nbsp;{{ data.extra }}</span>
-      </span>
-      <span class="inline-flex items-center gap-1 font-semibold">
-        {{ data.cta }} <UIcon name="i-lucide-arrow-right" class="size-4" />
-      </span>
-    </NuxtLink>
+  <aside class="edge" aria-label="News">
+    <p class="wrap">{{ data.text }} <NuxtLink :to="data.to">{{ data.cta }}</NuxtLink></p>
   </aside>
 </template>
+
+<style scoped>
+.edge { background: var(--wood); color: var(--white); padding: .5rem 0; font-size: 1.02rem; line-height: 1.35; }
+.edge a { white-space: nowrap; margin-left: .3rem; }
+</style>

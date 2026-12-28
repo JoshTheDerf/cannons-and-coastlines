@@ -8,16 +8,23 @@ defineProps<{
 </script>
 
 <template>
-  <ul v-if="plates.length" class="mt-2 border-y border-[color:var(--rule)] divide-y divide-[color:var(--rule)]/50 font-serif text-sm">
-    <li v-for="p in plates" :key="p.file" class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2">
-      <span class="inline-block size-3 shrink-0 self-center rounded-full ring-1 ring-black/25" :style="{ background: p.swatch }" />
-      <span class="w-40 sm:w-52 shrink-0 font-semibold text-ink">{{ p.label }}</span>
-      <span class="flex-1 min-w-40 text-ink-soft">{{ p.what }}<template v-if="p.plates > 1"> ({{ p.plates }} plates)</template></span>
-      <span class="ml-auto whitespace-nowrap">
-        <span v-if="!p.open" class="text-xs muted">Open it from your order page</span>
-        <a v-else :href="p.open" target="_blank" rel="noopener" class="underline text-[color:var(--gold)]" :aria-label="`Open ${p.label} plate in CubbySlicer`">Open<UIcon name="i-lucide-square-arrow-out-up-right" class="ml-0.5 size-3.5 align-[-2px]" /></a>
-        <a v-if="p.download" :href="p.download" download class="ml-3 text-xs text-ink-faint underline" :title="`Download ${p.file} (opens in OrcaSlicer too)`">.3mf</a>
+  <ul v-if="plates.length" class="plates">
+    <li v-for="p in plates" :key="p.file">
+      <i :style="{ background: p.swatch }" />
+      <b>{{ p.label }}</b>
+      <span>{{ p.what }}<template v-if="p.plates > 1"> ({{ p.plates }} plates)</template></span>
+      <span class="get">
+        <span v-if="!p.open" class="soft order">Open it from your order page</span>
+        <a v-else :href="p.open" target="_blank" rel="noopener" :aria-label="`Open ${p.label} plate in CubbySlicer`">Open</a>
+        <a v-if="p.download" :href="p.download" download :title="`Download ${p.file} (opens in OrcaSlicer too)`">.3mf</a>
       </span>
     </li>
   </ul>
 </template>
+
+<style scoped>
+li { display: grid; grid-template-columns: 1.1rem 12rem 1fr auto; gap: .2rem .9rem; align-items: baseline; padding: .55rem 0; border-bottom: 1px solid var(--rule); }
+i { width: 1rem; height: 1rem; align-self: center; border: 1px solid rgba(0, 0, 0, .35); border-radius: 2px; }
+.get { display: flex; gap: 1rem; white-space: nowrap; }
+@media (max-width: 44rem) { li { grid-template-columns: 1.1rem 1fr auto; } li > :nth-child(3) { grid-row: 2; grid-column: 2 / -1; } .order { white-space: normal; max-width: 8rem; text-align: right; } }
+</style>

@@ -10,9 +10,9 @@ hero:
   badge: Sold Out
   title: First-Run Starter Pack
   strike: true   # false removes the strikethrough on the title
-  headline: All ten first-run packs are spoken for.
+  headline: All ten packs are taken.
   subtitle: Orders are paused. Join the **waiting list** for the next run.
-  cta: { label: Join the waiting list, to: '#order', icon: i-lucide-mail }
+  cta: { label: Join the waiting list, to: '#order' }
 
 story:
   title: How this happened
@@ -22,13 +22,12 @@ story:
       youth at my church. A few rough models later, it blew up online.
     - >-
       My wife and I printed and packed ten starter packs by hand to test the
-      interest. All ten are claimed. Join the waiting list and we'll email you
-      about the next run.
+      interest, and they all went.
   reelEmbed: https://www.instagram.com/p/DXEtgxttyCB/embed
 
 contents:
   title: In the pack
-  lead: One pack plays a small game. Two make a full one.
+  lead: You can play a small game with one pack, but you'll want two.
   showcase:
     - src: /assets/photos/starter-pack/queens-fleet-ship-sm.jpg
       alt: Queen's Fleet three-ship fleet with sails and faction card.
@@ -38,8 +37,7 @@ contents:
       caption: Corsair ship (×4)
   # Bullets support **bold** and [link text](url).
   includes:
-    - icon: i-lucide-ship
-      title: One fleet
+    - title: One fleet
       items:
         - >-
           Your choice of the
@@ -52,8 +50,7 @@ contents:
         - "**Cannons, cannonballs, and coins**"
         - Three **island toppers** with flagpoles
         - "**Rocks and reefs**"
-    - icon: i-lucide-book-open
-      title: The paperwork
+    - title: The paperwork
       items:
         - The current [**rulebook**](/rulebook/pdf/rulebook.pdf)
         - Your faction card
@@ -73,7 +70,7 @@ form:
 donate:
   title: Want to chip in?
   body: It all goes into filament and playtesting.
-  cta: { label: Buy me a coffee, url: https://buymeacoffee.com/joshthederf, icon: i-lucide-coffee }
+  cta: { label: Buy me a coffee, url: https://buymeacoffee.com/joshthederf }
   image:
     src: /assets/photos/starter-pack/kitten-for-scale-sm.jpg
     alt: A kitten next to printed game pieces, for size comparison.

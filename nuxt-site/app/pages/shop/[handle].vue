@@ -178,215 +178,105 @@ const kitContents = computed((): Row[] => {
 </script>
 
 <template>
-  <div v-if="product" class="container mx-auto px-4 py-8">
-    <nav class="text-sm text-ink-soft flex items-center gap-1.5" aria-label="Breadcrumb">
-      <NuxtLink to="/shop" class="hover:text-ink">Shop</NuxtLink>
-      <UIcon name="i-lucide-chevron-right" class="size-3.5 text-ink-faint" />
-      <span>{{ product.group === 'base' ? 'Base game' : 'Add-on fleets' }}</span>
-      <UIcon name="i-lucide-chevron-right" class="size-3.5 text-ink-faint" />
-      <span class="text-ink">{{ product.title }}</span>
-    </nav>
+  <div v-if="product" class="wrap fleet">
+    <p class="crumb"><NuxtLink to="/shop">Shop</NuxtLink> / {{ product.group === 'base' ? 'Base game' : 'Add-on fleets' }}</p>
 
-    <div class="mt-5 grid lg:grid-cols-[1.25fr_1fr] gap-8 lg:gap-12 items-start">
+    <div class="top">
       <!-- Gallery -->
-      <div class="lg:sticky lg:top-20 min-w-0">
-        <div class="rounded-xl overflow-hidden border border-[color:var(--rule)]/70 aspect-[4/3] bg-[color:var(--paper-card)] flex items-center justify-center">
-          <ClientOnly v-if="media === '3d' && product.assembly">
-            <ShipPreview
-              :ship="product.assembly"
-              :hull-color="hullColor"
-              :alt="`${product.title}, fully assembled, in 3D`"
-            />
-            <template #fallback>
-              <div class="text-ink-faint text-sm">Loading 3D preview…</div>
-            </template>
-          </ClientOnly>
-          <img v-else :src="media" :alt="product.featuredImage.altText" class="w-full h-full object-contain">
+      <div class="look">
+        <div class="k-frame stage">
+          <div>
+            <ClientOnly v-if="media === '3d' && product.assembly">
+              <ShipPreview :ship="product.assembly" :hull-color="hullColor" :alt="`${product.title}, fully assembled, in 3D`" />
+              <template #fallback><p class="wait"><span class="k-wheel" /> Loading the 3D ship</p></template>
+            </ClientOnly>
+            <img v-else :src="media" :alt="product.images.find(i => i.url === media)?.altText ?? product.featuredImage.altText">
+          </div>
         </div>
-
-        <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
-          <button
-            v-if="has3d"
-            type="button"
-            class="shrink-0 size-20 rounded-lg border-2 flex flex-col items-center justify-center gap-1 text-xs transition bg-[color:var(--paper-card)]"
-            :class="media === '3d' ? 'border-[color:var(--gold)] text-ink' : 'border-transparent text-ink-soft hover:border-ink/40'"
-            @click="media = '3d'"
-          >
-            <UIcon name="i-lucide-rotate-3d" class="size-6" /> 3D
-          </button>
-          <button
-            v-for="img in product.images"
-            :key="img.url"
-            type="button"
-            class="shrink-0 size-20 rounded-lg overflow-hidden border-2 transition bg-[color:var(--paper-card)]"
-            :class="media === img.url ? 'border-[color:var(--gold)]' : 'border-transparent hover:border-ink/40'"
-            :aria-label="img.altText"
-            @click="media = img.url"
-          >
-            <img :src="img.url" :alt="img.altText" class="w-full h-full object-cover">
+        <div v-if="has3d || product.images.length > 1" class="k-strip thumbs">
+          <button v-if="has3d" type="button" class="k-tile" :class="{ 'is-on': media === '3d' }" :aria-pressed="media === '3d'" @click="media = '3d'">3D</button>
+          <button v-for="img in product.images" :key="img.url" type="button" class="k-tile" :class="{ 'is-on': media === img.url }" :aria-label="img.altText" :aria-pressed="media === img.url" @click="media = img.url">
+            <img :src="img.url" alt="">
           </button>
         </div>
       </div>
 
       <!-- Buy box -->
-      <div class="flex flex-col gap-5 min-w-0">
-        <div>
-          <p class="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)] font-semibold">
-            {{ product.kind === 'download' ? 'Free download' : product.group === 'base' ? 'Base game fleet' : 'Add-on fleet' }}
-          </p>
-          <h1 class="font-display text-3xl md:text-4xl text-[color:var(--heading)] mt-1">{{ product.title }}</h1>
-          <p class="mt-2 text-ink-soft">{{ product.tagline }}</p>
-          <dl v-if="fleet" class="mt-4 grid grid-cols-2 gap-x-6 text-sm border-t border-[color:var(--rule)]">
-            <div v-for="[k, v] in fleet.stats" :key="k" class="flex justify-between gap-3 py-1.5 border-b border-[color:var(--rule)]/60">
-              <dt class="text-ink-faint">{{ k }}</dt>
-              <dd class="text-ink font-semibold text-right">{{ v }}</dd>
-            </div>
-          </dl>
-          <div v-if="fleet?.ability" class="mt-3 callout text-sm">
-            <b class="text-ink">{{ fleet.ability }}.</b> <span class="text-ink-soft">{{ fleet.abilityBody }}</span>
+      <div class="box">
+        <h1>{{ product.title }}</h1>
+        <p class="lead">{{ product.tagline }}</p>
+
+        <div class="sheet stack">
+          <!-- Format choice: both options are always visible and priced. -->
+          <div v-if="hasKit && digital" class="pick" role="radiogroup" aria-label="How do you want it?">
+            <button type="button" role="radio" :aria-checked="format === 'files'" @click="format = 'files'">
+              <b>STL files</b><span>{{ filesPrice ?? 'Coming soon' }}</span>
+            </button>
+            <button type="button" role="radio" :aria-checked="format === 'kit'" @click="format = 'kit'">
+              <b>Printed kit</b><span>{{ kitBuyable ? kitPrice : 'Coming soon' }}</span>
+            </button>
           </div>
-        </div>
 
-        <!-- Format choice: both options are always visible and priced. -->
-        <div v-if="hasKit && digital" class="grid grid-cols-2 gap-3" role="radiogroup" aria-label="How do you want it?">
-          <button
-            type="button"
-            role="radio"
-            :aria-checked="format === 'kit'"
-            class="text-left rounded-xl border-2 p-3.5 transition bg-[color:var(--paper-card)]"
-            :class="format === 'kit' ? 'border-[color:var(--gold)] shadow-sm' : 'border-[color:var(--rule)]/70 hover:border-ink/40'"
-            @click="format = 'kit'"
-          >
-            <span class="flex items-center gap-1.5 text-sm text-ink-soft"><UIcon name="i-lucide-package" class="size-4" /> Printed kit</span>
-            <span class="block mt-1 font-display text-xl text-ink">{{ kitPrice ?? 'Coming soon' }}</span>
-            <span class="block text-xs text-ink-faint">{{ kitBuyable ? 'Made to order, shipped' : 'Not boxed yet' }}</span>
-          </button>
-          <button
-            type="button"
-            role="radio"
-            :aria-checked="format === 'files'"
-            class="text-left rounded-xl border-2 p-3.5 transition bg-[color:var(--paper-card)]"
-            :class="format === 'files' ? 'border-[color:var(--gold)] shadow-sm' : 'border-[color:var(--rule)]/70 hover:border-ink/40'"
-            @click="format = 'files'"
-          >
-            <span class="flex items-center gap-1.5 text-sm text-ink-soft"><UIcon name="i-lucide-download" class="size-4" /> STL files</span>
-            <span class="block mt-1 font-display text-xl text-ink">{{ filesPrice ?? 'Coming soon' }}</span>
-            <span class="block text-xs text-ink-faint">{{ filesBuyable ? 'Print it yourself' : 'In playtesting' }}</span>
-          </button>
-        </div>
-
-        <!-- Printed kit -->
-        <template v-if="format === 'kit' && hasKit">
-          <template v-if="kitBuyable && selectedVariant">
-            <div>
-              <p class="text-sm text-ink-soft mb-2">
-                Hull color: <span class="text-ink font-semibold">{{ selectedVariant.title }}</span>
-                <span v-if="!selectedVariant.availableForSale" class="ml-2 text-error-500">(sold out)</span>
-              </p>
-              <div class="flex flex-wrap gap-2">
-                <button
-                  v-for="v in product.variants"
-                  :key="v.id"
-                  type="button"
-                  class="size-10 rounded-full border-2 transition relative"
-                  :class="[
-                    selectedVariant.id === v.id ? 'border-[color:var(--gold)] ring-2 ring-[color:var(--gold-dim)]' : 'border-ink/20 hover:border-ink/50',
-                    !v.availableForSale && 'opacity-40'
-                  ]"
-                  :style="{ background: v.swatch }"
-                  :title="`${v.title}${v.availableForSale ? '' : ' (sold out)'}`"
-                  :aria-label="v.title"
-                  :aria-pressed="selectedVariant.id === v.id"
-                  @click="selectedVariant = v"
-                >
-                  <span v-if="!v.availableForSale" class="absolute inset-0 flex items-center justify-center text-ink text-lg">×</span>
-                </button>
+          <!-- Printed kit -->
+          <template v-if="format === 'kit' && hasKit">
+            <template v-if="kitBuyable && selectedVariant">
+              <p>Hull color: <b>{{ selectedVariant.title }}</b><template v-if="!selectedVariant.availableForSale"> (sold out)</template></p>
+              <div class="row swatches">
+                <button v-for="v in product.variants" :key="v.id" type="button" :style="{ background: v.swatch }" :title="`${v.title}${v.availableForSale ? '' : ' (sold out)'}`" :aria-label="v.title" :aria-pressed="selectedVariant.id === v.id" @click="selectedVariant = v" />
               </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3">
-              <div class="inline-flex items-center rounded-lg border border-[color:var(--rule)] bg-[color:var(--paper-card)]" aria-label="Quantity">
-                <button type="button" class="px-3 py-2.5 text-ink-soft hover:text-ink" aria-label="One fewer" @click="quantity = Math.max(1, quantity - 1)">−</button>
-                <input v-model.number="quantity" type="number" min="1" class="w-10 text-center bg-transparent text-ink py-2 focus:outline-none" aria-label="Quantity">
-                <button type="button" class="px-3 py-2.5 text-ink-soft hover:text-ink" aria-label="One more" @click="quantity = quantity + 1">+</button>
+              <div class="row">
+                <div class="qty">
+                  <button type="button" aria-label="One fewer" @click="quantity = Math.max(1, quantity - 1)">−</button>
+                  <input v-model.number="quantity" type="number" min="1" aria-label="Quantity">
+                  <button type="button" aria-label="One more" @click="quantity = quantity + 1">+</button>
+                </div>
+                <KitBtn :loading="adding" :disabled="!selectedVariant.availableForSale" @click="addNow">{{ justAdded ? 'Added to cart' : `Add to cart, $${totalPrice}` }}</KitBtn>
+                <KitBtn tile :disabled="!selectedVariant.availableForSale" @click="buyNow">Buy it now</KitBtn>
               </div>
-              <UButton color="primary" size="xl" icon="i-lucide-shopping-cart" class="flex-1 justify-center" :loading="adding" :disabled="!selectedVariant.availableForSale" @click="addNow">
-                {{ justAdded ? 'Added to cart' : `Add to cart · $${totalPrice}` }}
-              </UButton>
-            </div>
-            <UButton color="neutral" variant="outline" size="lg" block :disabled="!selectedVariant.availableForSale" @click="buyNow">
-              Buy it now
-            </UButton>
-            <NuxtLink v-if="cart && cart.totalQuantity > 0" to="/shop/cart" class="self-center text-sm text-[color:var(--gold)] hover:underline flex items-center gap-1.5">
-              <UIcon name="i-lucide-shopping-cart" class="size-4" /> View cart ({{ cart.totalQuantity }})
-            </NuxtLink>
-            <ul class="text-sm text-ink-soft grid gap-1.5">
-              <li class="flex gap-2"><UIcon name="i-lucide-hammer" class="size-4 mt-0.5 text-[color:var(--gold)]" /> Printed and packed by hand. Made to order, so allow about two weeks.</li>
-              <li class="flex gap-2"><UIcon name="i-lucide-truck" class="size-4 mt-0.5 text-[color:var(--gold)]" /> US shipping only for now.</li>
-              <li v-if="digital && !digital.paid" class="flex gap-2"><UIcon name="i-lucide-gift" class="size-4 mt-0.5 text-[color:var(--gold)]" /> The files are free too, if you'd rather print your own.</li>
-            </ul>
+              <p v-if="cart && cart.totalQuantity > 0"><NuxtLink to="/shop/cart">View cart ({{ cart.totalQuantity }})</NuxtLink></p>
+              <p>Printed and packed by hand, so allow about two weeks. US shipping only for now.</p>
+              <p v-if="digital && !digital.paid">The files are free too, if you'd rather print your own.</p>
+            </template>
+            <p v-else>
+              {{ product.group === 'base' ? "We're not taking orders for printed kits yet." : "We're still playtesting this fleet, so there's no printed kit yet." }}
+              Join <NuxtLink to="/#files">the mailing list</NuxtLink> and we'll email you when there is.
+            </p>
           </template>
-          <div v-else class="rounded-xl border border-[color:var(--rule)] bg-[color:var(--paper-card)] p-5">
-            <span class="stamp stamp-gold">Printed kit coming soon</span>
-            <p class="mt-3 text-sm text-ink-soft">
-              {{ product.group === 'base' ? "We're not taking orders for printed kits quite yet." : "We're still playtesting this fleet before we box it." }}
-              <NuxtLink to="/#files" class="text-[color:var(--gold)] hover:underline">The mailing list</NuxtLink>
-              hears first when it's ready.
+
+          <!-- STL files -->
+          <template v-else-if="digital">
+            <template v-if="!digital.paid">
+              <p>Part of the free base set (CC BY-NC-SA).</p>
+              <KitBtn v-if="digital.freeDownloadUrl" :to="printListPath(digital.id)">Download the STLs</KitBtn>
+            </template>
+
+            <template v-else-if="digital.purchasable">
+              <div class="price"><span class="k-coin">{{ formatPrice(digital.priceUsd) }}</span><span v-if="digital.earlyBird" class="k-slip">Early-bird price</span></div>
+              <FilesButtons :fleet="product.handle" buy-now owned-note />
+              <p>Print as many as you like for your own table (<NuxtLink to="/terms#paid-models-add-on-fleets">license</NuxtLink>). You get the new version free when a model changes.</p>
+              <p v-if="product.group === 'addon'">Want them all? <NuxtLink to="/shop/all-fleets">Get every fleet at once</NuxtLink>.</p>
+              <p class="small soft">
+                Lost your download link? Email <a href="mailto:josh@thederf.com">josh@thederf.com</a> from the address you paid with.
+              </p>
+            </template>
+
+            <p v-else>
+              We're still working on these files. Join <NuxtLink to="/#files">the mailing list</NuxtLink> and we'll email you when they're out.
             </p>
-          </div>
+          </template>
+        </div>
+
+        <template v-if="fleet">
+          <p class="ability"><b>{{ fleet.ability }}.</b> {{ fleet.abilityBody }}</p>
+          <dl class="facts">
+            <template v-for="[k, v] in fleet.stats" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></template>
+          </dl>
         </template>
 
-        <!-- STL files -->
-        <template v-else-if="digital">
-          <div v-if="!digital.paid" class="rounded-xl border border-[color:var(--rule)] bg-[color:var(--paper-card)] p-5">
-            <p class="font-display text-2xl text-ink">Free</p>
-            <p class="mt-1 text-sm text-ink-soft">Comes with the free base set (CC BY-NC-SA).</p>
-            <UButton v-if="digital.freeDownloadUrl" :to="printListPath(digital.id)" class="mt-4" size="xl" color="primary" icon="i-lucide-download" block>
-              Download the STLs
-            </UButton>
-          </div>
-
-          <div v-else-if="digital.purchasable" class="rounded-xl border border-[color:var(--rule)] bg-[color:var(--paper-card)] p-5">
-            <div class="flex items-center gap-3">
-              <p class="font-display text-2xl text-ink">{{ formatPrice(digital.priceUsd) }}</p>
-              <span v-if="digital.earlyBird" class="stamp stamp-gold">Early bird price</span>
-            </div>
-            <p class="mt-1 text-sm text-ink-soft">Print as many as you like. Updates are free.</p>
-            <FilesButtons :fleet="product.handle" buy-now owned-note size="xl" block class="mt-4" />
-            <p class="mt-2 text-xs text-ink-faint">
-              For your own prints only. See the <NuxtLink to="/terms#paid-models-add-on-fleets" class="underline">license</NuxtLink>.
-            </p>
-            <NuxtLink v-if="product.group === 'addon'" to="/shop/all-fleets" class="mt-4 flex items-center gap-2 text-sm text-ink-soft hover:text-ink">
-              <UIcon name="i-lucide-layers" class="size-4 text-[color:var(--gold)] shrink-0" />
-              <span class="text-[color:var(--gold)] underline">Get every fleet at once</span>
-            </NuxtLink>
-            <p class="mt-5 pt-4 border-t border-[color:var(--rule)]/70 text-sm text-ink-soft">
-              Lost your download link? Email
-              <a href="mailto:josh@thederf.com" class="underline text-[color:var(--gold)]">josh@thederf.com</a>
-              from the address you paid with.
-            </p>
-          </div>
-
-          <div v-else class="rounded-xl border border-[color:var(--rule)] bg-[color:var(--paper-card)] p-5">
-            <span class="stamp stamp-gold">Files coming soon</span>
-            <p class="mt-3 text-sm text-ink-soft">
-              Still being modeled and playtested.
-              <NuxtLink to="/#files" class="text-[color:var(--gold)] hover:underline">The mailing list</NuxtLink>
-              hears first when it's out.
-            </p>
-          </div>
-        </template>
-
-        <div class="flex flex-wrap gap-2">
-          <UButton v-if="fleet" :to="fleet.card" target="_blank" icon="i-lucide-file-text" variant="ghost" color="neutral" size="sm">
-            Faction card (PDF)
-          </UButton>
-          <UButton v-if="digital && digital.paid" :to="printListPath(digital.id)" icon="i-lucide-list-checks" variant="ghost" color="neutral" size="sm">
-            Print list
-          </UButton>
-          <UButton :to="product.kind === 'faction' ? `/print-guide#${product.handle}` : '/print-guide'" icon="i-lucide-printer" variant="ghost" color="neutral" size="sm">
-            Print guide
-          </UButton>
+        <div class="row links">
+          <a v-if="fleet" :href="fleet.card" target="_blank">Faction card (PDF)</a>
+          <NuxtLink v-if="digital && digital.paid" :to="printListPath(digital.id)">Print list</NuxtLink>
+          <NuxtLink :to="product.kind === 'faction' ? `/print-guide#${product.handle}` : '/print-guide'">Print guide</NuxtLink>
         </div>
       </div>
     </div>
@@ -394,84 +284,72 @@ const kitContents = computed((): Row[] => {
     <!-- What's in the pack. A fleet's printed kit is listed piece by piece
          under Kit contents, and its files are described in the buy box, so
          this is only for the base-set download. -->
-    <section v-if="product.kind === 'download'" class="mt-16">
-      <h2 class="font-display text-2xl text-[color:var(--heading)]">What's in the pack</h2>
-      <div class="mt-5 grid md:grid-cols-3 gap-5">
-        <div v-for="inc in product.includes" :key="inc.title" class="card-parchment p-5">
-          <h3 class="font-display text-lg text-ink flex items-center gap-2">
-            <UIcon :name="inc.icon" class="size-5 text-[color:var(--gold)]" /> {{ inc.title }}
-          </h3>
-          <ul class="mt-3 space-y-1.5 text-sm text-ink-soft">
-            <li v-for="(it, i) in inc.items" :key="i" class="flex gap-2">
-              <span class="text-[color:var(--gold)]">•</span><span>{{ it }}</span>
-            </li>
-          </ul>
+    <section v-if="product.kind === 'download'" class="sec">
+      <h2>What's in the zip</h2>
+      <div class="sheet pack">
+        <div v-for="inc in product.includes" :key="inc.title">
+          <h3>{{ inc.title }}</h3>
+          <ul class="dots"><li v-for="(it, i) in inc.items" :key="i">{{ it }}</li></ul>
         </div>
       </div>
     </section>
 
-    <section v-if="hasKit && kitContents.length" class="mt-16">
-      <h2 class="font-display text-2xl text-[color:var(--heading)]">Kit contents</h2>
-      <p class="mt-1 text-sm text-ink-soft">
-        Everything in the printed kit<template v-if="!kitBuyable">, once it's boxed</template>.
-      </p>
-      <ul class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <li v-for="row in kitContents" :key="`${row.name}|${row.note ?? ''}`" class="card-parchment p-3 flex flex-col items-center text-center">
-          <div class="size-20 flex items-center justify-center">
-            <img :src="row.img" :alt="row.name" loading="lazy" class="max-h-full max-w-full object-contain">
-          </div>
-          <p class="mt-2 text-sm text-ink">{{ row.name }}</p>
-          <p class="text-xs text-ink-faint">× {{ row.count }}</p>
-          <p v-if="row.note" class="mt-1 text-[0.7rem] leading-snug text-ink-soft">{{ row.note }}</p>
+    <section v-if="hasKit && kitContents.length" class="sec">
+      <h2>What's in a printed kit</h2>
+      <p v-if="!kitBuyable" class="lead">You can't buy one yet, but this is what we'll put in the box.</p>
+      <ul class="sheet parts">
+        <li v-for="row in kitContents" :key="`${row.name}|${row.note ?? ''}`">
+          <img :src="row.img" alt="" loading="lazy">
+          <p><b>{{ row.count }}</b> {{ row.name }}</p>
+          <p v-if="row.note" class="small soft">{{ row.note }}</p>
         </li>
       </ul>
     </section>
 
-    <section v-if="suggestions.length" class="mt-14">
-      <h2 class="font-display text-2xl text-[color:var(--heading)]">Something to shoot at</h2>
-      <p class="mt-1 text-sm text-ink-soft">A second fleet makes it a game.</p>
-      <div class="mt-5 grid md:grid-cols-2 gap-5">
-        <article v-for="s in suggestions" :key="s.product!.id" class="card-parchment overflow-hidden flex flex-col sm:flex-row">
-          <NuxtLink :to="`/shop/${s.product!.handle}`" class="sm:w-48 shrink-0 block tile-stage">
-            <img :src="s.product!.featuredImage.url" :alt="s.product!.featuredImage.altText" class="w-full h-full object-contain p-2 aspect-[4/3] sm:aspect-auto">
-          </NuxtLink>
-          <div class="p-5 flex flex-col gap-2 flex-1">
-            <p class="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)] font-semibold">{{ s.pairing.title }}</p>
-            <h3 class="font-display text-xl text-ink">
-              <NuxtLink :to="`/shop/${s.product!.handle}`" class="hover:text-[color:var(--heading)]">{{ s.product!.title }}</NuxtLink>
-            </h3>
-            <p class="text-sm text-ink-soft">{{ s.pairing.blurb }}</p>
-            <div class="mt-auto pt-2">
-              <UButton :to="`/shop/${s.product!.handle}`" color="primary" variant="soft" size="sm" icon="i-lucide-arrow-right" trailing>
-                View fleet
-              </UButton>
-            </div>
+    <section v-if="suggestions.length" class="sec">
+      <h2>Something to shoot at</h2>
+      <ul class="foes">
+        <li v-for="s in suggestions" :key="s.product!.id">
+          <NuxtLink :to="`/shop/${s.product!.handle}`" tabindex="-1"><img :src="`/assets/images/site/obr-${s.product!.handle}.webp`" :alt="s.product!.featuredImage.altText" loading="lazy" width="820" height="656"></NuxtLink>
+          <div>
+            <h3><NuxtLink :to="`/shop/${s.product!.handle}`">{{ s.product!.title }}</NuxtLink></h3>
+            <p>{{ s.pairing.blurb }}</p>
           </div>
-        </article>
-      </div>
+        </li>
+      </ul>
     </section>
 
-    <section class="mt-14">
-      <h2 class="font-display text-xl text-[color:var(--heading)]">More fleets</h2>
-      <div class="mt-4 flex gap-3 overflow-x-auto pb-2">
-        <NuxtLink
-          v-for="p in moreFleets"
-          :key="p.id"
-          :to="`/shop/${p.handle}`"
-          class="shrink-0 w-44 card-parchment overflow-hidden hover:-translate-y-0.5 transition"
-        >
-          <div class="aspect-[4/3] tile-stage flex items-center justify-center">
-            <img :src="p.featuredImage.url" :alt="p.featuredImage.altText" loading="lazy" class="max-h-full max-w-full object-contain p-2">
-          </div>
-          <p class="px-3 py-2 text-sm text-ink font-display">{{ p.title }}</p>
-        </NuxtLink>
-      </div>
+    <section class="sec">
+      <h2 class="h2-sm">More fleets</h2>
+      <ul class="others">
+        <li v-for="p in moreFleets" :key="p.id">
+          <NuxtLink :to="`/shop/${p.handle}`"><img :src="`/assets/images/site/obl-${p.handle}.webp`" alt="" loading="lazy" width="820" height="656">{{ p.title }}</NuxtLink>
+        </li>
+      </ul>
     </section>
   </div>
 </template>
 
 <style scoped>
-.tile-stage {
-  background: radial-gradient(120% 90% at 50% 35%, #fbf7ee 0%, #efe6d3 65%, #e2d5bb 100%);
-}
+.fleet { padding-top: 1.6rem; }
+.top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem 3.5rem; align-items: start; margin-top: 1.2rem; }
+.look { min-width: 0; } .stage > div { aspect-ratio: 4 / 3; border-radius: 3px; overflow: hidden; background: var(--cloth-deep); display: grid; place-items: center; } .stage :deep(> div > *) { width: 100%; height: 100%; } .stage img { object-fit: contain; }
+.wait { display: flex; align-items: center; justify-content: center; gap: .7rem; }
+.thumbs { margin-top: 1rem; } .thumbs .k-tile { flex: 0 0 auto; width: 4.6rem; height: 4rem; padding: 4px; font-size: 1.2rem; } .thumbs img { width: 100%; height: 100%; object-fit: contain; }
+.box > * + * { margin-top: 1.1rem; } h1 { font-size: clamp(3rem, 5vw, 4.4rem); }
+.box .sheet { padding: 1.5rem; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.pick button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .8rem; padding: .7rem .9rem; border: 2px solid var(--rule); border-radius: 3px; background: none; color: inherit; text-align: left; font: inherit; }
+.pick button:hover { background: var(--tint); } .pick [aria-checked="true"] { border-color: var(--dark); background: var(--tint); }
+.price { display: flex; align-items: center; gap: 1rem; } .price .k-coin { width: 4.8rem; font: 400 1.9rem var(--font-display); }
+.swatches button { width: 2.5rem; height: 2.5rem; border: 2px solid var(--rule); border-radius: 50%; } .swatches [aria-pressed="true"] { border: 4px solid var(--dark); }
+.qty { display: inline-flex; border: 2px solid var(--rule); border-radius: 3px; } .qty button { width: 2.6rem; min-height: 2.6rem; border: 0; background: none; } .qty input { width: 2.6rem; text-align: center; background: none; }
+.ability { font-size: 1.15rem; }
+.facts { max-width: 24rem; } .links { font-size: 1.1rem; gap: .4rem 1.6rem; }
+.pack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem 2.6rem; margin-top: 1.6rem; } .pack ul { margin-top: .8rem; }
+.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 1.4rem 1rem; margin-top: 1.6rem; text-align: center; } .parts img { width: 5.6rem; height: 5.6rem; object-fit: contain; margin: 0 auto .4rem; }
+.foes { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; margin-top: 1rem; } .foes li { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.4rem; align-items: center; } .foes li:only-child { grid-column: 1 / -1; max-width: 46rem; } .foes img { width: 100%; height: auto; } .foes p { margin-top: .5rem; font-size: 1.15rem; }
+.others { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.4rem; margin-top: 1rem; } .others a { display: block; text-align: center; font-size: 1.12rem; text-decoration: none; } .others a:hover { text-decoration: underline; } .others img { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: contain; }
+@media (max-width: 60rem) { .top, .foes, .pack { grid-template-columns: minmax(0, 1fr); } .others { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 30rem) { .others { grid-template-columns: 1fr 1fr; } .parts { grid-template-columns: repeat(3, 1fr); gap: 1.2rem .5rem; font-size: 1rem; } .parts img { width: 4.4rem; height: 4.4rem; } .foes li { grid-template-columns: 8rem 1fr; gap: 1rem; } }
 </style>

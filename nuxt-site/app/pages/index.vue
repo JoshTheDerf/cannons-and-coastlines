@@ -20,298 +20,261 @@ useSeoMeta({
 })
 
 const p = computed(() => page.value!)
-const actionLetters = ['A', 'B', 'C']
 const baseFleets = FLEETS.filter(f => f.group === 'base')
 const addonFleets = FLEETS.filter(f => f.group === 'addon')
+
+// What all the add-ons cost together, once every one of them is on sale.
+const { data: sets } = await useFleetSets()
+const addonTotal = computed(() => {
+  const mine = addonFleets.map(f => sets.value?.all.find(s => s.id === f.set))
+  return mine.every(s => s?.purchasable) ? mine.reduce((n, s) => n + (s!.priceUsd ?? 0), 0) : 0
+})
+
+// The gun on the first frigate really fires.
+const ball = ref<HTMLElement | null>(null)
+const target = ref<HTMLElement | null>(null)
+const hits = ref(0)
+let flying = false
+function fire() {
+  const b = ball.value, t = target.value
+  if (flying || !b || !t) return
+  const a = b.getBoundingClientRect(), z = t.getBoundingClientRect()
+  const x = z.left + z.width * .4 - a.left, y = z.top + z.height * .5 - a.top
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  flying = true
+  const done = () => {
+    hits.value++
+    flying = false
+    if (!still) t.animate([{ rotate: '0deg' }, { rotate: '5deg' }, { rotate: '-3deg' }, { rotate: '0deg' }], { duration: 420, easing: 'ease-out' })
+  }
+  if (still) return done()
+  b.animate([
+    { transform: 'none', opacity: 1 },
+    { transform: `translate(${x / 2}px, ${y / 2 - 90}px) scale(1.25)`, opacity: 1, offset: .5, easing: 'ease-in' },
+    { transform: `translate(${x}px, ${y}px)`, opacity: 1 }
+  ], { duration: 560, easing: 'ease-out' }).onfinish = done
+}
+const pic = (n: string) => `/assets/images/site/${n}.webp`
 </script>
 
 <template>
-  <div>
-    <!-- Hero -->
-    <section class="band-sea relative flex items-center justify-center px-4 pt-16 pb-40 md:pt-20 md:pb-48 lg:min-h-[80vh] text-center">
-      <HeroVideo />
-      <div class="relative z-10 max-w-2xl mx-auto hero-copy">
-        <h1 class="sr-only">Cannons &amp; Coastlines</h1>
-        <NuxtLink v-if="p.hero.live" :to="p.hero.live.to" class="hero-live stamp mb-6">
-          <span class="live-dot" aria-hidden="true" /> {{ p.hero.live.label }} <UIcon name="i-lucide-arrow-right" class="size-4" />
-        </NuxtLink>
-        <img :src="p.hero.wordmark" alt="" class="mx-auto max-w-xl w-full" style="filter: drop-shadow(0 2px 12px rgba(0,0,0,0.45));">
-        <p class="mt-3 font-display uppercase tracking-[0.2em] text-ink-soft text-sm md:text-base">{{ p.hero.tagline }}</p>
-        <p class="mt-6 font-serif text-xl md:text-2xl text-ink leading-snug">{{ p.hero.description }}</p>
-        <p class="mt-4 text-sm tracking-wide text-ink-soft">{{ p.hero.facts }}</p>
-        <div class="mt-8 flex flex-wrap gap-3 justify-center">
-          <UButton
-            v-for="a in p.hero.actions"
-            :key="a.label"
-            :to="a.to"
-            :icon="a.icon"
-            :variant="a.variant === 'solid' ? 'solid' : 'ghost'"
-            :color="a.variant === 'solid' ? 'primary' : 'neutral'"
-            :class="a.variant === 'solid' ? '' : 'btn-ink'"
-            size="xl"
-          >
-            {{ a.label }}
-          </UButton>
-        </div>
-      </div>
-    </section>
-
-    <!-- What it is -->
-    <section id="what-it-is" class="py-20 px-4">
-      <div class="container mx-auto grid gap-10 lg:grid-cols-[1.15fr_1fr] items-center">
-        <div>
-          <h2 class="font-display text-3xl md:text-4xl text-ink">{{ p.intro.title }}</h2>
-          <div class="mt-5 space-y-4 font-serif lead text-ink-soft max-w-xl">
-            <RichText v-for="(para, i) in p.intro.paragraphs" :key="i" tag="p" :text="para" />
-          </div>
-          <a :href="p.intro.reel.url" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-2 font-serif font-semibold text-[color:var(--gold)] hover:text-[color:var(--heading)]">
-            <UIcon name="i-lucide-instagram" /> {{ p.intro.reel.label }}
-          </a>
-        </div>
-        <figure class="photo-frame max-w-md mx-auto lg:mx-0 lg:justify-self-end">
-          <LoopClip v-if="p.intro.photo.clip" :src="p.intro.photo.clip" :alt="p.intro.photo.alt" class="block w-full aspect-[5/6] object-cover" />
-          <img v-else :src="p.intro.photo.src" :alt="p.intro.photo.alt" class="w-full aspect-[5/6] object-cover">
-          <figcaption v-if="p.intro.photo.caption" class="mt-2 text-sm muted font-serif">{{ p.intro.photo.caption }}</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- How to play -->
-    <section id="how-to-play" class="py-20 px-4 band-parchment">
-      <div class="container mx-auto">
-        <div class="max-w-2xl">
-          <h2 class="font-display text-3xl md:text-4xl text-ink">{{ p.howToPlay.title }}</h2>
-          <p class="mt-3 font-serif lead text-ink-soft">{{ p.howToPlay.lead }}</p>
-        </div>
-
-        <ol class="mt-12 space-y-14">
-          <li v-for="(step, n) in p.howToPlay.steps" :key="step.title" class="step">
-            <div class="step-num" aria-hidden="true">{{ n + 1 }}</div>
-            <div class="min-w-0">
-              <h3 class="font-display text-2xl text-ink">{{ step.title }}</h3>
-              <div class="mt-3 space-y-3 font-serif text-ink-soft">
-                <RichText v-for="(para, i) in step.body" :key="i" tag="p" :text="para" />
-              </div>
-
-              <div v-if="step.actions" class="mt-5 grid gap-3 md:grid-cols-3">
-                <div v-for="(a, i) in step.actions" :key="a.name" class="card-parchment p-4">
-                  <p class="font-display text-lg text-ink">
-                    <span class="text-[color:var(--gold)] mr-1">{{ actionLetters[i] }}.</span> {{ a.name }}
-                  </p>
-                  <p class="mt-1 text-sm muted">{{ a.body }}</p>
-                </div>
-              </div>
-
-              <div v-if="step.coins" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-                <div v-for="c in step.coins" :key="c.name" class="flex items-center gap-3">
-                  <img :src="c.image" :alt="`${c.name} coin`" loading="lazy" class="size-12 shrink-0 object-contain">
-                  <p class="font-serif text-sm text-ink-soft"><strong class="text-ink">{{ c.name }}.</strong> {{ c.body }}</p>
-                </div>
-              </div>
-
-              <RichText v-if="step.note" tag="p" :text="step.note" class="callout mt-5" />
-            </div>
-
-            <aside v-if="step.table || step.photo" class="step-aside space-y-5">
-              <table v-if="step.table" class="rulebook text-sm">
-                <thead>
-                  <tr><th v-for="h in step.table.head" :key="h">{{ h }}</th></tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(row, r) in step.table.rows" :key="r">
-                    <td v-for="(cell, c) in row" :key="c">{{ cell }}</td>
-                  </tr>
-                </tbody>
-              </table>
-              <figure v-if="step.photo" class="photo-frame">
-                <LoopClip v-if="step.photo.clip" :src="step.photo.clip" :alt="step.photo.alt" class="block w-full aspect-[4/3] object-cover" />
-                <img v-else :src="step.photo.src" :alt="step.photo.alt" loading="lazy" class="w-full aspect-[4/3] object-cover">
-              </figure>
-            </aside>
-          </li>
-        </ol>
-
-        <div class="mt-14 pt-8 border-t border-[color:var(--rule)] grid gap-6">
-          <div>
-            <p class="font-serif text-ink-soft max-w-2xl">{{ p.howToPlay.outro }}</p>
-            <p class="mt-2 text-sm text-ink-faint">
-              Rulebook {{ p.howToPlay.version }}.
-              <NuxtLink :to="p.howToPlay.changesHref" class="underline">What changed</NuxtLink>
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-3">
-            <UButton
-              v-for="(r, i) in p.howToPlay.rulebook"
-              :key="r.href"
-              :to="r.href"
-              :icon="r.icon"
-              target="_blank"
-              :color="i === 0 ? 'primary' : 'neutral'"
-              :variant="i === 0 ? 'solid' : 'ghost'"
-              :class="i === 0 ? '' : 'btn-ink'"
-            >
-              {{ r.label }}
-            </UButton>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Play online (the browser game at /game/, a static app outside the router) -->
-    <section v-if="p.playOnline" id="play-online" class="py-20 px-4">
-      <div class="container mx-auto">
-        <SectionHeader :title="p.playOnline.title" :description="p.playOnline.lead" align="left" class="!mb-0" />
-        <p v-if="p.playOnline.body" class="mt-4 font-serif text-ink-soft max-w-2xl">{{ p.playOnline.body }}</p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <UButton
-            v-for="(a, i) in p.playOnline.actions"
-            :key="a.to"
-            :to="a.to"
-            :icon="a.icon"
-            external
-            target="_blank"
-            :color="i === 0 ? 'primary' : 'neutral'"
-            :variant="i === 0 ? 'solid' : 'ghost'"
-            :class="i === 0 ? '' : 'btn-ink'"
-          >
-            {{ a.label }}
-          </UButton>
-        </div>
-        <div class="mt-10 grid gap-6 sm:grid-cols-2 max-w-4xl">
-          <figure v-for="s in p.playOnline.shots" :key="s.src" class="photo-frame">
-            <img :src="s.src" :alt="s.alt" loading="lazy" decoding="async" width="980" height="735" class="w-full h-auto aspect-[4/3] object-cover object-top">
-            <figcaption v-if="s.caption" class="mt-2 text-sm muted font-serif">{{ s.caption }}</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- Fleets -->
-    <section id="fleets" class="py-20 px-4 band-parchment">
-      <div class="container mx-auto">
-        <div class="max-w-2xl">
-          <h2 class="font-display text-3xl md:text-4xl text-ink">{{ p.fleets.title }}</h2>
-          <p class="mt-3 font-serif lead text-ink-soft">{{ p.fleets.lead }}</p>
-        </div>
-
-        <ul class="mt-8 divide-y divide-[color:var(--rule)] border-y border-[color:var(--rule)]">
-          <FleetRow v-for="f in baseFleets" :key="f.id" :fleet="f" />
+  <div class="home">
+    <section class="hero">
+      <div class="words">
+        <h1><span class="sr-only">Cannons &amp; Coastlines</span><span class="k-word" aria-hidden="true" /></h1>
+        <p class="tag">{{ p.hero.tagline }}</p>
+        <p class="lead">{{ p.hero.description }}</p>
+        <ul class="nums">
+          <li v-for="[n, l] in p.hero.facts" :key="l"><span class="k-coin">{{ n }}</span>{{ l }}</li>
         </ul>
-
-        <h3 class="mt-14 font-display text-2xl text-ink">{{ p.fleets.addonsTitle }}</h3>
-        <p class="mt-2 font-serif text-ink-soft max-w-2xl">{{ p.fleets.addonsLead }}</p>
-        <ul class="mt-6 divide-y divide-[color:var(--rule)] border-y border-[color:var(--rule)]">
-          <FleetRow v-for="f in addonFleets" :key="f.id" :fleet="f" />
-        </ul>
-
-        <div v-if="p.fleets.gallery" class="mt-12">
-          <h3 class="font-display text-2xl text-ink">{{ p.fleets.gallery.title }}</h3>
-          <p class="mt-2 font-serif text-ink-soft max-w-2xl">{{ p.fleets.gallery.lead }}</p>
-          <div class="mt-6 grid gap-4 grid-cols-2 md:grid-cols-3">
-            <figure v-for="(g, i) in p.fleets.gallery.photos" :key="g.src" class="photo-frame" :class="i === 2 ? 'hidden md:block' : ''">
-              <img :src="g.src" :alt="g.alt" loading="lazy" decoding="async" width="720" height="900" class="w-full h-auto aspect-[4/5] object-cover">
-            </figure>
-          </div>
+        <div class="row go">
+          <KitBtn :to="p.hero.actions[0].to">{{ p.hero.actions[0].label }}</KitBtn>
+          <NuxtLink :to="p.hero.actions[1].to">{{ p.hero.actions[1].label }}</NuxtLink>
         </div>
+      </div>
+      <div class="sea" aria-hidden="true">
+        <img class="s isle" :src="pic('look-island-queens')" alt="">
+        <img class="s rock" :src="pic('look-rock')" alt="" loading="lazy" width="700" height="700">
+        <img ref="target" class="s c1" :src="pic('obr-corsairs')" alt="">
+        <img class="s c2" :src="pic('obr-corsairs')" alt="">
+        <img class="s reef" :src="pic('look-reef')" alt="" loading="lazy" width="700" height="700">
+        <img class="s q2" :src="pic('obl-queens-fleet')" alt="">
+        <img class="s q1" :src="pic('obl-queens-fleet')" alt="" fetchpriority="high">
+        <span ref="ball" class="s ball" />
+      </div>
+      <button class="fire" type="button" @click="fire">
+        <img :src="pic('part-coin-skilled-gunner')" alt="" width="96" height="96">
+        <span aria-live="polite">{{ hits ? `${hits} ${hits === 1 ? 'hit' : 'hits'}` : 'Fire' }}</span>
+      </button>
+    </section>
+
+    <section id="what-it-is" class="wrap sec print">
+      <h2>{{ p.intro.title }}</h2>
+      <picture>
+        <source media="(max-width: 700px)" :srcset="pic('knoll-queens-fleet-tall')">
+        <img :src="pic('knoll-queens-fleet')" :alt="p.intro.alt" width="1800" height="660" loading="lazy">
+      </picture>
+      <div class="two">
+        <RichText v-for="(t, i) in p.intro.paragraphs" :key="i" tag="p" :text="t" />
       </div>
     </section>
 
-    <!-- Videos -->
-    <section id="videos" class="py-20 px-4">
-      <div class="container mx-auto">
-        <div class="max-w-2xl">
-          <h2 class="font-display text-3xl md:text-4xl text-ink">{{ p.videos.title }}</h2>
-          <p class="mt-3 font-serif lead text-ink-soft">{{ p.videos.lead }}</p>
+    <section class="wrap sec shoot">
+      <div>
+        <h2>{{ p.intro.cannon.title }}</h2>
+        <div class="stack">
+          <RichText v-for="(t, i) in p.intro.cannon.paragraphs" :key="i" tag="p" :text="t" />
+          <p><a :href="p.intro.reel.url" target="_blank" rel="noopener">{{ p.intro.reel.label }}</a></p>
         </div>
-        <div class="mt-8 grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <div class="aspect-video rounded-sm overflow-hidden bg-black border border-ink/25">
-          <iframe :src="p.videos.main" title="Playtest #2 recording" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen class="w-full h-full" />
-        </div>
-        <div class="grid grid-cols-2 gap-4 content-start">
-          <div v-for="src in p.videos.more" :key="src" class="aspect-video rounded-sm overflow-hidden bg-black border border-ink/25">
-            <iframe :src="src" title="Playtest clip" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen class="w-full h-full" />
+      </div>
+      <div v-for="c in p.intro.cannon.clips" :key="c.clip" class="k-frame"><LoopClip :src="c.clip" :alt="c.alt" /></div>
+    </section>
+
+    <figure class="photo">
+      <img :src="pic('table-wide')" :srcset="`${pic('table-wide-sm')} 1000w, ${pic('table-wide')} 1600w`" sizes="104vw" alt="Six people around a table covered in a sea cloth, with ships, islands and rocks all over it." width="1600" height="836" loading="lazy">
+    </figure>
+
+    <section id="how-to-play" class="wrap sec how">
+      <h2>{{ p.howToPlay.title }}</h2>
+      <p class="lead">{{ p.howToPlay.lead }}</p>
+      <ol>
+        <li v-for="(step, n) in p.howToPlay.steps" :key="step.title" class="st" :class="[`st${n + 1}`, { cards: step.actions, coins: step.coins }]">
+          <div class="say">
+            <h3><span class="k-coin" aria-hidden="true">{{ n + 1 }}</span>{{ step.title }}</h3>
+            <RichText v-for="(t, i) in step.body" :key="i" tag="p" :text="t" />
+            <RichText v-if="step.note && !step.actions && !step.coins" tag="p" :text="step.note" />
           </div>
+
+          <div v-if="step.actions" class="k-frame acts">
+            <div v-for="a in step.actions" :key="a.name" class="on-paper"><img :src="a.picture" loading="lazy" alt="" width="1200" height="900"><p><b>{{ a.name }}.</b> {{ a.body }}</p></div>
+          </div>
+          <ul v-else-if="step.coins" class="pouch">
+            <li v-for="c in step.coins" :key="c.name"><img :src="pic(`part-${c.image.split('/').pop().replace('.webp', '')}`)" loading="lazy" alt="" width="420" height="420"><p><b>{{ c.name }}</b>{{ c.body }}</p></li>
+          </ul>
+          <div v-else class="pics" :class="{ pair: step.clip }">
+            <div class="k-frame"><img :src="step.picture.src" loading="lazy" :alt="step.picture.alt" width="1200" height="900"></div>
+            <div v-if="step.clip" class="k-frame"><LoopClip :src="step.clip.clip" :alt="step.clip.alt" /></div>
+          </div>
+          <RichText v-if="step.note && (step.actions || step.coins)" tag="p" :text="step.note" class="note" />
+        </li>
+      </ol>
+
+      <div class="book">
+        <p class="lead">{{ p.howToPlay.outro }}</p>
+        <div class="row">
+          <KitBtn :to="p.howToPlay.rulebook[0].href" external new-tab>{{ p.howToPlay.rulebook[0].label }}</KitBtn>
+          <KitBtn v-for="r in p.howToPlay.rulebook.slice(1)" :key="r.href" tile :to="r.href" external new-tab>{{ r.label }}</KitBtn>
         </div>
-        </div>
-        <p v-if="p.videos.page" class="mt-6 font-serif text-ink-soft">
-          <NuxtLink :to="p.videos.page.to" class="underline text-[color:var(--gold)]">{{ p.videos.page.label }}</NuxtLink>
-        </p>
+        <p class="soft">Rulebook {{ p.howToPlay.version }}. <NuxtLink :to="p.howToPlay.changesHref">What changed</NuxtLink></p>
       </div>
     </section>
 
-    <!-- Files -->
+    <section id="fleets" class="wrap sec">
+      <h2>{{ p.fleets.title }}</h2>
+      <p class="lead">{{ p.fleets.lead }}</p>
+      <ul class="fleets"><FleetPiece v-for="(f, i) in baseFleets" :key="f.id" :fleet="f" :flip="i % 2 === 1" /></ul>
+      <h2 class="more h2-sm">{{ p.fleets.addonsTitle }}</h2>
+      <p class="lead">{{ p.fleets.addonsLead }}</p>
+      <ul class="fleets three">
+        <FleetPiece v-for="(f, i) in addonFleets" :key="f.id" :fleet="f" :flip="i % 2 === 1" />
+        <li v-if="addonTotal" class="all">
+          <h3><NuxtLink to="/shop/all-fleets">Every fleet at once</NuxtLink></h3>
+          <p>All five add-ons in one zip with the base set, and one print list for the lot.</p>
+          <NuxtLink to="/shop/all-fleets" class="k-price"><span class="k-coin">{{ formatPrice(addonTotal) }}</span><span class="t">See the set</span></NuxtLink>
+        </li>
+      </ul>
+
+      <h2 class="more h2-sm">{{ p.fleets.gallery.title }}</h2>
+      <p class="lead">{{ p.fleets.gallery.lead }}</p>
+      <div class="shots">
+        <div v-for="g in p.fleets.gallery.photos" :key="g.src" class="k-frame"><img :src="g.src" :alt="g.alt" loading="lazy" decoding="async" width="720" height="900"></div>
+      </div>
+    </section>
+
+    <section v-if="p.playOnline" id="play-online" class="wrap sec online">
+      <div>
+        <h2>{{ p.playOnline.title }}</h2>
+        <p class="lead">{{ p.playOnline.lead }}</p>
+        <div class="row">
+          <KitBtn :to="p.playOnline.actions[0].to" external new-tab>{{ p.playOnline.actions[0].label }}</KitBtn>
+          <KitBtn tile :to="p.playOnline.actions[1].to" external new-tab>{{ p.playOnline.actions[1].label }}</KitBtn>
+        </div>
+      </div>
+      <div class="screens">
+        <div v-for="s in p.playOnline.shots" :key="s.src" class="k-frame"><img :src="s.src" :alt="s.alt" loading="lazy" decoding="async" width="980" height="735"></div>
+      </div>
+    </section>
+
+    <section id="videos" class="wrap sec">
+      <h2>{{ p.videos.title }}</h2>
+      <p class="lead">{{ p.videos.lead }}</p>
+      <div class="vids">
+        <YouTube class="main" v-bind="p.videos.main" big lazy />
+        <figure v-for="v in p.videos.more" :key="v.id"><YouTube v-bind="v" lazy /><figcaption>{{ v.title }}</figcaption></figure>
+      </div>
+      <p v-if="p.videos.page" class="after"><NuxtLink :to="p.videos.page.to">{{ p.videos.page.label }}</NuxtLink></p>
+    </section>
+
     <SignupSection :data="p.signup" />
 
-    <!-- About -->
-    <section id="about" class="py-20 px-4">
-      <div class="container mx-auto grid lg:grid-cols-2 gap-10 items-center">
-        <div>
-          <h2 class="font-display text-3xl md:text-4xl text-ink">{{ p.about.title }}</h2>
-          <div class="mt-5 space-y-4 font-serif lead text-ink-soft">
-            <RichText v-for="(para, i) in p.about.paragraphs" :key="i" tag="p" :text="para" />
-          </div>
-        </div>
-        <div class="aspect-video rounded-sm overflow-hidden bg-black border border-ink/25">
-          <iframe :src="p.about.video" title="About Cannons & Coastlines" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" loading="lazy" allowfullscreen class="w-full h-full" />
-        </div>
+    <section id="about" class="wrap sec about">
+      <div>
+        <h2>{{ p.about.title }}</h2>
+        <div class="stack"><RichText v-for="(t, i) in p.about.paragraphs" :key="i" tag="p" :text="t" /></div>
       </div>
+      <figure><YouTube v-bind="p.about.video" lazy /><figcaption>{{ p.about.video.title }}</figcaption></figure>
     </section>
   </div>
 </template>
 
 <style scoped>
-/* The hero copy sits on a moving video: a tight shadow for edge definition
-   plus a wide soft one, secondary text nearly full strength, and the ghost
-   button filled so its label never lands on bright sail. */
-.hero-copy {
-  --color-ink-soft: rgba(246, 237, 217, 0.94);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 2px 18px rgba(0, 0, 0, 0.6);
-}
-.hero-copy :deep(a.btn-ink[data-slot="base"]) {
-  background: rgba(18, 13, 9, 0.5);
-  border-color: rgba(222, 184, 104, 0.7);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-.hero-copy :deep(a.btn-ink[data-slot="base"]:hover) { background: rgba(18, 13, 9, 0.7); }
+.home img { height: auto; }
+.home .sec { padding-top: clamp(4rem, 7.5vw, 7rem); }
+.home .stack, .home .stack > :deep(p) { font-size: 1.2rem; }
 
-/* The event link above the wordmark: a filled stamp with a pulsing dot. */
-.hero-copy .hero-live {
-  color: var(--gold-bright);
-  background: rgba(18, 13, 9, 0.55);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  text-shadow: none;
-}
-.hero-copy .hero-live:hover { background: rgba(18, 13, 9, 0.75); }
-.live-dot {
-  width: 0.55em; height: 0.55em; border-radius: 50%;
-  background: #e0453a;
-  animation: live-pulse 1.6s ease-in-out infinite;
-}
-@keyframes live-pulse { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.hero { position: relative; min-height: min(56rem, 100svh - 5rem); display: grid; align-items: center; padding: 2rem max(1.25rem, 50vw - 39rem) 5rem; }
+.words { position: relative; z-index: 3; width: min(33rem, 100%); }
+.k-word { width: min(40rem, 88vw); }
+.tag { margin-top: 1rem; font-size: 1.3rem; }
+.hero .lead { margin-top: 1rem; font-size: clamp(1.45rem, 2.1vw, 1.85rem); line-height: 1.28; max-width: 25ch; }
+.nums { display: flex; gap: 1.5rem; margin-top: 1.8rem; font-size: 1.1rem; }
+.nums li { display: grid; justify-items: center; gap: .55rem; } .nums .k-coin { width: 5.4rem; font: 400 1.6rem var(--font-display); }
+.go { margin-top: 1.8rem; font-size: 1.2rem; } .go .k-flag { min-height: 4.3rem; font-size: 1.35rem; padding-inline: 2rem 2.9rem; --tail: 1.15rem; }
+.sea { position: absolute; inset: 0; max-width: 100rem; margin: auto; }
+.s { position: absolute; height: auto; }
+.isle { width: 24%; left: 57%; top: 0; } .rock { width: 9%; left: 43%; top: 19%; } .reef { width: 10%; left: 79%; top: 82%; }
+.c1 { width: 34%; left: 69%; top: 13%; } .c2 { width: 31%; left: 80%; top: 41%; }
+.q1 { width: 42%; left: 34%; top: 36%; } .q2 { width: 38%; left: 55%; top: 57%; }
+.ball { width: 1rem; height: 1rem; left: 54%; top: 66%; border-radius: 50%; background: #83e04e; opacity: 0; }
+.fire { position: absolute; z-index: 4; right: max(1.25rem, 50vw - 39rem); bottom: 3.5rem; display: grid; justify-items: center; border: 0; background: none; color: inherit; font: 400 1.8rem/1 var(--font-display); }
+.fire img { width: 6rem; } .fire:hover img { filter: brightness(.92); }
 
-/* Numbered rule steps: number, text, and an optional aside (table/photo). */
-.step {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: 0 1.25rem;
+.print img { width: 100%; margin: 2rem 0 1.6rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 4rem; font-size: 1.2rem; }
+.shoot { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 2.2rem; align-items: center; } .shoot h2 { margin-bottom: 1rem; }
+.shoot video { width: 100%; aspect-ratio: 5 / 6; object-fit: cover; }
+.photo { margin-top: 5rem; transform: rotate(-1.2deg) scale(1.03); } .photo img { width: 100%; max-height: 80vh; object-fit: cover; object-position: 50% 70%; border-block: 10px solid var(--white); }
+
+.how ol { display: grid; gap: clamp(3.5rem, 6.5vw, 6rem); margin-top: 2.6rem; }
+.st { display: grid; gap: 1.8rem clamp(2rem, 4.5vw, 4.5rem); align-items: center; grid-template-columns: 1fr 1.35fr; }
+.st3 { grid-template-columns: 1.55fr 1fr; } .st3 .say { order: 2; }
+.st5 { width: 92%; }
+.say h3 { display: flex; align-items: center; gap: 1rem; font-size: clamp(2.1rem, 3vw, 2.6rem); } .say .k-coin { width: 4rem; font: 400 2.1rem var(--font-display); }
+.say p { margin-top: .8rem; font-size: 1.2rem; max-width: 46ch; }
+.st.cards, .st.coins { grid-template-columns: 1fr; gap: 1.5rem; } .cards .say p, .coins .say p { max-width: 62ch; }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .acts > div { background: var(--white); border-radius: 3px; overflow: hidden; }
+.acts img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; } .acts p { padding: .9rem 1.1rem 1.1rem; font-size: 1.12rem; }
+.note { font-size: 1.2rem; }
+.pics.pair { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.2rem; align-items: center; } .pair video { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.pouch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem 2rem; } .pouch li { display: flex; align-items: center; gap: 1rem; } .pouch img { width: 6.2rem; flex: none; } .pouch b { display: block; font-size: 1.2rem; line-height: 1.2; }
+.book { margin-top: 4.5rem; display: grid; gap: 1.2rem; }
+
+.fleets { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 4rem; margin-top: 1rem; }
+.three { grid-template-columns: repeat(3, 1fr); gap: 1.5rem 3rem; }
+.all { align-self: end; padding-bottom: .2rem; } .all h3 { font-size: clamp(2.1rem, 3vw, 2.6rem); } .all p { margin: .5rem 0 1rem; font-size: 1.18rem; }
+.more { margin-top: 5rem; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; margin-top: 1.6rem; } .shots img { aspect-ratio: 4 / 5; object-fit: cover; }
+
+.online { display: grid; grid-template-columns: 1fr 1.5fr; gap: 2.5rem 4rem; align-items: center; } .online .row { margin-top: 1.5rem; }
+.screens { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1rem; align-items: end; }
+
+.vids { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6rem 1.2rem; margin-top: 1.8rem; } .vids .main { grid-column: 1 / -1; } .vids .main :deep(> *) { aspect-ratio: 2 / 1; }
+figcaption { margin-top: .5rem; line-height: 1.3; } .after { margin-top: 1.4rem; font-size: 1.15rem; }
+.about { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3rem 4.5rem; align-items: center; } .about .stack { margin-top: 1rem; }
+
+@media (max-width: 62rem) {
+  .hero { display: block; min-height: 0; padding: 2rem 1.25rem 0; } .sea { position: relative; height: 104vw; max-height: 46rem; margin: -1rem -1.25rem 0; }
+  .isle { width: 44%; left: 4%; top: 6%; } .c1 { width: 52%; left: 50%; top: 4%; } .q1 { width: 62%; left: 8%; top: 42%; } .rock, .reef, .c2, .q2 { display: none; } .ball { left: 42%; top: 66%; }
+  .fire { right: 1.25rem; bottom: 1rem; } .nums { gap: 1rem; justify-content: space-between; max-width: 26rem; } .nums .k-coin { width: 5rem; font-size: 1.45rem; }
+  .shoot { grid-template-columns: 1fr 1fr; gap: 1.2rem; } .shoot > :first-child { grid-column: 1 / -1; }
+  .st, .st3, .online, .about, .two { grid-template-columns: minmax(0, 1fr); } .st5 { width: 100%; } .st3 .say { order: 0; }
+  .pouch { grid-template-columns: 1fr 1fr; } .vids { grid-template-columns: 1fr 1fr; } .fleets { grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; }
 }
-.step-aside { grid-column: 2; margin-top: 1.5rem; }
-@media (min-width: 1024px) {
-  .step { grid-template-columns: 4rem minmax(0, 1fr) 20rem; gap: 0 2.5rem; }
-  .step-aside { grid-column: 3; margin-top: 0.4rem; }
+@media (max-width: 21rem) { .nums .k-coin { width: 4.2rem; font-size: 1.2rem; } .nums { gap: .5rem; } }
+@media (max-width: 44rem) {
+  .acts, .pouch, .fleets { grid-template-columns: minmax(0, 1fr); } .pouch { gap: .9rem; } .pouch img { width: 5rem; } .fleets { gap: 2.6rem; }
+  .shots { grid-template-columns: 1fr 1fr; gap: .8rem; } .shots > :first-child { grid-column: 1 / -1; } .shots > :first-child img { aspect-ratio: 1; }
+  .vids .main :deep(> *) { aspect-ratio: 16 / 9; } .photo img { height: 70vw; } .photo { margin-top: 3.5rem; }
+  .book .k-tile { flex: 1 1 100%; }
 }
-.step-num {
-  font-family: var(--font-display);
-  font-size: 2.6rem;
-  line-height: 1;
-  color: var(--gold);
-  border-right: 1px solid var(--rule);
-  padding-right: 0.75rem;
-  text-align: right;
-  align-self: start;
-}
-@media (min-width: 1024px) { .step-num { font-size: 3.4rem; } }
 </style>

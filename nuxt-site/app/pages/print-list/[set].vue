@@ -29,36 +29,26 @@ useSeoMeta({
 
 <template>
   <div>
-    <header class="band-sea py-16 md:py-20 px-4">
-      <div class="band-watermark"><UIcon name="i-lucide-printer" /></div>
-      <div class="container mx-auto max-w-3xl text-center">
-        <h1 class="font-display text-4xl md:text-5xl text-ink">{{ title }} print list</h1>
-        <hr class="rule-gold my-5 mx-auto w-40">
-        <p class="font-serif lead text-ink-soft">{{ L.hero.intro }}</p>
-        <p v-if="bundle" class="mt-2 font-serif text-ink-soft">{{ L.bundle.intro }}</p>
-        <p class="mt-2 text-sm text-ink-faint">{{ versions }}</p>
-
-        <div class="mt-7 flex flex-wrap justify-center gap-3">
-          <UButton v-if="downloadUrl" :to="downloadUrl" external color="primary" size="xl" icon="i-lucide-download">
-            {{ bundle ? 'Download every fleet (zip)' : 'Download the STLs (zip)' }}
-          </UButton>
-          <FilesButtons v-else-if="shopHandle" :fleet="shopHandle" buy-now size="lg" class="w-full max-w-md" />
-          <UButton v-else to="/shop" color="primary" size="xl" icon="i-lucide-shopping-cart">
-            The shop
-          </UButton>
-        </div>
-        <p class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
-          <a :href="pdfUrl" target="_blank" class="underline text-[color:var(--gold)]">This list as a PDF</a>
-          <NuxtLink v-if="orderKey" :to="`/shop/order/${orderKey}`" class="underline text-[color:var(--gold)]">Back to your order</NuxtLink>
-          <NuxtLink v-else-if="shopHandle && !free" :to="`/shop/${shopHandle}`" class="underline text-[color:var(--gold)]">The shop page</NuxtLink>
-        </p>
-
-        <HowToSteps :title="L.howTo.title" :steps="pl.howTo" class="mt-8" />
+    <PageHead :title="`${title} print list`" :lead="L.hero.intro" :pics="[`obl-${bundle ? 'queens-fleet' : pl.fleets[0]!.id}`]">
+      <p v-if="bundle" class="measure">{{ L.bundle.intro }}</p>
+      <div>
+        <KitBtn v-if="downloadUrl" :to="downloadUrl" external>{{ bundle ? 'Download every fleet (zip)' : 'Download the STLs (zip)' }}</KitBtn>
+        <FilesButtons v-else-if="shopHandle" :fleet="shopHandle" buy-now />
+        <KitBtn v-else to="/shop/all-fleets">Get every fleet</KitBtn>
       </div>
-    </header>
+      <p class="row">
+        <a :href="pdfUrl" target="_blank">This list as a PDF</a>
+        <NuxtLink v-if="orderKey" :to="`/shop/order/${orderKey}`">Back to your order</NuxtLink>
+        <NuxtLink v-else-if="shopHandle && !free" :to="`/shop/${shopHandle}`">The shop page</NuxtLink>
+      </p>
+      <p class="soft">{{ versions }}</p>
+    </PageHead>
 
+    <div class="wrap narrow how"><HowToSteps :title="L.howTo.title" :steps="pl.howTo" /></div>
     <PrintListBody :pl="pl" />
-
-    <BackHome />
   </div>
 </template>
+
+<style scoped>
+.how { margin-top: 2.4rem; }
+</style>

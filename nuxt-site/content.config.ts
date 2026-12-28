@@ -8,11 +8,9 @@ export default defineContentConfig({
       schema: z.object({
         brand: z.object({ name: z.string(), tagline: z.string(), logo: z.string(), icon: z.string() }),
         nav: z.array(z.object({ label: z.string(), to: z.string(), external: z.boolean().optional() })),
-        cta: z.object({ label: z.string(), to: z.string(), icon: z.string() }),
+        cta: z.object({ label: z.string(), to: z.string() }),
         announce: z.object({
-          pill: z.string(),
-          headline: z.string(),
-          extra: z.string().optional(),
+          text: z.string(),
           cta: z.string(),
           to: z.string()
         }).optional(),
@@ -26,7 +24,7 @@ export default defineContentConfig({
               external: z.boolean().optional()
             }))
           })),
-          social: z.array(z.object({ label: z.string(), to: z.string(), icon: z.string() })),
+          social: z.array(z.object({ label: z.string(), to: z.string() })),
           license: z.string(),
           licenseUrl: z.string()
         })

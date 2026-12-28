@@ -11,38 +11,46 @@ seo:
     for treasure.
 
 hero:
-  # A link above the wordmark for an event, e.g.
-  #   live: { label: 'Watch the playtest #2 recap', to: /playtests }
-  # Leave it out while the announcement bar (site.yml) says the same thing.
-  wordmark: /assets/images/wordmark-sm.webp
   tagline: A tabletop game of naval conquest
   description: >-
-    Print a fleet, roll it across the table, and sink your friends with
-    cannons that really fire. No board, no dice.
-  facts: 2–20 players · 30–90 minutes · Ages 10+ · Free to print
+    Print a fleet, push it round the table, and sink your friends. The
+    cannons really fire.
+  # [number, what it counts], on the coins
+  facts: [['2–20', players], ['30–90', minutes], ['10+', years old]]
   actions:
-    - { label: Get the free files, to: '#files', variant: solid, icon: i-lucide-download }
-    - { label: How to play, to: '#how-to-play', variant: outline }
+    - { label: Get the free files, to: '#files' }
+    - { label: How to play, to: '#how-to-play' }
 
 intro:
-  title: What it is
+  title: What you print
+  # The picture is one Queen's Fleet player's parts, from the base set.
+  alt: >-
+    Every printed piece for one Queen's Fleet player laid out: three hulls,
+    masts, sails, crates, wheels, cannons, cannonballs, coins, an island, a
+    rock and a reef.
   paragraphs:
     - >-
-      Each player gets two to five printed ships. A wheel in each stern
-      clicks as the ship rolls, and the clicks are your movement. There's
-      no grid.
+      This is everything for one player, apart from a cloth bag and some 10 mm
+      rubber bands. You get ten cannonballs because they end up all over
+      the room.
     - >-
-      Cannons plug into the deck. Load a ball, press the arm, and it flies.
-      Hitting is down to your aim.
-    - >-
-      Islands between the fleets pay out coins for repairs, extra shots and
-      more.
-  # "clip" is a muted loop: clip.mp4 and clip-poster.jpg. "src" is the
-  # fallback still.
-  photo:
-    clip: /assets/videos/playtest-2/fire-cannon
-    src: /assets/videos/playtest-2/fire-cannon-poster.jpg
-    alt: A player presses a cannon on a Corsair ship and fires a green cannonball past two Industry steamships.
+      Each ship has a wheel under the stern that clicks as you push it. You
+      count the clicks to see how far you've gone.
+  cannon:
+    title: Firing a cannon
+    paragraphs:
+      - >-
+        Plug a cannon into the deck, load a ball, and push down on the arm
+        until it pops.
+      - >-
+        Push near the back for a softer shot that's easier to aim. Near the
+        front it goes harder, but the ball tends to bounce.
+    # Muted loops: clip.mp4 and clip-poster.jpg.
+    clips:
+      - clip: /assets/videos/playtest-2/fire-cannon
+        alt: A player presses a cannon on a Corsair ship and fires a green cannonball past two Industry steamships.
+      - clip: /assets/videos/playtest-2/aim-from-island
+        alt: A player lines up a Shadow Fleet ship's cannon beside an island.
   reel:
     embed: https://www.instagram.com/p/DXEtgxttyCB/embed
     url: https://www.instagram.com/p/DXEtgxttyCB/
@@ -50,7 +58,7 @@ intro:
 
 howToPlay:
   title: How to play
-  lead: The rulebook, short enough for your first game.
+  lead: This is enough to get through a first game.
   steps:
     - title: Set up
       body:
@@ -61,9 +69,9 @@ howToPlay:
         - >-
           Keep your fleet's favoured coins (on its card) and shake the rest of
           your 20 into the bag. Youngest goes first.
-      photo:
-        src: /assets/photos/playtest-2/table-setup.webp
-        alt: Four fleets lined up along the table edges, with islands and rocks between them.
+      picture:
+        src: /assets/images/site/step-setup.webp
+        alt: Two fleets of three facing each other across a sea cloth, with islands, a rock and a reef between them.
     - title: Take your turn
       body:
         - >-
@@ -71,19 +79,18 @@ howToPlay:
           forward**, from 1 up to its Move Count:
       actions:
         - name: Steer
+          picture: /assets/images/site/step-steer.webp
           body: Turn up to 90°.
         - name: Fire
+          picture: /assets/images/site/step-fire.webp
           body: >-
             Plug in a cannon and fire. No turning this turn, so aim the turn
             before.
         - name: Island
+          picture: /assets/images/site/step-island.webp
           body: >-
             Touching an island: raise your flag (if you were there last turn
             too), collect a coin, or fire from its slots. The ship stays put.
-      photo:
-        clip: /assets/videos/playtest-2/aim-from-island
-        src: /assets/videos/playtest-2/aim-from-island-poster.jpg
-        alt: A player lines up a Shadow Fleet ship's cannon beside an island.
       note: Bump into anything and you stop. Forced off the table, you sink.
     - title: Take hits
       body:
@@ -93,9 +100,11 @@ howToPlay:
           in the water**: it can still fire, and the next hit sinks it. The
           shooter takes the hull.
         - Only the first ship a ball touches is hit. Ricochets don't count.
-      photo:
+      picture:
+        src: /assets/images/site/step-hits.webp
+        alt: A green ball hits a Corsair sloop and its front mast comes off.
+      clip:
         clip: /assets/videos/playtest-2/take-a-prize
-        src: /assets/videos/playtest-2/take-a-prize-poster.jpg
         alt: A player lifts the turret off a hit Industry steamship and keeps it as a prize.
     - title: Spend coins
       body:
@@ -117,25 +126,28 @@ howToPlay:
           Every island you hold and every prize is 1 point. Start your turn
           with **10 points** and nobody ahead, and you win. So does the last
           fleet afloat.
+      picture:
+        src: /assets/images/site/step-win.webp
+        alt: A Queen's Fleet flag on an island, with three captured masts and three crates beside it.
   outro: The rulebook has the rest, including fleet abilities and team modes.
   rulebook:
-    - { label: Rulebook (PDF), href: /rulebook/pdf/rulebook.pdf, icon: i-lucide-book-open }
-    - { label: Print-and-fold booklet, href: /rulebook/pdf/rulebook-booklet.pdf, icon: i-lucide-printer }
-    - { label: Trade Winds rule (1 page), href: /rulebook/pdf/trade-winds.pdf, icon: i-lucide-wind }
-    - { label: All faction cards (print sheet), href: /rulebook/pdf/faction-cards-print-sheet.pdf, icon: i-lucide-layers }
+    - { label: Rulebook (PDF), href: /rulebook/pdf/rulebook.pdf }
+    - { label: Print-and-fold booklet, href: /rulebook/pdf/rulebook-booklet.pdf }
+    - { label: Trade Winds rule (1 page), href: /rulebook/pdf/trade-winds.pdf }
+    - { label: All faction cards (print sheet), href: /rulebook/pdf/faction-cards-print-sheet.pdf }
   version: v0.8, December 2026
   changesHref: /changes
 
 fleets:
   title: The fleets
-  lead: The base game's two fleets are evenly matched. Either is a good first pick.
+  lead: The first two are free, and they're a fair fight.
   # The fleets themselves (names, pictures, stats) are in
   # nuxt-site/shared/data/fleets.json.
   addonsTitle: Add-on fleets
-  addonsLead: Five more fleets are in playtesting. Early-bird STLs fund the work.
+  addonsLead: We're still playtesting these five. Buying the files early helps pay for it.
   gallery:
     title: At the table
-    lead: Add-on fleets at our second playtest.
+    lead: From our second playtest, in September.
     photos:
       - src: /assets/photos/playtest-2/treasure-and-shadow.webp
         alt: Three gold Treasure Fleet junks and teal Shadow Fleet galleons sailing between islands.
@@ -146,26 +158,26 @@ fleets:
 
 videos:
   title: Watch a game
-  lead: Two full games from our second playtest (older rules), plus shorter clips.
-  main: https://www.youtube.com/embed/5YRH92ho2SM
+  lead: >-
+    Our second playtest, on slightly older rules. Somebody wins the first game
+    with one ship left. We had to pack up before the second one finished.
+  # YouTube ids. "start" skips ahead (seconds).
+  main: { id: 5YRH92ho2SM, title: 'Playtest #2' }
   # A link under the videos. Leave it out to hide it.
   page: { label: 'All playtests', to: /playtests }
   more:
-    - https://www.youtube.com/embed/xrnoY0tmqjc?start=760
-    - https://www.youtube.com/embed/oexjEaUXXjA
-    - https://www.youtube.com/embed/ViBGuyKuE84
-    - https://www.youtube.com/embed/SVqNlvkFg-w
-    - https://www.youtube.com/embed/PnyHL42OJ-o
+    - { id: xrnoY0tmqjc, start: 760, title: The first playtest }
+    - { id: oexjEaUXXjA, title: Testing island cannons with my wife }
+    - { id: ViBGuyKuE84, title: A cat attacks the fleet }
+    - { id: SVqNlvkFg-w, title: 'Ships, rocks and reefs' }
+    - { id: PnyHL42OJ-o, title: Do they float? (Mostly) }
 
 signup:
   title: Get the free files
   body: >-
-    The base game is free. Sign up and we'll email you the files. You'll also
-    need a cloth bag and some 10 mm rubber bands.
-  perks:
-    - STLs for both base fleets, cannons, islands and coins
-    - Rulebook and faction cards (PDF)
-    - News when fleets and rules change
+    The base game is free. Put your email in and we'll send you the STLs for
+    both fleets, the cannons, islands and coins, plus the rulebook and faction
+    cards. We'll email again when there's a new fleet or the rules change.
   publicRulebook:
     label: Just the rules (PDF)
     href: /rulebook/pdf/rulebook.pdf
@@ -176,19 +188,21 @@ signup:
   kitSrc: https://cannons-and-coastlines.kit.com/a74f27ac96/index.js
   discord:
     title: Join the Discord
-    body: Playtesters hang out here. New files and rule drafts land here first.
+    body: The playtesters are on here, and new files and rule drafts go up here first.
     url: https://discord.gg/DMuFEWJtZq
-    qr: https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://discord.gg/DMuFEWJtZq
+    qr: /assets/images/site/discord-qr.svg
 
 # The browser game at /game/. /game/ opens its title screen ("Play the
 # computer" is the first button there) and /game/?online opens the online
 # game list. Screenshots are from the real game, 3D view.
 playOnline:
   title: Try it in your browser
-  lead: The quickest way to learn. Play the computer or friends online, nothing to print.
+  lead: >-
+    There's a web version with the full rules, if you want to see how it plays
+    before you print anything.
   actions:
-    - { label: Play the computer, to: /game/, icon: i-lucide-bot, variant: solid }
-    - { label: Play online with friends, to: /game/?online, icon: i-lucide-users, variant: outline }
+    - { label: Play the computer, to: /game/ }
+    - { label: Play online with friends, to: /game/?online }
   shots:
     - src: /assets/images/game/table-overview.webp
       alt: The web game's 3D view of a round table, with three white Queen's Fleet ships near the bottom edge, black Corsair ships across the table and green islands between them.
@@ -199,13 +213,13 @@ playOnline:
 
 about:
   title: Who's making this
-  video: https://www.youtube.com/embed/I8fr532RWB0
+  video: { id: I8fr532RWB0, title: Creamsicle helps with the modeling }
   paragraphs:
     - >-
-      I'm Joshua Bemenderfer, a software engineer. I wanted Battleship where
-      you sail your own ships and aim your own shots. After the reel went
-      viral, a small crew of us (my wife and a few coworkers) started making
-      it for real.
+      I'm Joshua Bemenderfer, a software engineer. I wanted Battleship with
+      real cannons, to play with friends and the youth at my church. Then the
+      reel went viral, so now a few of us (my wife, some coworkers and me) are
+      making it for real.
     - >-
       We design and print everything ourselves and change the rules after
       every playtest. The base game is free and will stay free.

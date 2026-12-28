@@ -13,8 +13,9 @@
   },
   "dependencies": {
     "@nuxt/content": "^3.13.0",
-    "@nuxt/ui": "^4.0.0",
+    "@nuxt/fonts": "^0.14.0",
     "@shopify/storefront-api-client": "^1.0.10",
+    "@tailwindcss/vite": "^4.2.4",
     "@types/three": "^0.184.0",
     "better-sqlite3": "^12.9.0",
     "nuxt": "^4.0.0",

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { ShopProductCard } from '~/composables/useShop'
 
-// One product on the shop index. Both ways to buy are priced on the tile,
-// so a visitor can compare without opening every page.
+// One product on the shop index: a ship held in its card. Both ways to buy
+// are priced on the tile, so a visitor can compare without opening every page.
 const props = defineProps<{
   product: ShopProductCard
   kitLabel: string | null
@@ -12,60 +12,28 @@ const props = defineProps<{
 }>()
 
 const to = computed(() => `/shop/${props.product.handle}`)
-const soon = (label: string | null) => label === 'Coming soon'
+const picture = computed(() => props.product.kind === 'download' ? '/assets/images/site/knoll-queens-fleet.webp' : `/assets/images/site/obl-${props.product.handle}.webp`)
 </script>
 
 <template>
-  <article class="group card-parchment overflow-hidden flex flex-col transition hover:-translate-y-0.5 hover:shadow-lg">
-    <NuxtLink :to="to" class="relative block aspect-[16/10] tile-stage overflow-hidden">
-      <img
-        :src="product.featuredImage.url"
-        :alt="product.featuredImage.altText"
-        loading="lazy"
-        class="absolute inset-0 w-full h-full transition duration-500 group-hover:scale-[1.04]"
-        :class="product.featuredImage.url.endsWith('.jpg') ? 'object-cover' : 'object-contain p-3'"
-      >
-      <span
-        v-if="product.kind === 'download'"
-        class="absolute top-3 left-3 stamp stamp-gold bg-[color:var(--paper-card)]/90"
-      >
-        <UIcon name="i-lucide-download" class="size-3.5" /> Download
-      </span>
-    </NuxtLink>
-
-    <div class="p-5 flex flex-col gap-2 flex-1">
-      <p class="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)] font-semibold">
-        {{ product.kind === 'download' ? 'STL files' : product.group === 'base' ? 'Base game' : 'Add-on fleet' }}
-      </p>
-      <h3 class="font-display text-xl text-[color:var(--heading)]">
-        <NuxtLink :to="to" class="after:absolute after:inset-0 relative">{{ product.title }}</NuxtLink>
-      </h3>
-      <p class="text-sm text-ink-soft">{{ product.tagline }}</p>
-      <p v-if="stats" class="text-xs text-ink-faint">{{ stats }}</p>
-
-      <dl class="mt-auto pt-4 grid gap-1.5 text-sm border-t border-[color:var(--rule)]/60">
-        <div v-if="kitLabel" class="flex items-center justify-between">
-          <dt class="text-ink-soft flex items-center gap-1.5"><UIcon name="i-lucide-package" class="size-4" /> Printed kit</dt>
-          <dd :class="soon(kitLabel) ? 'text-ink-faint italic' : 'font-semibold text-ink'">{{ kitLabel }}</dd>
-        </div>
-        <div v-if="filesLabel" class="flex items-center justify-between">
-          <dt class="text-ink-soft flex items-center gap-1.5"><UIcon name="i-lucide-download" class="size-4" /> STL files</dt>
-          <dd :class="soon(filesLabel) ? 'text-ink-faint italic' : 'font-semibold text-ink'">{{ filesLabel }}</dd>
-        </div>
-      </dl>
-      <!-- Above the card-wide link overlay, so the buttons get the click. -->
-      <FilesButtons
-        v-if="product.group === 'addon'"
-        :fleet="product.handle"
-        buy-now
-        class="relative z-10 mt-3"
-      />
+  <article class="tile" :class="{ wide: product.kind === 'download' }">
+    <NuxtLink :to="to" class="k-frame" tabindex="-1"><img :src="picture" :alt="product.featuredImage.altText" loading="lazy" width="820" height="656"></NuxtLink>
+    <h3><NuxtLink :to="to">{{ product.title }}</NuxtLink></h3>
+    <p v-if="stats" class="soft">{{ stats }}</p>
+    <p>{{ product.tagline }}</p>
+    <div class="buy">
+      <p v-if="filesLabel"><span class="k-coin" :class="{ word: filesLabel.length > 5 }">{{ filesLabel.length > 5 ? 'Soon' : filesLabel }}</span></p>
+      <FilesButtons v-if="product.group === 'addon'" :fleet="product.handle" buy-now small />
+      <KitBtn v-else tile small :to="product.setId ? '/print-guide' : to">Get the STLs</KitBtn>
     </div>
+    <p v-if="kitLabel" class="soft small">Printed kit: {{ kitLabel === 'Coming soon' ? 'coming soon' : kitLabel }}</p>
   </article>
 </template>
 
 <style scoped>
-.tile-stage {
-  background: radial-gradient(120% 90% at 50% 35%, #fbf7ee 0%, #efe6d3 65%, #e2d5bb 100%);
-}
+.tile { display: flex; flex-direction: column; gap: .5rem; }
+.k-frame { background-color: var(--cloth-deep); } .k-frame img { height: auto; aspect-ratio: 6 / 5; object-fit: contain; padding: .4rem .6rem; }
+.wide .k-frame img { padding: 1.2rem; }
+h3 { margin-top: .5rem; font-size: 2.3rem; }
+.buy { display: flex; align-items: center; gap: .6rem 1.1rem; margin-top: auto; padding-top: .7rem; } .buy .k-coin { width: 3.7rem; font: 400 1.45rem var(--font-display); }
 </style>

@@ -11,7 +11,7 @@ seo:
 
 hero:
   title: Playtests
-  lead: Both full playtests, newest first, and what's changed since.
+  lead: We've recorded two so far. The newest one is first.
 
 # One entry per playtest. id is the #anchor. video is the YouTube id, and
 # start skips ahead (seconds). Past streams stay up on Twitch.
@@ -19,12 +19,18 @@ playtests:
   - id: playtest-2
     title: 'Playtest #2'
     when: September 2026, rulebook v0.6
-    lead: Two full games with the finished ships and new cannons.
+    lead: >-
+      Two games with the finished ships and new cannons. Somebody won the
+      first one with a single ship left, and we had to pack up before the end of
+      the second.
     video: 5YRH92ho2SM
   - id: first-playtest
     title: First playtest
     when: May 2026, rulebook v0.3
-    lead: The first full game. It plays quite differently now.
+    lead: >-
+      Our first full game. There was an alliance you had to give a turn's notice
+      to leave, and a vote on whether ricochets count. It plays quite differently
+      now.
     video: xrnoY0tmqjc
     start: 760
     note: Gameplay starts at 12:40. The embed skips ahead for you.
@@ -49,7 +55,7 @@ gallery:
 
 contents:
   rulesTitle: What's changed since the first playtest
-  rulesLead: Mostly fixes for what didn't work at the table.
+  rulesLead: Mostly fixes for things that didn't work.
   rules:
     - '**Ships are always underway.** One action, then sail forward. Only islands let a ship stay put.'
     - '**You win by fighting.** Every island and every prize is 1 point. Start your turn with 10 to win.'
@@ -58,9 +64,9 @@ contents:
     - '**A new coin bag.** Signal Flags are gone, Full Sail sails twice, and you can collect from out at sea.'
     - '**Faster fleets.** Most fleets gained a click. Corsairs have three sloops, Treasure Fleet three junks.'
   kitTitle: New ships and cannons
-  kitLead: Most of the pieces are new too.
+  kitLead: We've redone most of the pieces too.
   kit:
-    - '**Finished ships.** All seven fleets are on their final designs (below).'
-    - '**New cannons.** New cannon and barrel.'
-    - '**New islands and coins.** Freestanding islands with six cannon slots, and engraved coins.'
+    - '**Ships.** All seven fleets are on their final designs.'
+    - '**Small parts.** The cannons, masts, cargo and wheels have all been redesigned.'
+    - '**Islands and coins.** The islands stand on their own and have six cannon slots. The coins are engraved.'
   # The fleet pictures under this list come from shared/data/fleets.json.

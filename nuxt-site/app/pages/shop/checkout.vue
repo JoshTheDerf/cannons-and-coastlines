@@ -8,16 +8,10 @@ useSeoMeta({ title: 'Checkout' })
 </script>
 
 <template>
-  <div class="py-16 px-4 container mx-auto max-w-2xl">
-    <div class="card-parchment p-8 text-center">
-      <UIcon name="i-lucide-anchor" class="size-10 text-[color:var(--gold)] mx-auto" />
-      <h1 class="font-display text-2xl text-ink mt-4">Shopify checkout (stub)</h1>
-      <p class="mt-3 text-ink-soft">
-        On the live site, this redirects to Shopify's hosted checkout where the customer
-        enters address, picks shipping, and pays.
-      </p>
-      <p class="mt-4 text-sm text-ink-faint break-all">Cart ID: {{ cartId || '—' }}</p>
-      <NuxtLink to="/shop/cart" class="mt-6 inline-block text-sm text-[color:var(--gold)] hover:text-[color:var(--heading)] underline">← Back to cart</NuxtLink>
-    </div>
+  <div>
+    <PageHead title="Shopify checkout (stub)" lead="On the live site, this redirects to Shopify's hosted checkout where the customer enters address, picks shipping, and pays.">
+      <p v-if="cartId" class="soft">Cart ID: {{ cartId }}</p>
+      <p><NuxtLink to="/shop/cart">Back to cart</NuxtLink></p>
+    </PageHead>
   </div>
 </template>

@@ -46,101 +46,67 @@ const sections = [
 
 <template>
   <div>
-    <header class="band-sea py-16 md:py-20 px-4">
-      <div class="band-watermark"><UIcon name="i-lucide-printer" /></div>
-      <div class="container mx-auto max-w-3xl text-center">
-        <h1 class="font-display text-4xl md:text-5xl text-ink">{{ G.hero.title }}</h1>
-        <hr class="rule-gold my-5 mx-auto w-40">
-        <p class="font-serif lead text-ink-soft">{{ G.hero.intro }}</p>
-        <p class="mt-2 text-sm text-ink-faint">{{ versions }}</p>
+    <PageHead :title="G.hero.title" :lead="G.hero.intro" :pics="['obl-queens-fleet', 'obr-corsairs']">
+      <KitBtn v-if="downloadUrl" :to="downloadUrl" external>Download the base set (zip)</KitBtn>
+      <p class="row">
+        <a :href="pdfUrl" target="_blank">This list as a PDF</a>
+        <NuxtLink v-if="orderKey" :to="`/shop/order/${orderKey}`">Back to your order</NuxtLink>
+      </p>
+      <p class="soft">{{ versions }}</p>
+    </PageHead>
 
-        <div class="mt-7 flex flex-wrap justify-center gap-3">
-          <UButton v-if="downloadUrl" :to="downloadUrl" external color="primary" size="xl" icon="i-lucide-download">
-            Download the base set (zip)
-          </UButton>
-        </div>
-        <p class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
-          <a :href="pdfUrl" target="_blank" class="underline text-[color:var(--gold)]">This list as a PDF</a>
-          <NuxtLink v-if="orderKey" :to="`/shop/order/${orderKey}`" class="underline text-[color:var(--gold)]">Back to your order</NuxtLink>
-        </p>
+    <div class="wrap narrow start">
+      <nav class="k-strip" aria-label="On this page"><a v-for="s in sections" :key="s.id" :href="`#${s.id}`" class="k-tile">{{ s.label }}</a></nav>
+      <HowToSteps :title="L.howTo.title" :steps="pl.howTo" />
 
-        <HowToSteps :title="L.howTo.title" :steps="pl.howTo" class="mt-8" />
-
-        <nav class="mt-6 flex flex-wrap justify-center gap-2 text-sm" aria-label="On this page">
-          <a
-            v-for="s in sections"
-            :key="s.id"
-            :href="`#${s.id}`"
-            class="px-3 py-1 rounded-full border border-[color:var(--rule)] text-ink-soft hover:text-ink hover:border-ink/50"
-          >{{ s.label }}</a>
-        </nav>
-      </div>
-    </header>
-
-    <!-- Settings -->
-    <section id="settings" class="pt-12 px-4 scroll-mt-20">
-      <div class="container mx-auto max-w-4xl">
-        <h2 class="font-display text-2xl text-ink">{{ G.settings.title }}</h2>
-        <p class="mt-1 mb-4 font-serif text-sm muted">{{ G.settings.lead }}</p>
-        <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4 card-parchment p-4">
-          <div v-for="[label, value] in (G.settings.rows as [string, string][])" :key="label">
-            <dt class="stamp text-[#7a5316]">{{ label }}</dt>
-            <dd class="mt-1 font-serif text-ink">{{ value }}</dd>
-          </div>
+      <!-- Settings -->
+      <section id="settings">
+        <h2 class="h2-sm">{{ G.settings.title }}</h2>
+        <p class="sub">{{ G.settings.lead }}</p>
+        <dl class="sheet facts">
+          <template v-for="[label, value] in (G.settings.rows as [string, string][])" :key="label"><dt>{{ label }}</dt><dd>{{ value }}</dd></template>
         </dl>
-      </div>
-    </section>
-
-    <!-- The base set's print list and plates. #pieces is for old /parts#pieces links. -->
-    <div id="pieces" class="scroll-mt-20">
-      <PrintListBody :pl="pl" />
+      </section>
     </div>
 
+    <!-- The base set's print list and plates. #pieces is for old /parts#pieces links. -->
+    <div id="pieces"><PrintListBody :pl="pl" /></div>
+
     <!-- Assembly -->
-    <section id="assembly" class="py-14 px-4 band-parchment scroll-mt-20">
-      <div class="container mx-auto max-w-4xl">
-        <h2 class="font-display text-2xl text-ink">{{ G.assembly.title }}</h2>
-        <p class="mt-2 max-w-3xl font-serif text-ink-soft">{{ G.assembly.lead }}</p>
-        <ol class="mt-4 max-w-3xl list-decimal pl-5 space-y-3 font-serif text-ink-soft">
-          <li v-for="st in steps" :key="st.text"><RichText :text="st.text" /></li>
+    <section id="assembly" class="wrap narrow sec">
+      <h2 class="h2-sm">{{ G.assembly.title }}</h2>
+      <p class="sub measure">{{ G.assembly.lead }}</p>
+      <div class="sheet">
+        <ol class="steps">
+          <li v-for="(st, i) in steps" :key="st.text"><span class="k-coin" aria-hidden="true">{{ i + 1 }}</span><RichText :text="st.text" /></li>
         </ol>
-        <h3 class="mt-8 font-display text-lg text-ink">{{ L.kit.title }}</h3>
-        <RichText tag="p" :text="L.kit.body" class="mt-1 max-w-3xl font-serif text-ink-soft" />
+        <h3>{{ L.kit.title }}</h3>
+        <RichText tag="p" :text="L.kit.body" />
       </div>
     </section>
 
     <!-- Add-on fleets -->
-    <section id="fleets" class="py-16 px-4 scroll-mt-20">
-      <div class="container mx-auto max-w-4xl">
-        <SectionHeader :title="G.fleets.title" :description="G.fleets.lead" align="left" size="sm" />
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <div
-            v-for="f in addonFleets"
-            :id="f.id"
-            :key="f.id"
-            class="card-parchment p-5 scroll-mt-24 flex flex-col"
-          >
-            <div v-if="hullFor(f.id)" class="aspect-video rounded-sm flex items-center justify-center mb-4 overflow-hidden border border-[#3a2f22]/25 bg-[#e3d4b6]">
-              <img :src="hullFor(f.id)" :alt="`${f.name} hull`" loading="lazy" class="max-h-full max-w-full object-contain">
-            </div>
-            <h3 class="font-display text-lg"><NuxtLink :to="fleetPage(f)" class="hover:text-[color:var(--heading)]">{{ f.name }}</NuxtLink></h3>
-            <hr class="rule-gold mt-3">
-            <!-- Label left, value right. A long label (Turrets and smokestacks) wraps in its column. -->
-            <dl class="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1.5 text-sm font-serif">
-              <template v-for="[label, value] in rows(f)" :key="label">
-                <dt class="text-ink-faint leading-snug">{{ label }}</dt>
-                <dd class="text-ink leading-snug"><RichText :text="value" /></dd>
-              </template>
-            </dl>
-            <div class="mt-auto pt-4 flex items-center justify-between gap-3 text-sm">
-              <NuxtLink :to="printListPath(f.set)" class="font-semibold whitespace-nowrap hover:underline">Print list</NuxtLink>
-              <FilesButtons :fleet="f.id" size="sm" />
-            </div>
-          </div>
+    <section id="fleets" class="wrap sec">
+      <h2 class="h2-sm">{{ G.fleets.title }}</h2>
+      <p class="sub measure">{{ G.fleets.lead }}</p>
+      <div class="addons">
+        <div v-for="f in addonFleets" :id="f.id" :key="f.id" class="sheet">
+          <img v-if="hullFor(f.id)" :src="`/assets/images/site/obl-${f.id}.webp`" alt="" loading="lazy" width="820" height="656">
+          <h3><NuxtLink :to="fleetPage(f)">{{ f.name }}</NuxtLink></h3>
+          <dl class="facts">
+            <template v-for="[label, value] in rows(f)" :key="label"><dt>{{ label }}</dt><dd><RichText :text="value" /></dd></template>
+          </dl>
+          <div class="row"><FilesButtons :fleet="f.id" /><NuxtLink :to="printListPath(f.set)">Print list</NuxtLink></div>
         </div>
       </div>
     </section>
-
-    <BackHome />
   </div>
 </template>
+
+<style scoped>
+.start { display: grid; gap: 2rem; margin-top: 2.4rem; } .sub { margin: .5rem 0 1rem; font-size: 1.12rem; }
+#assembly h3 { margin: 2rem 0 .5rem; }
+.addons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1.6rem; margin-top: 1.4rem; } .addons .sheet { display: flex; flex-direction: column; }
+.addons img { width: 78%; height: auto; margin: -.6rem auto 0; } .addons .facts { margin: .6rem 0 1.2rem; font-size: 1.02rem; } .addons .row { margin-top: auto; justify-content: space-between; }
+.addons .facts { grid-template-columns: 7.5rem 1fr; }
+</style>

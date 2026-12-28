@@ -320,30 +320,21 @@ function stopRotation() {
 </script>
 
 <template>
-  <div class="relative w-full h-full ship-stage">
-    <div
-      ref="container"
-      class="w-full h-full cursor-grab active:cursor-grabbing touch-none"
-      :aria-label="alt ?? '3D ship preview'"
-      role="img"
-      @pointerdown="stopRotation"
-      @wheel="stopRotation"
-    />
-    <div v-if="loading" class="absolute inset-0 flex items-center justify-center text-ink-soft text-sm pointer-events-none">
-      <UIcon name="i-lucide-loader-2" class="size-5 animate-spin mr-2" /> Loading 3D model…
-    </div>
-    <div v-else-if="errored" class="absolute inset-0 flex items-center justify-center text-error-400 text-sm">
-      Could not load the 3D preview.
-    </div>
-    <div v-else class="absolute bottom-2 right-3 text-xs uppercase tracking-wider text-ink-faint pointer-events-none">
-      Drag to rotate · scroll to zoom
-    </div>
+  <div class="ship-stage">
+    <div ref="container" class="view" :aria-label="alt ?? '3D ship preview'" role="img" @pointerdown="stopRotation" @wheel="stopRotation" />
+    <p v-if="loading" class="msg"><span class="k-wheel" /> Loading the 3D ship</p>
+    <p v-else-if="errored" class="msg">The 3D view didn't load.</p>
+    <p v-else class="hint">Drag to turn it, scroll to zoom</p>
   </div>
 </template>
 
 <style scoped>
 .ship-stage {
+  position: relative; width: 100%; height: 100%;
   /* What shows while the scene loads: the same sky, falling to the sea. */
   background: linear-gradient(180deg, #5f97c4 0%, #dce8ee 58%, #2e7f93 58.2%, #235f6e 100%);
 }
+.view { width: 100%; height: 100%; cursor: grab; touch-action: none; } .view:active { cursor: grabbing; }
+.msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .7rem; color: var(--dark); pointer-events: none; }
+.hint { position: absolute; right: .6rem; bottom: .5rem; padding: .1rem .6rem; background: var(--white); color: var(--dark); border-radius: 2px; font-size: 1rem; pointer-events: none; }
 </style>
