@@ -13,7 +13,7 @@ defineProps<{ title: string, lead?: string, pics?: string[] }>()
       <slot />
     </div>
     <div v-if="pics?.length" class="ph-pics" :class="`n${pics.length}`" aria-hidden="true">
-      <img v-for="p in pics" :key="p" :src="`/assets/images/site/${p}.webp?v=2`" alt="">
+      <img v-for="p in pics" :key="p" :src="`/assets/images/site/${p}.webp?v=4`" alt="">
     </div>
   </header>
 </template>

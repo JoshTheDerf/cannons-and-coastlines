@@ -30,7 +30,7 @@ const addonTotal = computed(() => {
   return mine.every(s => s?.purchasable) ? mine.reduce((n, s) => n + (s!.priceUsd ?? 0), 0) : 0
 })
 
-const pic = (n: string) => `/assets/images/site/${n}.webp?v=2`
+const pic = (n: string) => `/assets/images/site/${n}.webp?v=4`
 </script>
 
 <template>

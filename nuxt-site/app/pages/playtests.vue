@@ -87,7 +87,7 @@ onMounted(() => {
           </div>
           <ul class="ships">
             <li v-for="f in FLEETS" :key="f.id">
-              <NuxtLink :to="fleetPage(f)"><img :src="`/assets/images/site/obl-${f.id}.webp?v=2`" alt="" loading="lazy" width="820" height="656">{{ f.name }}</NuxtLink>
+              <NuxtLink :to="fleetPage(f)"><img :src="`/assets/images/site/obl-${f.id}.webp?v=4`" alt="" loading="lazy" width="820" height="656">{{ f.name }}</NuxtLink>
             </li>
           </ul>
         </section>

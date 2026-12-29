@@ -11,7 +11,7 @@ const to = computed(() => fleetPage(props.fleet))
 
 <template>
   <li class="fp">
-    <NuxtLink :to="to" class="ship" tabindex="-1"><img :src="`/assets/images/site/${side}-${fleet.id}.webp?v=2`" loading="lazy" :alt="`A printed ${fleet.name} ship, fully rigged.`" width="820" height="656"></NuxtLink>
+    <NuxtLink :to="to" class="ship" tabindex="-1"><img :src="`/assets/images/site/${side}-${fleet.id}.webp?v=4`" loading="lazy" :alt="`A printed ${fleet.name} ship, fully rigged.`" width="820" height="656"></NuxtLink>
     <div>
       <h3><NuxtLink :to="to">{{ fleet.name }}</NuxtLink></h3>
       <p class="soft">{{ statLine(fleet) }}</p>

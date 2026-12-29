@@ -128,7 +128,7 @@ async function copyLink() {
           <p v-if="order.bundle" class="or">Or one fleet at a time:</p>
           <ul>
             <li v-for="s in order.sets" :key="s.id">
-              <img v-if="s.handle" :src="`/assets/images/site/obl-${s.handle}.webp?v=2`" alt="" width="820" height="656"><img v-else :src="s.image" alt="">
+              <img v-if="s.handle" :src="`/assets/images/site/obl-${s.handle}.webp?v=4`" alt="" width="820" height="656"><img v-else :src="s.image" alt="">
               <div>
                 <h3>{{ s.title }}</h3>
                 <p class="soft">STL files, version {{ s.version }}</p>

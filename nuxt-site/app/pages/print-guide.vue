@@ -91,7 +91,7 @@ const sections = [
       <p class="sub measure">{{ G.fleets.lead }}</p>
       <div class="addons">
         <div v-for="f in addonFleets" :id="f.id" :key="f.id" class="sheet">
-          <img v-if="hullFor(f.id)" :src="`/assets/images/site/obl-${f.id}.webp?v=2`" alt="" loading="lazy" width="820" height="656">
+          <img v-if="hullFor(f.id)" :src="`/assets/images/site/obl-${f.id}.webp?v=4`" alt="" loading="lazy" width="820" height="656">
           <h3><NuxtLink :to="fleetPage(f)">{{ f.name }}</NuxtLink></h3>
           <dl class="facts">
             <template v-for="[label, value] in rows(f)" :key="label"><dt>{{ label }}</dt><dd><RichText :text="value" /></dd></template>

@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
   game = null
 })
 
-const pic = (n: string) => `/assets/images/site/${n}.webp`
+const pic = (n: string) => `/assets/images/site/${n}.webp?v=2`
 </script>
 
 <template>

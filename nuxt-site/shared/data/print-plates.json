@@ -104,7 +104,7 @@
    ],
    "plates": 1,
    "objects": 1,
-   "hash": "7005eaa6547d7dd2"
+   "hash": "a67f44d50314cd73"
   },
   {
    "fleet": "queens-fleet",
@@ -239,7 +239,7 @@
    ],
    "plates": 1,
    "objects": 5,
-   "hash": "db3e06a926ec563c"
+   "hash": "70f6621c1861dfb0"
   },
   {
    "fleet": "corsairs",
@@ -949,7 +949,7 @@
    ],
    "plates": 1,
    "objects": 1,
-   "hash": "32c18f171dbdb252"
+   "hash": "82a7fb1a36ec53c1"
   },
   {
    "fleet": "all-fleets",
@@ -974,7 +974,7 @@
    ],
    "plates": 1,
    "objects": 29,
-   "hash": "fa03ae3d1cd3adc0"
+   "hash": "0b0144eb2cea9c7a"
   },
   {
    "fleet": "all-fleets",
@@ -1074,7 +1074,7 @@
    ],
    "plates": 1,
    "objects": 1,
-   "hash": "6ccde50d0f1387ca"
+   "hash": "4cfb19bd7c69d50b"
   },
   {
    "fleet": "general",
