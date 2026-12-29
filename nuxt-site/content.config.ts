@@ -25,6 +25,7 @@ export default defineContentConfig({
             }))
           })),
           social: z.array(z.object({ label: z.string(), to: z.string() })),
+          by: z.string().optional(),
           license: z.string(),
           licenseUrl: z.string()
         })
