@@ -16,7 +16,7 @@ hero:
     Print a fleet, push it round the table, and sink your friends. The
     cannons really fire.
   # [number, what it counts], on the coins
-  facts: [['2–20', players], ['30–90', minutes], ['10+', years old]]
+  facts: [['2–20', players], ['30–90', minutes], ['14+', years old]]
   actions:
     - { label: Get the free files, to: '#files' }
     - { label: How to play, to: '#how-to-play' }

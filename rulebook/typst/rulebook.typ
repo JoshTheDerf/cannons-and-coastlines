@@ -114,7 +114,7 @@
 #v(0.08in)
 
 #ability-box("At the Table")[
-  *Players:* 2–20 (2–6 Default · 6–20 Group) · *Ages:* 10+ · *Play time:* 30–90 min
+  *Players:* 2–20 (2–6 Default · 6–20 Group) · *Ages:* 14+ · *Play time:* 30–90 min
 ]
 
 == How It Works

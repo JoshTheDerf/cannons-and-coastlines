@@ -19,7 +19,7 @@ Cannons & Coastlines is a 3D-printable tabletop game. Ships roll on built-in whe
 - **Physical cannons:** 3D-printed snap cannons that shoot across the table
 - **Island capture:** plant flags, collect treasure coins, set up gun emplacements
 - **Coin economy:** spend treasure for repairs, extra speed, boarding actions, and more
-- **2–20 players:** 1v1 duels or massive free-for-alls (30–90 minutes, age 12+)
+- **2–20 players:** 1v1 duels or massive free-for-alls (30–90 minutes, age 14+)
 
 ## Base Game Factions
 

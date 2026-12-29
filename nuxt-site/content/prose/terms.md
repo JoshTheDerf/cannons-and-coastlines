@@ -1,12 +1,12 @@
 ---
 title: Terms and Licenses
 description: How you can use the free Cannons & Coastlines files, what you get when you buy an add-on fleet, and the terms for this site.
-updated: September 23, 2026
+updated: December 29, 2026
 ---
 
 # Terms and Licenses
 
-_Last updated: September 23, 2026_
+_Last updated: December 29, 2026_
 
 Cannons & Coastlines is made by Joshua Bemenderfer. These terms cover the
 free base game, the paid add-on models, and this website (including the
@@ -78,10 +78,9 @@ file is broken, email me and I'll sort it out.
 ## Printing and playing safely
 
 The pieces are small and the cannons fire small projectiles. The game is
-meant for ages 10 and up, and younger kids should play with an adult
-around. Don't aim at people's faces (or pets). You print the parts
-yourself, so how well they turn out depends on your printer, material and
-settings.
+meant for ages 14 and up. Don't aim at people's faces (or pets). You print
+the parts yourself, so how well they turn out depends on your printer,
+material and settings.
 
 ## The website and the web game
 
