@@ -4,7 +4,7 @@ Turns the existing CubbyCAD parts into cards you press out, and stacks them for 
 
 Coins, masts, sails and flags are press-out cards in frames (`card-press-*`). Crates, barrels, wheels and cannons keep their shapes and stack in tied blocks (`card-block-*`, `card-cannons`, `card-wheels*`). The older cards without frames are still here too.
 
-The flags are waving swallowtails that cross the top of a mast in a half-lap, with a slot in each. A card has 6, one player's islands plus one for a captured ship and a spare. `flags` in `cards.yml` has the joint sizes and each fleet's colors and emblem, and `flag_shape.py` draws them. The joint has been printed and works, so leave those sizes alone. Only the Queen's Fleet and Corsairs have finished art, the other five are drafts.
+The flags are waving swallowtails that cross the top of a mast in a half-lap, with a slot in each. A card has 6, one player's islands plus one for a captured ship and a spare. `flags` in `cards.yml` has the joint sizes and each fleet's colors and emblem, and `flag_shape.py` draws them. The joint has been printed and works, so leave those sizes alone. `cloth` is how big the cloth is against the one on the test card, `art` the same for the emblem.
 
 ## Printing
 

@@ -59,7 +59,7 @@ def flag_joint(fleet, long=93):
         a, b = stack.slab(mast, z), stack.slab(flag, z)
         if not b.is_empty:
             hit = max(hit, a.intersection(b).area); near = min(near, a.distance(b))
-    printed = [q for n, _, m in stack.load(f'card-press-flags-{fleet}')['parts'] if not n.endswith('ies') for q in m.split(only_watertight=False) if 38 < q.extents[0] < 39.5]
+    printed = [q for n, _, m in stack.load(f'card-press-flags-{fleet}')['parts'] if not n.endswith('ies') for q in m.split(only_watertight=False) if abs(q.extents[0] - flag.extents[1]) < .3 and q.extents[2] < 1]
     if printed:
         size = printed[0].extents
         assert len(printed) == 6 and abs(size[0] - flag.extents[1]) < .05 and abs(size[2] - t) < .001, (len(printed), size, flag.extents)

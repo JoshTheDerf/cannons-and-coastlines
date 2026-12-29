@@ -108,6 +108,8 @@ flags:
   layers: 4
   mast: 3.6
   height: 11
+  cloth: 0.75                 # the size of the cloth past the mast, against the test card's. The height at the mast stays
+  art: 0.85                   # the size of the emblem, the same way
   flag_slot: 4
   behind: 3.5
   loose: 0.1
@@ -116,12 +118,12 @@ flags:
   fleets:
     queens: {field: gold, color: black, depth: faces, emblem: lion}
     corsairs: {field: black, color: gold, depth: full, emblem: skull}
-    # Drafts until Joshua has seen them
+    # The other fleets
     treasure: {field: brown, color: gold, depth: full, emblem: coin, steady: true}
-    stone: {field: brown, color: gold, depth: full, emblem: tower}
+    stone: {field: brown, color: gold, depth: full, emblem: fret, steady: true, size: 0.82, up: 0.7}
     shadow: {field: black, color: gold, depth: full, emblem: moon}
     industry: {field: gold, color: brown, depth: faces, emblem: gear, steady: true}
-    islanders: {field: gold, color: brown, depth: faces, emblem: sun, steady: true}
+    islanders: {field: gold, color: brown, depth: faces, emblem: palm, steady: true, size: 0.95}
     blank: {field: gold, color: gold, depth: faces}
 # Cards that print at the flags' 0.2 mm layers instead, by how their names start. A plate can only have one layer height
 fine: [card-press-rig, card-press-flags, card-block, card-test-flags, card-one-color]

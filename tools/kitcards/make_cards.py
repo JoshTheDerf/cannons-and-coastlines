@@ -608,38 +608,48 @@ def flag_nodes(fleet):
                   f['color']: [e for z in ((0, L), (top - L, top)) for e in extrude(f['emblem'], art, z)]}
 
 
-def flag_rows(fleets, W, low, above, right=None):
-    """Flags two across, held by tabs that stay off their slots and thin tail tips. fleets is one name a flag, `low` the edge they
-    start from and `above` what's over the top row: a function of its height. Returns [(x, y, fleet)] and [(first flag, tie)]."""
+def flag_width():
+    """How wide the frame has to be for three flags side by side."""
+    x0, _, x1, _ = flag_shape.flag('blank')[0].bounds
+    return round(3 * (x1 - x0) + 2 * CFG['press']['rail'] + 4 * CFG['press']['gap'] + .1, 1)
+
+
+def flag_rows(fleets, W, low, above):
+    """Flags in rows of three, held by tabs that stay off their slots and thin tail tips. fleets is one name a flag, `low` the edge
+    they start from and `above` what's over the top row: a function of its height. Returns [(x, y, fleet)], [(first flag, tie)] and
+    the height of the top row."""
     r, g, tw = CFG['press']['rail'], CFG['press']['gap'], CFG['press']['tie']; z = (0, press_tie())
+    n = 2 if len(fleets) % 3 else 3
     one = flag_shape.flag(fleets[0])[0].buffer(.01).simplify(.05); x0, y0, x1, y1 = one.bounds
-    step = slide(one, one, (0, 1), g); side = x1 - x0 + 2.4; rows = -(-len(fleets) // 2); left = (W - side - (x1 - x0)) / 2
-    at = [(left - x0 + i % 2 * side, low + g - y0 + i // 2 * step) for i in range(len(fleets))]
-    shapes = [affinity.translate(one, *p) for p in at]; top = low + g - y0 + (rows - 1) * step + y1
+    side = min((W - 2 * (r + g) - (x1 - x0)) / (n - 1), x1 - x0 + 2.4); left = (W - (n - 1) * side - (x1 - x0)) / 2
+    assert side > slide(one, one, (1, 0), g) - .03, 'the flags are too long for this frame'
+    line = unary_union([affinity.translate(one, i * side, 0) for i in range(n)]); step = slide(line, line, (0, 1), g)
+    at = [(left - x0 + i % n * side, low + g - y0 + i // n * step) for i in range(len(fleets))]
+    shapes = [affinity.translate(one, *p) for p in at]; top = low + g - y0 + (-(-len(fleets) // n) - 1) * step + y1
     over = above(top); tie = []
     def join(i, a, b, n, apart, **o): tie.extend((i, t) for t in tie_between(a, b, z, n, apart, width=tw, bite=.4, **o))
     for i, q in enumerate(shapes):
-        x = q.bounds[0]; clear = rect(x + 10, -9, x + 31, 199)
-        if i < 2:
-            join(i, q, rect(0, 0, W, low), 2, 11, reach=6, where=clear)
-        if i + 2 < len(shapes):
-            join(i, q, shapes[i + 2], 2, 11, reach=6, where=clear)
+        x = q.bounds[0]; clear = rect(x + 9.5, -9, x + x1 - x0 - 5.5, 199)
+        if i < n:
+            join(i, q, rect(0, 0, W, low), 2, 8, reach=6, where=clear)
+        if i + n < len(shapes):
+            join(i, q, shapes[i + n], 2, 8, reach=6, where=clear)
         else:                                                  # and never on a mast's prongs
-            join(i, q, over, 2, 11, reach=6, where=clear.intersection(rect(-9, q.centroid.y, 70, 199)).union(rect(x + 2.6, q.centroid.y, x + 4, 199)))
-        if i % 2:
-            join(i, q, rect(W - r, 0, W, 199), 1, 9, reach=.4)
-            join(i - 1, shapes[i - 1], q, 1, 9, reach=.6)
-        else:
+            join(i, q, over, 2, 11, reach=6, where=clear.intersection(rect(-9, q.centroid.y, 99, 199)).union(rect(x + 2.6, q.centroid.y, x + 4, 199)))
+        if i % n == 0:
             join(i, q, rect(0, 0, r, 199), 1, 9, reach=.4, where=rect(0, -9, x + .3, 199))
+        else:
+            join(i - 1, shapes[i - 1], q, 1, 9, reach=.6)
+        if i % n == n - 1:
+            join(i, q, rect(W - r, 0, W, 199), 1, 9, reach=.4)
     return [(*p, f) for p, f in zip(at, fleets)], tie, top
 
 
 def press_flags(name, k):
-    """One player's flags in the same frame as the other press-out cards."""
-    H, W = CFG['press']['size']; r = CFG['press']['rail']; fleets = [f for f, n in k.items() for _ in range(n)]
+    """One player's flags in a frame just big enough for them."""
+    W = flag_width(); r, g = CFG['press']['rail'], CFG['press']['gap']; fleets = [f for f, n in k.items() for _ in range(n)]
     first = CFG['flags']['fleets'][fleets[0]]['field']; T = CFG['flags']['layers'] * L
-    _, _, top = flag_rows(fleets, W, 0, lambda y: rect(0, y + 1, W, y + 2)); low = (H - top - CFG['press']['gap']) / 2        # in the middle
-    at, tie, _ = flag_rows(fleets, W, r, lambda y: rect(0, H - r, W, H)) if low < r + 1 else centered(fleets, W, H, r, low)
+    at, tie, top = flag_rows(fleets, W, r, lambda y: rect(0, y + g, W, y + g + r)); H = top + g + r
     colors = {first: [group('Frame', [block('Frame', (0, W), (0, H), (0, T)), block('Inside', (r, W - r), (r, H - r), (-1, 9), cut=True)])]}
     made = {f: flag_nodes(f)[1] for f in set(fleets)}; ties_ = {}
     for x, y, f in at:
@@ -649,28 +659,16 @@ def press_flags(name, k):
         ties_.setdefault(CFG['flags']['fleets'][fleets[i]]['field'], []).append(t)
     out = [group(c.capitalize(), n, color=c) for c, n in colors.items()]
     out += [group('Ties' if c == first else f'{c.capitalize()} ties', n, color=c) for c, n in ties_.items()]
+    print(f'  {len(tie)} ties, {W} x {H:.1f} mm')
     save(name, out, (), 'Press-out card: flags that cross the top of a mast in a half-lap. 0.2 mm layers.')
-
-
-def centered(fleets, W, H, r, low):
-    """flag_rows in the middle of a frame that's taller than they need, tied across to it."""
-    at, tie, top = flag_rows(fleets, W, low, lambda y: rect(0, H - r, W, H))
-    out = []
-    for i, t in tie:                                           # the ones that ran to `low` go on to the frame
-        x, _, y = t['transform']['position']
-        out.append((i, t))
-    one = flag_shape.flag(fleets[0])[0].buffer(.01).simplify(.05)
-    keep = [(i, t) for i, t in out if not (i < 2 and -t['transform']['position'][2] < at[i][1] + one.bounds[1] + 3 and abs(t['transform']['rotation'][1]) > .5)]
-    for i in (0, 1):
-        q = affinity.translate(one, *at[i][:2]); x = q.bounds[0]
-        keep += [(i, t) for t in tie_between(q, rect(0, 0, W, r), (0, press_tie()), 2, 11, width=CFG['press']['tie'], bite=.4, reach=6, where=rect(x + 10, -9, x + 31, 199))]
-    return at, keep, top
 
 
 def one_color(name, k):
     """Masts and flags in one frame, one color, for a printer with one nozzle. It doesn't stack, and it's only as deep as it needs to be."""
     t, color = CFG['flags'], PAINT['mast']; r, g, tw = CFG['press']['rail'], CFG['press']['gap'], CFG['press']['tie']
     W = CFG['press']['size'][1]; fleets = [f for f, n in k.get('flags', {}).items() for _ in range(n)]
+    if fleets and not (k.get('tall') or k.get('short')):
+        W = flag_width()
     if name == 'card-test-flags':
         fleets = ['queens', 'corsairs', 'corsairs', 'queens']
     masts = ([('Mast Tall', 93)] * k.get('tall', 0) + [('Mast Short', 78)] * k.get('short', 0))[::-1]      # the short ones go next to the flags
