@@ -96,7 +96,7 @@ def emblem(name):
         hook = affinity.translate(ring(.12), .33, .06)
         return unary_union([curl, hook, Polygon([(-.5, 0), (-.36, -.3), (-.1, -.4), (.3, -.36), (.68, -.42), (.68, -.5), (-.75, -.5), (-.6, -.3)])])
     if name == 'palm':                                         # Islanders: a palm on its island
-        trunk = Polygon([(-.13, -.42), (.03, -.42), (.06, -.1), (.13, .16), (.02, .18), (-.06, -.1)])
+        trunk = Polygon([(-.13, -.42), (.03, -.42), (.06, -.1), (.13, .16), (.17, .36), (.05, .36), (.02, .18), (-.06, -.1)])
         def leaf(a, l, m): return affinity.translate(affinity.rotate(affinity.scale(ring(.5).difference(affinity.translate(ring(.5), 0, -.26)), l, l * .95, origin=(0, 0)), a, origin=(0, 0)), *m)
         leaves = [leaf(40, .62, (-.14, .12)), leaf(-40, .62, (.3, .12)), leaf(12, .62, (-.17, .28)), leaf(-12, .62, (.33, .28))]
         return unary_union([trunk, *leaves, affinity.translate(affinity.scale(ring(1), .46, .13, origin=(0, 0)), 0, -.5).intersection(box(-1, -.5, 1, 1))])
